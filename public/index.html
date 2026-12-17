@@ -72,6 +72,10 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .pick button{display:flex;align-items:center;gap:6px;text-align:left;font-size:14px;padding:6px 8px}
 .pick button.on{outline:2px solid var(--moon)}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
+#taskBtn{position:absolute;left:70px;top:22px;z-index:5;padding:8px 14px;border-radius:12px;font-weight:700;background:rgba(14,19,40,.88);border:2px solid var(--moon);color:#fff}
+#taskList{position:absolute;left:12px;top:68px;z-index:6;width:min(430px,92%);max-height:calc(100% - 170px);overflow:auto;background:rgba(14,19,40,.96);border:2px solid rgba(245,207,99,.6);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#taskList ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px;font-size:14px}#taskList li{display:flex;gap:8px;align-items:flex-start}#taskList li i{width:16px;height:16px;border-radius:5px;border:2px solid var(--moon);flex:none;margin-top:2px}#taskList li.done{color:var(--mut)}#taskList li.done span{text-decoration:line-through}#taskList li.done i{background:var(--good);border-color:var(--good)}.tclose{margin-top:10px;width:100%}
+#inv{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:flex-end}#inv .slot{width:74px;height:74px;border-radius:14px;background:rgba(14,19,40,.9);border:2px solid rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;color:#fff}#inv .slot.on{border-color:var(--moon);box-shadow:0 0 0 3px rgba(245,207,99,.35)}#inv .slot .em{font-size:30px;line-height:1}#inv .slot small{font-size:10.5px;opacity:.85;line-height:1.1;text-align:center}#inv .slot:disabled{opacity:.5;cursor:default}#inv .imenu{display:flex;flex-direction:column;gap:6px}#inv .imenu button{padding:6px 14px;border-radius:10px;font-weight:700}
 #tasks ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
 #tasks li{display:flex;gap:8px;align-items:center}
 #tasks li i{width:16px;height:16px;border-radius:5px;border:2px solid var(--moon);flex:none}
@@ -84,14 +88,14 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 <div class="wrap">
   <div id="view">
     <canvas id="cv"></canvas>
-    <canvas id="mini" width="512" height="176"></canvas><div id="doom" hidden></div><div id="wvote" hidden></div>
+    <canvas id="mini" width="512" height="176"></canvas><div id="doom" hidden></div><div id="wvote" hidden></div><button id="taskBtn" hidden>📋 Nhiệm vụ</button><div id="taskList" hidden></div><div id="inv" hidden></div>
     <div id="banner" class="hide"></div>
     <div class="acts"><div id="actBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end"></div><button id="repBtn" hidden>BÁO<br>CÁO</button><button id="kill" class="red" hidden>CẮN</button></div>
     <div id="hint">WASD / mũi tên hoặc chạm để đi · E/Q hành động · R báo cáo · Space cắn</div>
   </div>
   <aside>
     <div class="card" id="roleCard"><p class="mut">Chọn avatar và bấm Bắt đầu.</p></div>
-    <div class="card" id="tasks"></div>
+    <div class="card" id="tasks" hidden></div>
     <div class="card act" id="act"></div>
     <div id="log"></div>
   </aside>
@@ -209,6 +213,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .acts{right:8px;bottom:8px;gap:6px}.acts button{width:58px;height:58px;font-size:12px}
   #hint{display:none}
   #mini{width:132px;height:46px;right:6px;top:6px}
+  #taskBtn{left:52px;top:10px;padding:5px 9px;font-size:12px}#taskList{top:48px;font-size:13px}#inv{bottom:70px}#inv .slot{width:54px;height:54px}#inv .slot .em{font-size:22px}#inv .slot small{display:none}
 }
 @media(max-width:520px){
   #wvote{max-width:58%}
@@ -471,8 +476,8 @@ function drawAvatar(g, kind, color, o = {}) {
 
 // ===== Vai trò =====
 const ROLES={
-  wolf:{n:'Sói',c:'#e5484d',d:'Mỗi đêm cả bầy cắn được 1 người — mục tiêu do cả bầy bỏ phiếu, phát sáng vàng. Cả bầy chỉ giết được 1 người mỗi đêm; sói nào ăn cừu sổng, cha sứ hoặc bò thì nhìn thấy người đang được Bảo vệ che chắn (biểu tượng khiên xanh) và được cắn bất kỳ ai thay cho mục tiêu. Đứng sát rồi bấm CẮN (Space). Tắt đuốc (sau 20 giây đầu đêm) và phá cầu từ xa — mỗi lần phải được cả bầy biểu quyết đồng ý; hai việc dùng chung 30 giây hồi (làm việc này thì việc kia cũng phải chờ) — đuốc tắt hoặc cầu sập liên tục 60 giây là sói thắng. Đốt nhà kho (hồi 30 giây): cháy 60 giây là sói thắng. Cừu sổng chuồng quá 30 giây mà không được dắt về là sói thắng.'},
-  villager:{n:'Dân làng',c:'#9fb0d9',d:'Sống sót và tìm ra sói. Trong đêm: giữ đuốc sáng và sửa cầu (tắt/sập quá 60 giây là sói thắng), lấy chìa khóa chuồng màu tím (ở Sở cảnh sát) để vào cắt lông cừu kẻo cừu sổng chuồng, khóa chuồng, dắt bò lạc vào chuồng bò, nướng bánh mì để chạy nhanh, xách nước từ giếng/sông dập lửa khi nhà kho cháy (3 xô), lấy chìa trốn vào phòng an toàn, dắt cha sứ về nhà thờ.'},
+  wolf:{n:'Sói',c:'#e5484d',d:'Cả bầy chỉ giết được 1 người mỗi đêm — mục tiêu do cả bầy bỏ phiếu, phát sáng vàng. Đứng sát rồi bấm CẮN (Space). Rèn chìa ở Lò rèn để mở chuồng cừu, ăn cừu sổng / cha sứ / bò / thương nhân (khi chúng chưa về nhà) để nhận đặc quyền cho cả bầy; ăn 3/4 loài trong 1 đêm là thắng. Tắt đuốc, phá cầu từ xa (cả bầy đồng ý, hồi chung 30 giây), đốt nhà kho. Đuốc tắt / cầu sập / kho cháy 60 giây, hoặc cừu sổng 30 giây → sói thắng.'},
+  villager:{n:'Dân làng',c:'#9fb0d9',d:'Sống sót và tìm ra sói. Mỗi đêm: giữ đuốc sáng, giữ cầu, cắt lông cừu rồi khóa chuồng bằng ổ khóa rèn ở Lò rèn, dắt cha sứ / bò / thương nhân về nhà rồi mang bánh mì / rơm / mì cho ăn. Cứu đủ 4 trong 1 đêm là dân thắng. Xem bảng Nhiệm vụ để biết việc nào đã xong.'},
   seer:{n:'Tiên tri',c:'#a68bff',d:'Đầu mỗi đêm chọn 1 người để soi xem có phải sói không. '},
   guard:{n:'Bảo vệ',c:'#4fb3ff',d:'Đầu mỗi đêm chọn 1 người để che chắn khỏi sói (không che 1 người 2 đêm liền).'},
   witch:{n:'Phù thủy',c:'#5fd39a',d:'Có 2 bình, mỗi bình dùng 1 lần cả ván. Bình cứu: chọn 1 người đầu đêm để che chắn suốt đêm đó (sói cắn trúng thì vô hiệu; không ai được báo, bạn chỉ biết người đó sống qua đêm). Bình độc: người bị chọn chết vào sáng hôm sau.'},
@@ -514,7 +519,7 @@ renderAvPick();
 $('avPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;myAvatar=b.dataset.av;try{localStorage.setItem('masoi-av',myAvatar)}catch(e){}renderAvPick()};
 
 // ===== Bản đồ =====
-const T=32,MW=128,MH=44,WW=MW*T,WH=MH*T;
+const T=32,MW=152,MH=44,WW=MW*T,WH=MH*T;
 const ground=new Uint8Array(MW*MH); // 0 cỏ 1 đường 2 đá 3 sàn gỗ 4 cỏ chuồng 5 nước 6 ván cầu
 const solid=new Uint8Array(MW*MH);
 const houseAt=new Int8Array(MW*MH).fill(-1);
@@ -530,7 +535,7 @@ fill(ground,11,12,2,7,1);fill(ground,25,11,2,8,1);fill(ground,49,12,2,7,1);
 fill(ground,16,21,2,19,1);fill(ground,50,21,2,19,1);fill(ground,4,38,48,2,1);fill(ground,8,35,2,3,1);fill(ground,23,37,2,1,1);fill(ground,43,37,2,1,1);
 fill(ground,38,9,2,10,1);
 // ----- nửa phía đông (bên kia sông)
-fill(ground,66,19,57,2,1);fill(ground,78,13,2,6,1);fill(ground,108,14,2,5,1);fill(ground,106,21,2,19,1);fill(ground,106,38,10,2,1);fill(ground,113,37,2,1,1);fill(ground,89,21,2,2,1);fill(ground,73,21,2,12,1);
+fill(ground,66,19,82,2,1);fill(ground,131,13,2,6,1);fill(ground,106,38,32,2,1);fill(ground,134,35,2,3,1);fill(ground,78,13,2,6,1);fill(ground,108,14,2,5,1);fill(ground,106,21,2,19,1);fill(ground,106,38,10,2,1);fill(ground,113,37,2,1,1);fill(ground,89,21,2,2,1);fill(ground,73,21,2,12,1);
 fill(ground,84,23,12,6,2);
 // chuồng bò riêng (bên đông sông, lối vào ở cạnh trái, không có cổng khóa)
 const COWPEN={x:76,y:23,w:7,h:7};COWPEN.open=[[76,26],[76,27]];
@@ -563,9 +568,11 @@ const HOUSES=[
  {n:'Nhà Minh',x:40,y:30,w:9,h:7,door:'b',roof:'#3f8f6b',wall:'#d9b48a',furn:[{t:'bed',x:6,y:1,w:2},{t:'table',x:1,y:2,w:2},{t:'chest',x:1,y:5}]},
  {n:'Rạp phim',x:72,y:4,w:14,h:9,door:'b',roof:'#6a2f7a',wall:'#2e2a3a',furn:[{t:'screen',x:2,y:1,w:10},{t:'pew',x:2,y:3,w:4},{t:'pew',x:8,y:3,w:4},{t:'pew',x:2,y:5,w:4},{t:'pew',x:8,y:5,w:4}]},
  {n:'Nhà máy',x:100,y:3,w:18,h:11,door:'b',roof:'#5b5f66',wall:'#8d7f72',furn:[{t:'forge',x:2,y:2,w:2,h:2},{t:'forge',x:6,y:2,w:2,h:2},{t:'counter',x:2,y:6,w:6},{t:'crate',x:13,y:2},{t:'crate',x:14,y:2},{t:'crate',x:15,y:3},{t:'anvil',x:13,y:7},{t:'crate',x:15,y:8}]},
- {n:'Nhà Lan',x:110,y:30,w:9,h:7,door:'b',roof:'#8a5bb0',wall:'#d9b48a',furn:[{t:'bed',x:1,y:1,w:2},{t:'table',x:5,y:2},{t:'chest',x:7,y:5}]}
+ {n:'Nhà Lan',x:110,y:30,w:9,h:7,door:'b',roof:'#8a5bb0',wall:'#d9b48a',furn:[{t:'bed',x:1,y:1,w:2},{t:'table',x:5,y:2},{t:'chest',x:7,y:5}]},
+ {n:'Lò rèn',x:126,y:4,w:12,h:9,door:'b',roof:'#4a4f57',wall:'#9a8a7a',furn:[{t:'forge',x:2,y:2,w:2,h:2},{t:'anvil',x:6,y:2},{t:'counter',x:2,y:6,w:4},{t:'crate',x:9,y:2},{t:'crate',x:10,y:2},{t:'crate',x:10,y:6}]},
+ {n:'Chợ',x:128,y:26,w:14,h:9,door:'b',roof:'#d08a2a',wall:'#e8cfa0',furn:[{t:'hay',x:1,y:1,w:2,h:2},{t:'hay',x:4,y:1,w:2},{t:'hay',x:10,y:1,w:3,h:2},{t:'counter',x:1,y:6,w:3},{t:'counter',x:9,y:6,w:3}]}
 ];
-const CHURCH=0,BAKERY=1,SAFE=2;
+const CHURCH=0,BAKERY=1,SAFE=2,POLICE_H=4,DINER=5,FORGE_H=10,MARKET=11;
 const OBJ=[];
 HOUSES.forEach((h,hi)=>{
   fill(ground,h.x,h.y,h.w,h.h,3);fill(solid,h.x,h.y,h.w,1,1);fill(solid,h.x,h.y+h.h-1,h.w,1,1);fill(solid,h.x,h.y,1,h.h,1);fill(solid,h.x+h.w-1,h.y,1,h.h,1);
@@ -577,6 +584,7 @@ HOUSES.forEach((h,hi)=>{
   for(const f of h.furn){f.w=f.w||1;f.h=f.h||1;fill(solid,h.x+f.x,h.y+f.y,f.w,f.h,1)}
 });
 const SH=HOUSES[SAFE];
+const FORGE={x:129*T,y:8*T+16},STRAW={x:130*T,y:29*T+16},STOVE={x:26*T+16,y:32*T+16};
 const OVEN={x:(HOUSES[BAKERY].x+2)*T,y:(HOUSES[BAKERY].y+3)*T+8};
 // điểm trong / ngoài cửa phòng an toàn
 SH.inPt={x:(SH.doorT[0][0]+1)*T,y:(SH.doorT[0][1]-1)*T+T/2};SH.outPt={x:(SH.doorT[0][0]+1)*T,y:(SH.doorT[0][1]+1)*T+T/2};SH.doorPt={x:(SH.doorT[0][0]+1)*T,y:(SH.doorT[0][1])*T+T/2};
@@ -593,7 +601,7 @@ const nearHouse=(x,y,m)=>HOUSES.some(h=>x>=h.x-m&&x<h.x+h.w+m&&y>=h.y-m&&y<h.y+h
 for(let x=0;x<MW;x++)for(let y=0;y<MH;y++){
   const k=I(x,y);if(ground[k]!==0||solid[k])continue;
   const edge=x<1||y<1||x>=MW-1||y>=MH-1;
-  const forest=((x>=50&&x<60&&y>=27&&!(Math.abs(x-56.5)<3&&Math.abs(y-34.5)<3))||(x>=120&&y>=22))&&srnd()<.32;
+  const forest=((x>=50&&x<60&&y>=27&&!(Math.abs(x-56.5)<3&&Math.abs(y-34.5)<3))||(x>=120&&x<126&&y>=22)||(x>=144&&y>=22))&&srnd()<.32;
   let clear=true;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const xx=x+i,yy=y+j;if(xx>=0&&yy>=0&&xx<MW&&yy<MH&&ground[I(xx,yy)]!==0)clear=false}
   const deco=clear&&!nearHouse(x,y,2)&&srnd()<.04&&!(x>24&&x<44&&y>12&&y<27)&&!(x<14&&y>11&&y<27)&&!(x>81&&x<99&&y>19&&y<31)&&!(x>58&&x<70);
   if(edge||(forest&&!nearHouse(x,y,1))||deco){solid[k]=1;OBJ.push({t:'tree',x,y,w:1,h:1,s:.8+srnd()*.4})}
@@ -607,7 +615,7 @@ const walk=[];
  for(let i=0;i<MW*MH;i++)if(!seen[i])solid[i]=1;
  for(const[x,y]of SH.doorT)solid[I(x,y)]=1;}  // cửa phòng an toàn luôn khóa, chỉ vào bằng chìa
 const OUTDOOR=walk.filter(c=>houseAt[c]<0&&!inPen((c%MW)*T+16,((c/MW)|0)*T+16)&&!inCowPen((c%MW)*T+16,((c/MW)|0)*T+16)&&ground[c]!==2);
-const LOCS=[...HOUSES.map(h=>({n:h.n,x:h.x+h.w/2,y:h.y+h.h/2})),{n:'Quảng trường',x:28,y:17},{n:'Chuông cảnh báo',x:32,y:22},{n:'Đuốc lớn',x:41,y:19},{n:'Ao làng',x:34,y:35},{n:'Bìa rừng',x:56,y:36},{n:'Chuồng cừu',x:6,y:18},{n:'Chợ',x:20,y:17},{n:'Cối xay',x:16,y:41.6},{n:'Cây cầu',x:64,y:17},{n:'Chợ Đông',x:90,y:26},{n:'Chuồng bò',x:79.5,y:31.2},{n:'Ao cá',x:94,y:33},{n:'Cối xay gió',x:77.5,y:40},{n:'Giếng đông',x:105,y:27},{n:'Rừng đông',x:123,y:37}];
+const LOCS=[...HOUSES.map(h=>({n:h.n,x:h.x+h.w/2,y:h.y+h.h/2})),{n:'Quảng trường',x:28,y:17},{n:'Chuông cảnh báo',x:32,y:22},{n:'Đuốc lớn',x:41,y:19},{n:'Ao làng',x:34,y:35},{n:'Bìa rừng',x:56,y:36},{n:'Chuồng cừu',x:6,y:18},{n:'Sạp tây',x:20,y:17},{n:'Cối xay',x:16,y:41.6},{n:'Cây cầu',x:64,y:17},{n:'Sạp đông',x:90,y:26},{n:'Chuồng bò',x:79.5,y:31.2},{n:'Ao cá',x:94,y:33},{n:'Cối xay gió',x:77.5,y:40},{n:'Giếng đông',x:105,y:27},{n:'Rừng đông',x:147,y:37}];
 const houseOf=(x,y)=>{const tx=Math.floor(x/T),ty=Math.floor(y/T);if(tx<0||ty<0||tx>=MW||ty>=MH)return-1;const h=houseAt[I(tx,ty)];if(h<0)return-1;const H=HOUSES[h];
   return tx>H.x&&tx<H.x+H.w-1&&ty>H.y&&ty<H.y+H.h-1||H.doorT.some(([a,b])=>a===tx&&b===ty)?h:-1};
 const locOf=(x,y)=>{const h=houseOf(x,y);if(h>=0)return HOUSES[h].n;if(inPen(x,y))return'Chuồng cừu';let b=LOCS[0],d=1e9,bi=0;LOCS.forEach((l,i)=>{const dd=(l.x*T-x)**2+(l.y*T-y)**2;if(dd<d){d=dd;b=l;bi=i}});return bi<HOUSES.length?'gần '+b.n:b.n};
@@ -778,72 +786,34 @@ function spawnChests(n=2){const out=[];let guard=0;
     if(Math.hypot(x-32*T,y-20*T)<260)continue;if(out.some(o=>Math.hypot(o.x-x,o.y-y)<600))continue;out.push({x,y,taken:false})}
   return out}
 
-// ----- cha sứ (NPC)
-function spawnPriest(){const c=pick(OUTDOOR.filter(c=>{const x=(c%MW)*T,y=((c/MW)|0)*T;return Math.hypot(x-10*T,y-8*T)>500}));
-  const P={x:(c%MW)*T+T/2,y:((c/MW)|0)*T+T/2,state:'wander',leader:null,face:1,walk:0,moving:false,path:[],wait:1,re:0,isPriest:true,name:'Cha sứ'};G.priest=P;
-  toAll('<b>Cha sứ</b> đã xuất hiện ở đâu đó trong làng! Hãy đi tìm và dắt cha về Nhà thờ.',5000)}
-function priestAI(P,dt){if(!P||P.state==='dead'||P.state==='safe')return;
-  if(P.state==='led'){const L=P.leader;if(!L||!L.alive||L.down){P.state='wander';P.leader=null}
-    else{P.re-=dt;if(P.re<=0){P.re=.4;P.path=Math.hypot(L.x-P.x,L.y-P.y)>34?findPath(P.x,P.y,L.x,L.y).slice(0,-1):[]}
-      P.moving=follow(P,dt,177);if(P.moving)P.walk+=dt*10;
-      if(houseOf(P.x,P.y)===CHURCH&&ground[I(Math.floor(P.x/T),Math.floor(P.y/T))]===3&&Math.floor(P.y/T)<HOUSES[CHURCH].y+HOUSES[CHURCH].h-1){
-        P.state='safe';P.path=[];L.blessed=G.day;L.blessedBy='cha sứ';toAll('Cha sứ đã được đưa về Nhà thờ an toàn.',4000);if(L.human)tell(L,'Bạn đã đưa Cha sứ về Nhà thờ an toàn.',4000);(L.ev=L.ev||[]).push('Tôi đã dắt cha sứ về nhà thờ an toàn.')}
-      return}}
-  if(!P.path.length){P.wait-=dt;if(P.wait<=0){const c=pick(OUTDOOR),x=(c%MW)*T+16,y=((c/MW)|0)*T+16;if(Math.hypot(x-P.x,y-P.y)<420)P.path=findPath(P.x,P.y,x,y);P.wait=rnd(1.5,4)}}
-  P.moving=follow(P,dt,48);if(P.moving)P.walk+=dt*8}
-
-// ----- bò đi lạc: sự kiện ngẫu nhiên, dân phải dắt vào chuồng cừu trước khi sói ăn
-function spawnCow(){const far=OUTDOOR.filter(c=>{const x=(c%MW)*T,y=((c/MW)|0)*T;return Math.hypot(x-COW_GATE.x,y-COW_GATE.y)>900});
-  const c=pick(far.length?far:OUTDOOR);
-  G.cow={x:(c%MW)*T+T/2,y:((c/MW)|0)*T+T/2,state:'wander',leader:null,face:1,walk:0,moving:false,path:[],wait:1,re:0,isCow:true,name:'Bò'};
-  toAll('Một <b>con bò đi lạc</b> vừa lang thang vào làng! Hãy tìm và dắt bò vào <b>chuồng bò</b> (bên đông sông) trước khi sói ăn thịt.',6000)}
-function penCow(C,by){by.blessed=G.day;by.blessedBy='con bò';C.state='penned';C.leader=null;C.path=[];C.x=(COWPEN.x+3)*T+T/2;C.y=(COWPEN.y+3)*T+T/2;
-  toAll('Con bò đi lạc đã được dắt vào <b>chuồng bò</b> — bò đã an toàn.',4000);if(by.human)tell(by,'Bạn đã dắt con bò vào chuồng bò an toàn.',4000);(by.ev=by.ev||[]).push('Tôi đã dắt con bò vào chuồng.')}
-function cowAI(C,dt){if(!C||C.state==='dead')return;
-  if(C.state==='penned'){if(!C.path.length){C.wait-=dt;if(C.wait<=0){const tx=(COWPEN.x+1+Math.floor(Math.random()*(COWPEN.w-2)))*T+T/2,ty=(COWPEN.y+1+Math.floor(Math.random()*(COWPEN.h-2)))*T+T/2;C.path=solidAt(tx,ty)?[]:findPath(C.x,C.y,tx,ty).filter(p=>inCowPen(p.x,p.y));C.wait=rnd(2,5)}}
-    C.moving=follow(C,dt,30);if(C.moving)C.walk+=dt*8;return}
-  if(C.state==='led'){const L=C.leader;if(!L||!L.alive||L.down){C.state='wander';C.leader=null}
-    else{C.re-=dt;if(C.re<=0){C.re=.4;C.path=Math.hypot(L.x-C.x,L.y-C.y)>40?findPath(C.x,C.y,L.x,L.y).slice(0,-1):[]}
-      C.moving=follow(C,dt,177);if(C.moving){C.walk+=dt*9;if(C.path[0])C.face=Math.sign(C.path[0].x-C.x)||C.face}
-      if(inCowPen(C.x,C.y)||Math.hypot(C.x-COW_GATE.x,C.y-COW_GATE.y)<70)penCow(C,L);
-      return}}
-  if(!C.path.length){C.wait-=dt;if(C.wait<=0){const t=randomTarget(C,6);C.path=findPath(C.x,C.y,t.x,t.y);C.wait=rnd(2,5)}}
-  C.moving=follow(C,dt,44);if(C.moving){C.walk+=dt*7;if(C.path[0])C.face=Math.sign(C.path[0].x-C.x)||C.face}}
-// có xác cừu / bò trong tầm nhìn (không báo cáo được — phải gõ chuông)
-const deadAnimalNear=(p,r)=>G.sheep.some(s=>!s.alive&&Math.hypot(s.x-p.x,s.y-p.y)<r)||(G.cow&&G.cow.state==='dead'&&Math.hypot(G.cow.x-p.x,G.cow.y-p.y)<r);
+// cha sứ, bò, thương nhân: xem n_items.js
+const deadAnimalNear=()=>false;   // xác cừu / NPC giờ báo cáo trực tiếp được
 // đuốc & cầu: tắt / sập liên tục quá DOOM_MS thì sói thắng
-// ----- chìa khóa chuồng cừu (màu tím, duy nhất): đầu đêm ở Sở cảnh sát; dùng xong xuất hiện lại ở một nhà ngẫu nhiên
 const POLICE=4;
-function placePenKey(first){const N=G.night;let h,spot;
-  if(first){h=POLICE;spot={x:(HOUSES[POLICE].x+4)*T+T/2,y:(HOUSES[POLICE].y+3)*T+T/2}}
-  else{h=pick(HOUSES.map((_,i)=>i).filter(i=>i!==SAFE&&i!==(N.penKey&&N.penKey.house)));const H=HOUSES[h],c=[];
-    for(let j=H.y+1;j<H.y+H.h-1;j++)for(let i=H.x+1;i<H.x+H.w-1;i++)if(!solid[I(i,j)])c.push({x:i*T+T/2,y:j*T+T/2});spot=pick(c)}
-  N.penKey={x:spot.x,y:spot.y,held:null,house:h,known:!!first}}
-function dropPenKey(p){const N=G.night;if(!p.penKey||!N||!N.penKey)return;p.penKey=false;Object.assign(N.penKey,{x:p.x,y:p.y,held:null,house:houseOf(p.x,p.y),known:false})}
 function setTorch(on){const N=G.night;if(!N||N.torch===on)return;N.torch=on;N.darkSince=on?0:now()}
 function setBridgeDown(down){const N=G.night;if(!N||N.bridgeDown===down)return;N.bridgeDown=down;N.bridgeSince=down?now():0;setBridge(down);
   if(down){const W={x:(BRIDGE.x-1)*T+16,y:BRIDGE.cy},E={x:(BRIDGE.x+BRIDGE.w)*T+16,y:BRIDGE.cy};
-    for(const e of[...G.players,...G.sheep,G.priest,G.cow])if(e&&onBridge(e.x,e.y)){const t=e.x<BRIDGE.cx?W:E;e.x=t.x;e.y=t.y}
-    for(const e of[...G.players,...G.sheep,G.priest,G.cow])if(e){e.path=[];if(e.ai)e.ai.dest=null}}}
+    for(const e of[...G.players,...G.sheep,...npcList()])if(e&&onBridge(e.x,e.y)){const t=e.x<BRIDGE.cx?W:E;e.x=t.x;e.y=t.y}
+    for(const e of[...G.players,...G.sheep,...npcList()])if(e){e.path=[];if(e.ai)e.ai.dest=null}}}
 
 // ----- lượt cắn của bầy sói
 // mỗi đêm: 1 lượt cho đúng mục tiêu cả bầy đã chọn; ăn cừu / ăn cha sứ: +1 lượt cắn người bất kỳ.
 // cắn trúng người được Bảo vệ che chắn: hết quyền cắn trong đêm.
 // mục tiêu chung: 1 lượt cho cả bầy. Thêm lượt: chỉ con sói đã ăn cừu hoặc cha sứ (mỗi sói ăn 1 thứ, được cắn thêm 1 người bất kỳ).
 const MAX_KILLS=1; // mỗi đêm bầy sói chỉ giết được 1 người
-const bitesLeft=(w=human())=>{const N=G.night;if(G.practice)return 1;if(!N||N.blocked)return 0;return Math.max(0,Math.min((N.targetDone?0:1)+((w&&w.bonus)||0),MAX_KILLS-N.killed.length))};
+const bitesLeft=(w=human())=>{const N=G.night;if(G.practice)return 1;if(!N||N.blocked)return 0;return Math.max(0,Math.min(N.targetDone?0:1,MAX_KILLS-N.killed.length))};
 function canBite(k,t){const N=G.night;if(G.practice)return!!(N&&t&&t.alive&&!t.down&&!isWolf(t)&&now()>=(k.cd||0));if(!N||N.blocked||N.reported||N.bell||!t||!t.alive||t.down||isWolf(t))return false;if(now()<(k.cd||0)||N.killed.length>=MAX_KILLS)return false;
-  if(t===N.target&&!N.targetDone)return true;return (k.bonus||0)>0}
+  return !N.targetDone&&(t===N.target||t===N.target2)}
 function tryKill(k,t){
   const N=G.night;if(!canBite(k,t))return;
   k.cd=now()+KILL_CD;
-  const useTarget=t===N.target&&!N.targetDone;
+  const useTarget=!N.targetDone&&(t===N.target||t===N.target2);
   // người vừa dắt cha sứ / bò về nơi an toàn được ban phước trong đêm đó: sói cắn trúng thì cả bầy mất lượt cắn
   if(t.blessed===G.day){N.blocked=true;N.lastKill=now();
     toWolves(`<b>${esc(t.name)}</b> được ban phước — cú cắn vô hiệu! Bầy sói mất lượt cắn đêm nay.`,5000);renderPanel();return}
   if(N.guard===t.id){N.blocked=true;G.fx.push({k:'shield',x:t.x,y:t.y,t:now()});
     toWolves(`<b>${esc(t.name)}</b> được Bảo vệ che chắn — cú cắn bị chặn! Đêm nay bầy sói không thể cắn thêm ai.`,5000);return}
-  if(useTarget)N.targetDone=true;else k.bonus--;
+  N.targetDone=true;
   // bình cứu của Phù thủy che chắn người được chọn suốt đêm: cú cắn vô hiệu, người đó không hề biết mình bị cắn
   const wi=G.players.find(p=>p.role==='witch');
   if(N.shieldT===t&&wi&&(wi.alive&&!wi.down||wi===t)){N.saved=t;N.lastKill=now();
@@ -851,7 +821,10 @@ function tryKill(k,t){
     else toWolves(`Đồng bọn <b>${esc(k.name)}</b> cắn <b>${esc(t.name)}</b> nhưng không có tác dụng — có thứ gì đó che chở người này.`,4500);
     for(const w of witnessesOf(k,t)){if(w===t)continue;if(w.human){tell(w,`Bạn vừa thấy <b>${esc(k.name)}</b> lao vào tấn công <b>${esc(t.name)}</b>!`,5000);continue}w.sus[k.id]=1}
     renderPanel();return}
-  dropPenKey(t);t.down=true;t.path=[];t.chan=null;N.killed.push(t);t.deathPos={x:t.x,y:t.y};t.killer=k.id;G.fx.push({k:'blood',x:t.x,y:t.y,t:now()});N.lastKill=now();
+  dropAll(t);t.down=true;t.path=[];t.chan=null;N.killed.push(t);t.deathPos={x:t.x,y:t.y};t.killer=k.id;G.fx.push({k:'blood',x:t.x,y:t.y,t:now()});N.lastKill=now();
+  if(t.bomb&&!isWolf(t)&&!G.practice){t.bomb=false;dropAll(k);k.down=true;k.path=[];k.chan=null;k.deathPos={x:k.x,y:k.y};N.extraDead.push(k);G.fx.push({k:'boom',x:t.x,y:t.y,t:now()});
+    toAll(`<b>BÙM!</b> Một tiếng nổ lớn vang lên ở ${locOf(t.x,t.y)}!`,5000);
+    if(k.human){if(k.remote)NET.to(k.id,{t:'closeTask'});tell(k,`<b>${esc(t.name)}</b> mang bom! Bạn bị nổ tung cùng con mồi…`,6000)}else toWolves(`Đồng bọn <b>${esc(k.name)}</b> cắn trúng người mang bom và đã chết cùng!`,5000)}
   if(G.practice){const gid=G.id;banner(`Bạn đã cắn <b>${esc(t.name)}</b> (chế độ thử — người này sẽ đứng dậy sau 5 giây).`,3500);setTimeout(()=>{if(gid===G.id){t.down=false;N.killed=N.killed.filter(x=>x!==t)}},5000);return}
   if(t.human){if(t.remote)NET.to(t.id,{t:'closeTask'});else closeTask();tell(t,'Bạn đã bị sói cắn… Bạn không thể điều khiển nhân vật nữa.',5000)}
   else if(k.human)tell(k,`Bạn đã cắn <b>${esc(t.name)}</b>. Lượt cắn còn lại của bạn: ${bitesLeft(k)}.`);
@@ -865,24 +838,25 @@ const canSee=(a,b)=>sameSpace(a,b)&&Math.hypot(a.x-b.x,a.y-b.y)<Math.min(visR(a)
 function witnessesOf(k,t){return alive().filter(p=>p!==k&&p!==t&&!isWolf(p)&&!p.down&&canSee(p,t)&&Math.hypot(p.x-t.x,p.y-t.y)<(G.night.torch?220:95))}
 // xác người (và xác cha sứ) có thể báo cáo ngay
 function bodiesNear(p,r){const out=G.players.filter(q=>q!==p&&q.down&&(q.alive||q.body)&&Math.hypot(q.x-p.x,q.y-p.y)<r&&sameSpace(p,q));
-  const P=G.priest;if(P&&P.state==='dead'&&!P.reported&&Math.hypot(P.x-p.x,P.y-p.y)<r&&sameSpace(p,P))out.push(P);
+  for(const P of npcList())if(P.state==='dead'&&!P.reported&&Math.hypot(P.x-p.x,P.y-p.y)<r&&sameSpace(p,P))out.push(P);
   for(const s of G.sheep)if(!s.alive&&!s.reported&&Math.hypot(s.x-p.x,s.y-p.y)<r&&sameSpace(p,s))out.push(s);   // xác cừu cũng báo cáo ngay được
   return out}
 function report(by,body){const N=G.night;if(G.practice)return;if(!N||!G.players.includes(by)||G.phase!=='night'||N.reported||N.bell||!by.alive||by.down)return;
-  N.reported={by,body};by.reportedBody=body.isPriest?'priest':body.isSheep?'sheep':body.id;by.reportedPos={x:body.deathPos?body.deathPos.x:body.x,y:body.deathPos?body.deathPos.y:body.y};if(body.isPriest||body.isSheep)body.reported=true;G.fx.push({k:'alarm',t:now()})}
+  N.reported={by,body};by.reportedBody=body.kind?'npc':body.isSheep?'sheep':body.id;by.reportedName=body.kind?NPCDEF[body.kind].n.toLowerCase():'';by.reportedPos={x:body.deathPos?body.deathPos.x:body.x,y:body.deathPos?body.deathPos.y:body.y};if(body.kind||body.isSheep)body.reported=true;G.fx.push({k:'alarm',t:now()})}
 function ringBell(p,why){const N=G.night;if(G.practice){toAll('Chuông vang! (chế độ thử — không kết thúc đêm)',2500);return}
   if(!N||!G.players.includes(p)||G.phase!=='night'||N.reported||N.bell||!p.alive||p.down)return;N.bell={by:p,why:why||''};G.fx.push({k:'alarm',t:now()});
   if(why)(p.ev=p.ev||[]).push(why)}
 
 // ----- chuẩn bị đêm
 function setupNightObjects(){
-  const N=G.night;N.torch=false;N.darkSince=0;N.penLocked=true;setGate(true);N.gateOpenAt=0;N.bridgeDown=false;N.bridgeSince=0;setBridge(false);N.torchCD=0;N.bridgeCD=0;N.fire=null;N.fireCD=0;placePenKey(true);
-  G.cow=null;N.cowAt=G.practice?6000:Math.random()<.65?rnd(15000,50000):0;N.chests=spawnChests(2);N.chestHint=N.chests.map(c=>locOf(c.x,c.y));
-  G.sheep=G.sheep.filter(s=>s.alive);G.sheep.forEach(s=>{if(!inPen(s.x,s.y)){s.x=(PEN.x+4)*T;s.y=(PEN.y+5)*T}s.path=[];s.escaped=false;s.leader=null;s.escAt=0});
-  if(!(G.priest&&G.priest.state==='dead'))G.priest=null;   // xác cha sứ nằm lại tới hết ván
-  N.priestAt=(G.priest||(G.day<2&&!G.practice))?0:rnd(12000,40000);   // cha sứ chỉ xuất hiện từ đêm thứ 2
+  const N=G.night;N.torch=false;N.darkSince=0;N.pen='locked';N.penLocked=true;setGate(true);N.gateOpenAt=0;N.gateRun=false;N.lockBroken=false;N.bridgeDown=false;N.bridgeSince=0;setBridge(false);N.torchCD=0;N.bridgeCD=0;N.fire=null;N.fireCD=0;
+  N.ground=[];N.npcEat={};N.npcFed={};N.perk={};N.target2=null;N.t2=null;N.extraDead=[];
+  N.chests=spawnChests(2);N.chestHint=N.chests.map(c=>locOf(c.x,c.y));
+  G.sheep=G.sheep.filter(s=>s.alive);G.sheep.forEach(s=>{if(!inPen(s.x,s.y)){s.x=(PEN.x+4)*T;s.y=(PEN.y+5)*T}s.path=[];s.escaped=false;s.leader=null;s.escAt=0;s.forceOut=false});
+  // mỗi đêm cả 3 NPC đều xuất hiện, thứ tự ngẫu nhiên, cách nhau khoảng 30 giây
+  G.priest=G.cow=G.merchant=null;N.npcPlan=shuffle([...NPC_KINDS]).map((k,i)=>({k,at:(G.practice?3000:6000)+i*(G.practice?5000:30000),done:false}));
   G.sheep.forEach(s=>s.sheared=s.shornDay!=null&&s.shornDay===G.day-1);   // cắt lông đêm trước thì đêm nay lông chưa mọc lại
-  for(const p of G.players){p.key=false;p.bread=false;p.fast=0;p.bucket=false;p.penKey=false;p.chan=null;p.ev=[];p.seenSheep=false;p.ate=null;p.bonus=0}
+  for(const p of G.players){p.key=false;p.inv=(p.inv||[]).filter(it=>it!=='key');p.fast=0;p.bucket=false;p.milkBite=false;p.chan=null;p.ev=[];p.seenSheep=false}
 }
 
 function newGame(){
@@ -894,7 +868,7 @@ function newGame(){
   G.players=roles.map((r,i)=>({id:i,name:i===0?me:names[i],color:cols[i],avatar:i===0?myAvatar:pick(AVATARS).id,human:i===0,role:r,alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
     sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,claimed:false,ev:[]}));
   for(const p of G.players)for(const q of G.players)p.sus[q.id]=rnd(.15,.3);
-  Object.assign(G,{day:0,reveal:$('rv').checked,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null});
+  Object.assign(G,{day:0,reveal:$('rv').checked,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false});
   spawnSheep();churchSpawn();$('log').innerHTML='';closeTask();
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
@@ -907,7 +881,7 @@ function newGameOnline(seats){
   G.players=seats.map((s,i)=>({id:i,name:s.name,color:cols[i%cols.length],avatar:s.avatar,human:true,remote:i!==NET.me,role:roles[i],alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
     sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,claimed:false,ev:[]}));
   for(const p of G.players)for(const q of G.players)p.sus[q.id]=rnd(.15,.3);
-  Object.assign(G,{day:0,reveal:!!NET.reveal,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null});
+  Object.assign(G,{day:0,reveal:!!NET.reveal,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false,cow:null});
   spawnSheep();churchSpawn();$('log').innerHTML='';closeTask();
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
@@ -934,8 +908,8 @@ function newPractice(asWolf){
   G.players=[{id:0,name:me,color:'#3d7bf0',avatar:myAvatar,human:true,role:asWolf?'wolf':'villager',alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,sus:{},known:{},threat:{},ai:{},spoke:0,ev:[]}];
   // thử vai Sói: thêm 3 dân làng bù nhìn chỉ đi lang thang để thử cắn (bị cắn sẽ đứng dậy sau 5 giây)
   if(asWolf){const ns=shuffle(NAMES.filter(x=>x!==me)),cs=shuffle([...COLORS]);for(let i=1;i<=3;i++)G.players.push({id:i,name:ns[i],color:cs[i],avatar:pick(AVATARS).id,human:false,dummy:true,role:'villager',alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,ev:[]})}
-  Object.assign(G,{day:1,practice:true,light:false,fx:[],claims:[],meet:null,lastGuard:null,night:{guard:null,killed:[],bonus:0,targetDone:true,blocked:false,reported:null,bell:null,end:0,start:now()}});
-  spawnSheep();setupNightObjects();G.night.torch=true;G.night.priestAt=4000;G.night.cowAt=9000;churchSpawn();G.sheep.forEach(s=>s.escAt=now()+45000);$('log').innerHTML='';
+  Object.assign(G,{day:1,practice:true,priest:null,cow:null,merchant:null,bombGiven:false,light:false,fx:[],claims:[],meet:null,lastGuard:null,night:{guard:null,killed:[],bonus:0,targetDone:true,blocked:false,reported:null,bell:null,end:0,start:now()}});
+  spawnSheep();G.night.extraDead=[];setupNightObjects();G.night.torch=true;churchSpawn();G.sheep.forEach(s=>s.escAt=now()+45000);$('log').innerHTML='';
   practiceLoop(asWolf).catch(e=>{if(e!=='abort')console.error(e)});
   const gid=G.id;setTimeout(()=>{if(gid===G.id)toAll(chestMsg(),6000)},7500);
 }
@@ -944,8 +918,8 @@ const areaTxt=h=>h.startsWith('gần ')?'ở '+h:'ở khu '+h;
 const chestMsg=()=>`2 rương chìa khóa vừa xuất hiện: một rương ${areaTxt(G.night.chestHint[0])}, một rương ${areaTxt(G.night.chestHint[1])}. Hãy đi tìm!`;
 async function practiceLoop(asWolf){
   setPhase('night',asWolf?'Thử vai Sói':'Thử bản đồ',0);renderPanel();
-  if(asWolf){banner('Thử vai Sói: có 3 dân làng bù nhìn để thử CẮN (bị cắn sẽ đứng dậy sau 5 giây). Sau 20 giây đầu có thể tắt đuốc / phá cầu từ xa; thử đốt nhà kho, lấy chìa tím mở chuồng cho cừu chạy ra rồi ăn, ăn cha sứ hoặc bò. Không có đồng hồ thua trong chế độ thử.',9000);log('Bắt đầu thử vai Sói.');await waitUntil(()=>false,1e12)}
-  banner('Chế độ thử: không có sói. Thử thắp đuốc, cắt lông cừu, khóa chuồng, nướng bánh mì, dắt bò và cha sứ, mở rương lấy chìa vào phòng an toàn. Bấm "Bật đèn" để nhìn toàn bộ bản đồ.',7000);
+  if(asWolf){banner('Thử vai Sói: có 3 dân làng bù nhìn để thử CẮN (bị cắn sẽ đứng dậy sau 5 giây). Thử rèn chìa ở Lò rèn (bên đông) rồi mở chuồng cừu, ăn cừu sổng, ăn cha sứ / bò / thương nhân để nhận đặc quyền, tắt đuốc / phá cầu từ xa, đốt nhà kho. Không có đồng hồ thua trong chế độ thử.',9000);log('Bắt đầu thử vai Sói.');await waitUntil(()=>false,1e12)}
+  banner('Chế độ thử: không có sói. Thử ô đồ, rèn ổ khóa, cắt lông cừu, dắt cha sứ / bò / thương nhân về nhà rồi mang bánh mì / rơm / mì cho ăn. Bấm "Bật đèn" để nhìn toàn bộ bản đồ, bấm "Nhiệm vụ" để xem việc cần làm.',7000);
   log('Bắt đầu thử bản đồ.');
   await waitUntil(()=>false,1e12);
 }
@@ -953,7 +927,7 @@ async function practiceLoop(asWolf){
 // ===== Vòng chơi =====
 function showRoleCard(){const me=human();
   modal(`<h2>Vai của bạn</h2>${icon(me.role,'big')}<h3 style="text-align:center;font-size:30px;color:${ROLES[me.role].c}">${ROLES[me.role].n}</h3><p class="mut" style="text-align:center">${ROLES[me.role].d}</p>
-   ${isWolf(me)?`<p style="text-align:center">Đồng bọn: <b style="color:var(--blood)">${G.players.filter(p=>isWolf(p)&&p!==me).map(p=>esc(p.name)).join(', ')}</b></p>`:'<p style="text-align:center">Sống sót qua các đêm và tìm ra sói. Việc có thể làm trong đêm hiện ở cột bên phải, chỗ cần đến có <b style="color:#3ce66e">chấm xanh lá</b>.</p>'}
+   ${isWolf(me)?`<p style="text-align:center">Đồng bọn: <b style="color:var(--blood)">${G.players.filter(p=>isWolf(p)&&p!==me).map(p=>esc(p.name)).join(', ')}</b></p>`:'<p style="text-align:center">Sống sót qua các đêm và tìm ra sói. Bấm nút <b>📋 Nhiệm vụ</b> để xem việc cần làm (việc ai đã làm xong cũng hiện dấu xong), chỗ cần đến có <b style="color:#3ce66e">chấm xanh lá</b>.</p>'}
    <button class="pri" style="width:100%" data-close>Vào làng</button>`);
 }
 async function game(){
@@ -969,11 +943,11 @@ async function game(){
   }
 }
 
-const NIGHT_MS=120000,SETUP_MS=20000,KILL_CD=10000,TORCH_CD=30000,TORCH_LOCK=20000,BRIDGE_CD=30000,DOOM_MS=60000;
+const NIGHT_MS=180000,SETUP_MS=20000,KILL_CD=10000,TORCH_CD=30000,TORCH_LOCK=20000,BRIDGE_CD=30000,DOOM_MS=60000;
 async function night(){
   G.day++;G.players.forEach(p=>{if(!p.alive)p.body=false});
   G.night={guard:null,seerDone:false,seerMsg:'',killed:[],end:0,reported:null,bell:null,poison:null,saveT:null,saved:null,target:null,targetDone:false,bonus:0,blocked:false,
-    votes:{},wolfChat:[],sheepEaten:false,priestEaten:false,cowEaten:false,lastKill:0,start:0,bonus:0};
+    votes:{},wolfChat:[],lastKill:0,start:0};
   const N=G.night;setupNightObjects();N.torch=true;N.darkSince=0;   // đêm bắt đầu với đuốc đang sáng
   // --- pha chọn mục tiêu: các vai chọn, bầy sói bàn bạc + bỏ phiếu mục tiêu (20 giây)
   setPhase('setup',`Đêm ${G.day} · chọn mục tiêu`,now()+SETUP_MS);
@@ -1011,7 +985,7 @@ async function night(){
   closeTask();
   G.players.forEach(p=>{if(p.alive){p.nightPos={x:p.x,y:p.y};p.path=[];p.chan=null}});
   G.lastGuard=N.guard;
-  if(N.reported){const{by,body}=N.reported;const t2=`<b>${esc(by.name)}</b> phát hiện ${body.isPriest?'xác <b>Cha sứ</b>':body.isSheep?'<b>xác một con cừu</b> bị ăn thịt':`<b>${esc(body.name)}</b> bị cắn, nằm bất động`} ở ${locOf(body.x,body.y)}! Cả làng họp khẩn.`;toAll(t2,4000);await sleep(2000)}
+  if(N.reported){const{by,body}=N.reported;const t2=`<b>${esc(by.name)}</b> phát hiện ${body.kind?`xác <b>${NPCDEF[body.kind].n}</b>`:body.isSheep?'<b>xác một con cừu</b> bị ăn thịt':`<b>${esc(body.name)}</b> bị cắn, nằm bất động`} ở ${locOf(body.x,body.y)}! Cả làng họp khẩn.`;toAll(t2,4000);await sleep(2000)}
   else if(N.bell){const t2=`<b>${esc(N.bell.by.name)}</b> gõ chuông cảnh báo! Cả làng tập trung họp.`;toAll(t2,4000);await sleep(2000)}
   else{toAll('Gà gáy — trời sắp sáng.',2500);await sleep(1500)}
 }
@@ -1086,7 +1060,7 @@ async function roleSetup(me){
 function resolveNight(){
   const N=G.night,d=[];
   const w=G.players.find(p=>p.role==='witch');if(w)w.savedLast=null;
-  for(const k of N.killed)d.push({p:k,c:'bite'});   // bình cứu đã che chắn ngay lúc bị cắn (xem tryKill)
+  for(const k of[...N.killed,...(N.extraDead||[])])if(!d.some(x=>x.p===k))d.push({p:k,c:'bite'});   // bình cứu đã che chắn ngay lúc bị cắn (xem tryKill)
   if(N.poison&&N.poison.alive&&!d.some(x=>x.p===N.poison)){G.potPoison=false;d.push({p:N.poison,c:'poison'})}
   else if(N.poison)G.potPoison=false;
   for(const{p}of d){p.alive=false;p.down=true;p.body=true;p.deathPos=p.deathPos||{x:p.x,y:p.y}}
@@ -1193,7 +1167,7 @@ function botLine(b){
     if(c&&(b.decide??=Math.random())<.55){const s=G.players[c.by];opts.push({pr:9,type:'claimWolf',t:s,counter:true,text:`Đừng tin ${s.name}! Tôi mới là Tiên tri thật — ${s.name} là sói!`})}
   }
   if(b.witness!=null){const k=G.players[b.witness],v=G.players[b.witnessV];opts.push({pr:12,type:'witness',t:k,once:'witness',text:`Tôi tận mắt thấy ${k.name} cắn ${v.name} ở ${locOf(v.deathPos.x,v.deathPos.y)}!`})}
-  if(b.reportedBody!=null){const v=b.reportedBody==='priest'?{name:'cha sứ',deathPos:G.priest.deathPos}:b.reportedBody==='sheep'?{name:'xác cừu',deathPos:b.reportedPos}:G.players[b.reportedBody];opts.push({pr:11,once:'reportedBody',text:`Tôi là người thấy ${v.name} bị cắn ở ${locOf(v.deathPos.x,v.deathPos.y)}.`})}
+  if(b.reportedBody!=null){const v=b.reportedBody==='npc'?{name:b.reportedName||'NPC',deathPos:b.reportedPos}:b.reportedBody==='sheep'?{name:'xác cừu',deathPos:b.reportedPos}:G.players[b.reportedBody];opts.push({pr:11,once:'reportedBody',text:`Tôi là người thấy ${v.name} bị cắn ở ${locOf(v.deathPos.x,v.deathPos.y)}.`})}
   if(b.ev&&b.ev.length)opts.push({pr:rnd(2.5,5),text:b.ev[0],after:()=>b.ev.shift()});
   if(b.toDefend)opts.push({pr:7,type:'defend',text:pick(TPL.defend),once:'toDefend'});
   if(b.role==='guard'&&G.lastNightQuiet&&!b.claimedRole&&G.night.guard!==null&&Math.random()<.35)opts.push({pr:5,type:'claimRole',text:`Tôi là Bảo vệ. Đêm qua tôi che cho ${G.players[G.night.guard].name}.`});
@@ -1240,14 +1214,12 @@ async function meeting(){
   G.meetOpen=true;$('meet').hidden=false;
   setPhase('discuss','Thảo luận',now()+DISC_MS);
   sysMsg(`Ngày ${G.day}: cả làng tập trung ở quảng trường. Thảo luận tối đa 5 phút. Muốn bỏ phiếu sớm thì bấm <b>Bỏ phiếu ngay</b> — cần quá nửa số người còn sống đồng ý.`);
-  if(G.night&&G.night.reported){const{by,body}=G.night.reported;sysMsg(`${esc(by.name)} đã báo cáo ${body.isPriest?'xác cha sứ':body.isSheep?'xác một con cừu bị ăn thịt':esc(body.name)+' bị cắn'} ở ${locOf(body.deathPos?body.deathPos.x:body.x,body.deathPos?body.deathPos.y:body.y)}${body.alive===true?' — may mắn được Phù thủy cứu sống':''}.`)}
+  if(G.night&&G.night.reported){const{by,body}=G.night.reported;sysMsg(`${esc(by.name)} đã báo cáo ${body.kind?'xác '+NPCDEF[body.kind].n.toLowerCase():body.isSheep?'xác một con cừu bị ăn thịt':esc(body.name)+' bị cắn'} ở ${locOf(body.deathPos?body.deathPos.x:body.x,body.deathPos?body.deathPos.y:body.y)}${body.alive===true?' — may mắn được Phù thủy cứu sống':''}.`)}
   if(G.night&&G.night.bell)sysMsg(`${esc(G.night.bell.by.name)} đã gõ chuông cảnh báo.`);
-  if(G.night&&G.night.sheepEaten&&G.sheep.some(s=>!s.alive))sysMsg('Một con cừu đã bị ăn thịt đêm qua.');
-  if(G.night&&G.night.cowEaten)sysMsg('Con bò đi lạc đã bị sói ăn thịt đêm qua.');
-  else if(G.cow&&G.cow.state==='penned')sysMsg('Con bò đi lạc đã được nhốt an toàn trong chuồng bò.');
-  if(G.priest&&G.priest.state==='dead'&&G.priest.deathDay===G.day)sysMsg('Cha sứ đã bị sói ăn thịt đêm qua.');
-  if(G.priest&&G.priest.state==='dead')G.priest.reported=true; // xác vẫn nằm đó nhưng không báo cáo lại được
-  if(G.priest&&G.priest.state==='safe')sysMsg('Cha sứ đã được đưa về nhà thờ an toàn.');
+  if(G.night){const N=G.night,ate=['sheep',...NPC_KINDS].filter(k=>N.npcEat&&N.npcEat[k]).map(k=>NPC_NAME[k]),fed=NPC_KINDS.filter(k=>N.npcFed&&N.npcFed[k]).map(k=>NPC_NAME[k]);
+    if(ate.length)sysMsg(`Đêm qua sói đã ăn thịt: ${ate.join(', ')}.`);
+    if(fed.length)sysMsg(`Đêm qua đã được cho ăn no: ${fed.join(', ')}.`);
+    if(N.pen==='padlock')sysMsg('Chuồng cừu đã được khóa bằng ổ khóa rèn.')}
   renderMeet();
   while(now()<G.phaseEnd&&!G.meet.skipTalk){await sleep(rnd(1700,3000));if(G.phase!=='discuss')break;botSpeak();botReady()}
   setPhase('vote','Bỏ phiếu đề cử',now()+25000);sysMsg('Bỏ phiếu đề cử: chọn người bạn nghi nhất để đưa ra xét xử.');
@@ -1523,59 +1495,72 @@ AV_DRAW.priest=function(g,c,f,o){
     g.fillStyle='#f3c13a';g.fillRect(-.8,-6,1.6,5);g.fillRect(-2.4,-4.6,4.8,1.5)}}};
 
 // ===== Bảng vai trò & việc trong đêm =====
-const ATE={sheep:'cừu',priest:'cha sứ',cow:'thịt bò'};
-function objectives(me){const N=G.night,P=G.priest,out=[];if(!N||!me||!me.alive||me.down)return out;const W=isWolf(me);
-  if(W){if(N.torch)out.push({x:TORCH.cx,y:TORCH.cy});
-    if(!me.ate&&G.sheep.some(s=>s.alive))out.push(N.penLocked&&!me.key?null:{x:(PEN.x+5)*T,y:(PEN.y+6)*T});
-    if(me.penKey&&N.penLocked)out.push(GATE_OUT)}
-  else{if(N.fire)out.push(me.bucket?BARN_SPOT:waterSpot(me));if(!N.torch)out.push({x:TORCH.cx,y:TORCH.cy});if(N.bridgeDown)out.push(eastSide(me.x)?BR_E:BR_W);if(G.cow&&G.cow.state==='led'&&G.cow.leader===me)out.push(COW_GATE);if(G.sheep.some(s=>s.alive&&s.escaped&&s.leader===me))out.push(GATE_OUT);if(!N.penLocked)out.push({x:(PEN.gate[0][0]+1.5)*T,y:20*T});if(me.seenSheep)out.push({x:BELL.cx,y:BELL.cy+30})}
-  if(me.key)out.push(SH.outPt);
-  if(!me.bread&&!(me.fast>now())&&houseOf(me.x,me.y)!==BAKERY){const[dx,dy]=HOUSES[BAKERY].doorT[0];out.push({x:(dx+1)*T,y:(dy+1)*T+12})}
-  if(P&&P.state==='led'&&P.leader===me)out.push({x:12*T,y:7*T});
-  return out.filter(Boolean)}
+const ATE={sheep:'cừu',priest:'cha sứ',cow:'bò',merchant:'thương nhân'};
+const STATION={bread:()=>OVEN,straw:()=>STRAW,noodle:()=>STOVE};
+function objectives(me){const N=G.night,out=[];if(!N||!me||!me.alive||me.down)return out;const W=isWolf(me);
+  if(W){if(G.sheep.some(s=>s.alive&&s.escaped))out.push(...G.sheep.filter(s=>s.alive&&s.escaped).map(s=>({x:s.x,y:s.y})));
+    if(N.pen==='locked'&&!invHas(me,'wkey'))out.push(FORGE);if(N.pen==='locked'&&invHas(me,'wkey'))out.push(GATE_OUT);
+    if(N.pen==='padlock'&&N.perk.cow&&!N.lockBroken)out.push(GATE_OUT);
+    for(const n of npcList())if(n.state==='wander'||n.state==='led')out.push({x:n.x,y:n.y})}
+  else{if(N.fire)out.push(me.bucket?BARN_SPOT:waterSpot(me));if(!N.torch)out.push({x:TORCH.cx,y:TORCH.cy});if(N.bridgeDown)out.push(eastSide(me.x)?BR_E:BR_W);
+    if(G.sheep.some(s=>s.alive&&s.escaped&&s.leader===me))out.push(GATE_OUT);
+    if(N.pen!=='padlock'){if(invHas(me,'lock'))out.push(GATE_OUT);else if(G.sheep.some(s=>s.alive&&!s.sheared&&!s.escaped))out.push({x:(PEN.x+5)*T,y:(PEN.y+6)*T});else out.push(FORGE)}
+    if(me.seenSheep)out.push({x:BELL.cx,y:BELL.cy+30})}
+  for(const n of npcList()){const def=NPCDEF[n.kind];
+    if(n.state==='led'&&n.leader===me)out.push(def.dest());
+    else if(!W&&n.state==='wander')out.push({x:n.x,y:n.y});
+    else if(n.state==='home')out.push(invHas(me,def.food)?{x:n.x,y:n.y}:STATION[def.food]())}
+  if(invHas(me,'key'))out.push(SH.outPt);
+  for(const o of N.ground)if(Math.hypot(o.x-me.x,o.y-me.y)<400)out.push({x:o.x,y:o.y});
+  // trùng chỗ thì chỉ giữ 1 chấm
+  return out.filter(Boolean).filter((o,i,a)=>a.findIndex(q=>Math.hypot(q.x-o.x,q.y-o.y)<40)===i)}
+function npcLine(k,W){const n=npcOf(k),def=NPCDEF[k],N=G.night;
+  const st=!n?'chưa xuất hiện':n.state==='dead'?'<b style="color:#ff9a9d">đã bị ăn thịt</b>':n.state==='sleep'?'đã ăn no, đang ngủ ✔':n.state==='home'?`đã về ${def.home} — cần mang ${def.foodTxt}`:n.state==='led'?`đang được dắt về ${def.home}`:`đang lang thang ${eastSide(n.x)?'phía đông':'phía tây'} sông`;
+  return [!!n&&(n.state==='sleep'||(W&&n.state==='dead')),`<b>${def.n}</b>: ${st}`]}
 function renderPanel(){
-  const me=human();if(!me)return;const r=ROLES[me.role],N=G.night,P=G.priest;
+  const me=human();if(!me)return;const r=ROLES[me.role],N=G.night;
   const rc=`<div class="role"><img src="${avURL(me.avatar,colorFor(me),!me.alive)}" alt="" style="width:46px;height:52px">${icon(me.role)}<div><h2 style="color:${r.c}">${r.n}</h2><div class="mut">${esc(me.name)} · ${me.alive?(me.down?'bị cắn':'còn sống'):'đã chết'}</div></div></div><p class="mut" style="margin:8px 0 0">${r.d}</p>
-   ${isWolf(me)?`<p style="margin:6px 0 0">Đồng bọn: ${G.players.filter(p=>isWolf(p)&&!p.human).map(p=>`<b style="color:var(--blood)">${esc(p.name)}</b>${p.alive?'':' (chết)'}`).join(', ')}</p>`:''}
-   ${me.role==='witch'?`<p style="margin:6px 0 0">Bình cứu: <b>${G.potSave?'còn':'đã dùng'}</b> · Bình độc: <b>${G.potPoison?'còn':'đã dùng'}</b></p>`:''}`;
+   ${isWolf(me)?`<p style="margin:6px 0 0">Đồng bọn: ${G.players.filter(p=>isWolf(p)&&p!==me).map(p=>`<b style="color:var(--blood)">${esc(p.name)}</b>${p.alive?'':' (chết)'}`).join(', ')||'không có'}</p>`:''}
+   ${me.role==='witch'?`<p style="margin:6px 0 0">Bình cứu: <b>${G.potSave?'còn':'đã dùng'}</b> · Bình độc: <b>${G.potPoison?'còn':'đã dùng'}</b></p>`:''}
+   ${!isWolf(me)&&(me.bomb||me.milkBite||me.blessed===G.day)?`<p style="margin:6px 0 0;color:#ffe9a8">${[me.blessed===G.day?'🙏 Được cha sứ ban phước đêm nay':'',me.bomb?'💣 Đang giữ bom':'',me.milkBite?'🥛 Được cắn 1 người (sữa bò)':''].filter(Boolean).join('<br>')}</p>`:''}`;
   if($('roleCard').dataset.h!==rc){$('roleCard').innerHTML=rc;$('roleCard').dataset.h=rc}
-  // việc có thể làm trong đêm
   const li=(done,t)=>`<li class="${done?'done':''}"><i></i><span>${t}</span></li>`;
-  const pr=!P?'chưa xuất hiện':P.state==='safe'?'đã về nhà thờ':P.state==='dead'?(isWolf(me)||P.reported||P.deathDay<G.day?'đã bị ăn thịt':'ở đâu đó — hãy đi tìm'):P.leader===me?'đang đi theo bạn':'ở đâu đó — hãy đi tìm';
   const chestsLeft=N&&N.chests?N.chests.filter(c=>!c.taken).length:0;
   let th='';
-  if(N&&(G.phase==='night'||G.phase==='setup')){
-    if(isWolf(me))th=`<h3 style="font-size:18px">Việc của sói đêm nay</h3><ul>
-      ${li(N.targetDone||N.blocked,`Cắn mục tiêu: <b style="color:#ffd84a">${N.target?esc(N.target.name):'đang bàn…'}</b> (phát sáng vàng)`)}
-      ${li(!!me.ate,`Ăn 1 <b>con cừu sổng chuồng</b> (cừu trong chuồng không ăn được — lấy <b style="color:#c08bff">chìa khóa chuồng</b> rồi <b>mở cổng</b>: để mở 30 giây là cừu chưa cắt lông chạy ra; hoặc giữ chìa để dân không vào cắt lông, cừu tự sổng từ khoảng giây 60${me.penKey?'; bạn đang cầm chìa':''}), thịt cha sứ <b>hoặc</b> bò đi lạc → bạn <b>thấy người được Bảo vệ che chắn</b> (khiên xanh) và được cắn <b>bất kỳ ai</b> thay cho mục tiêu chung${me.ate?` (bạn đã ăn ${ATE[me.ate]})`:''}`)}
-      ${li(false,`Cha sứ: ${G.day<2&&!G.practice?'chỉ xuất hiện từ đêm thứ 2':pr}`)}
-      ${li(!N.torch,`Tắt đuốc lớn: <b>chỉ tắt được từ xa</b> (hồi 30 giây chung với phá cầu${N.torchCD>now()?` — còn ${Math.ceil((N.torchCD-now())/1000)}s`:''}). Cần <b>cả bầy đồng ý</b>. Sói cũng được thắp lại đuốc để giả làm dân. Đêm bắt đầu với đuốc sáng — <b>20 giây đầu đêm chưa tắt được</b>`)}
-      ${li(N.bridgeDown,`<b>Phá cầu từ xa</b> — cần cả bầy đồng ý (hồi 30 giây chung với tắt đuốc${N.bridgeCD>now()?` — còn ${Math.ceil((N.bridgeCD-now())/1000)}s`:''}). Sói cũng sửa được cầu để giả làm dân`)}
-      ${li(!!N.fire,`<b>Đốt nhà kho</b> (đứng cạnh nhà kho; lửa được dập xong phải chờ 30 giây mới đốt lại${N.fireCD>now()?` — còn ${Math.ceil((N.fireCD-now())/1000)}s`:''}). Dân cần dội 3 xô nước để dập. Sói cũng múc nước, dập lửa được để giả làm dân`)}
-      ${li(false,'Đuốc tắt, cầu sập hoặc nhà kho cháy <b>liên tục 60 giây</b>, hoặc cừu sổng chuồng <b>30 giây</b> → sói thắng ngay')}
-      ${li(false,`Bò đi lạc: ${!G.cow?'chưa xuất hiện (sự kiện ngẫu nhiên)':G.cow.state==='dead'?'đã bị ăn thịt':G.cow.state==='penned'?'đã vào chuồng bò, không ăn được nữa':'đang lang thang — ăn thịt được'}`)}
-      ${li(!!me.bread||me.fast>now(),'Nướng bánh ở Lò bánh mì → ăn vào chạy nhanh gấp đôi 20 giây')}
-      ${li(me.key,`Tìm rương (còn ${chestsLeft}) lấy chìa để mở Phòng an toàn${N.chestHint?` <span class="mut">— ${N.chestHint.map(h=>esc(areaTxt(h))).join(' và ')}</span>`:''}`)}
-      ${li(false,'Cả bầy chỉ giết được <b>1 người</b> mỗi đêm. Hết lượt cắn? Gõ chuông để qua ngày')}${G.players.filter(q=>q.alive&&q.blessed===G.day).map(q=>`<p style="margin:4px 0 0;color:#ffe9a8">${esc(q.name)} đang được ban phước đêm nay.</p>`).join('')}</ul>
-      <p style="margin:6px 0 0">Lượt cắn còn lại của bạn: <b>${bitesLeft(me)}</b>${N.blocked?' — bị Bảo vệ chặn, đêm nay không cắn được nữa':''}</p>
-      ${G.players.filter(w=>isWolf(w)&&w!==me&&w.ate).map(w=>`<p class="mut" style="margin:4px 0 0">${esc(w.name)} đã ăn ${ATE[w.ate]} — được cắn bất kỳ ai thay cho mục tiêu.</p>`).join('')}`;
-    else th=`<h3 style="font-size:18px">Việc trong đêm</h3><ul>
-      ${li(N.torch,'Thắp đuốc lớn để cả làng nhìn rõ — <b>tắt liên tục 60 giây là sói thắng</b>')}
-      ${li(!N.bridgeDown,`Giữ cây cầu nguyên vẹn${N.bridgeDown?' — <b style="color:#ff9a9d">CẦU ĐANG SẬP, chạy tới đầu cầu để sửa!</b>':''} (sập 60 giây là sói thắng)`)}
-      ${li(G.sheep.every(s=>!s.alive||s.sheared),`Cắt lông cừu — cừu chưa cắt sẽ lần lượt <b>sổng chuồng</b> từ khoảng giây 60; cắt đêm nay thì đêm mai không cần cắt (còn ${G.sheep.filter(s=>s.alive&&!s.sheared&&!s.escaped).length} con chưa cắt${G.sheep.some(s=>s.escaped&&s.alive)?`, ${G.sheep.filter(s=>s.escaped&&s.alive).length} con đã sổng — <b>dắt về chuồng ngay, sổng quá 30 giây là sói thắng</b>`:''})`)}
-      ${li(false,`Chuồng cừu khóa sẵn. Muốn vào cắt lông phải có <b style="color:#c08bff">chìa khóa chuồng màu tím</b> (duy nhất)${me.penKey?' — <b>bạn đang cầm</b>':N.penKey&&N.penKey.held?' — đang có người cầm':N.penKey&&N.penKey.known?' — ở Sở cảnh sát':' — ở một ngôi nhà nào đó'}. Mở xong chìa biến mất và xuất hiện lại ở nhà khác`)}
-      ${li(N.penLocked,'Khóa cổng chuồng cừu (không cần chìa)')}
-      ${N.fire?li(false,`<b style="color:#ff9a9d">NHÀ KHO ĐANG CHÁY!</b> Lấy nước ở giếng hoặc bờ sông, dội vào nhà kho (${N.fire.hits}/3)${me.bucket?' — bạn đang cầm xô nước':''}`):me.bucket?li(false,'Bạn đang cầm xô nước (đi chậm) — bấm VỨT XÔ nếu không cần'):''}
-      ${G.cow&&G.cow.state!=='penned'?li(false,G.cow.state==='dead'?'Con bò đi lạc đã bị ăn thịt':'Tìm <b>con bò đi lạc</b> và dắt vào chuồng bò (bên đông sông)'):G.cow?li(true,'Đã nhốt bò vào chuồng bò'):''}
-      ${li(!!me.bread||me.fast>now(),me.bread?'Bạn có bánh mì — bấm ĂN BÁNH để chạy nhanh gấp đôi':'Nướng bánh mì ở Lò bánh mì → ăn vào chạy nhanh gấp đôi 20 giây')}
-      ${li(me.key||houseOf(me.x,me.y)===SAFE,`Tìm rương (còn ${chestsLeft}) lấy chìa → trốn vào Phòng an toàn${N.chestHint?` <span class="mut">— ${N.chestHint.map(h=>esc(areaTxt(h))).join(' và ')}</span>`:''}`)}
-
-      ${li(P&&P.state==='safe',`Dắt cha sứ về Nhà thờ — được ban phước, sói cắn bạn đêm đó sẽ vô hiệu (${G.day<2&&!G.practice?'chỉ xuất hiện từ đêm thứ 2':pr})`)}
-      ${li(false,'Thấy xác người hoặc xác cừu: BÁO CÁO · Thấy bò chết: chạy tới chuông')}
-      ${li(false,'Gõ chuông ở quảng trường để kết thúc đêm sớm')}</ul>
-      ${me.key?'<p style="margin:6px 0 0;color:#ffd84a"><b>Bạn đang giữ 1 chìa khóa.</b></p>':''}`;
+  if(N&&(G.phase==='night'||G.phase==='setup')){const W=isWolf(me);
+    const sheepLeft=G.sheep.filter(s=>s.alive&&!s.sheared&&!s.escaped).length,esc_=G.sheep.filter(s=>s.alive&&s.escaped).length;
+    const npcs=NPC_KINDS.map(k=>li(...npcLine(k,W))).join('');
+    const penTxt=N.pen==='padlock'?'đã khóa bằng ổ rèn ✔':N.pen==='open'?'<b style="color:#ff9a9d">đang mở</b>':'khóa thường';
+    const saved=npcSaved(),eaten=['sheep',...NPC_KINDS].filter(k=>N.npcEat[k]).length;
+    if(W)th=`<h3 style="font-size:18px">Việc của sói đêm nay</h3><ul>
+      ${li(N.targetDone||N.blocked,`Cắn mục tiêu: <b style="color:#ffd84a">${N.target?esc(N.target.name):'đang bàn…'}</b>${N.target2?` hoặc <b style="color:#ffd84a">${esc(N.target2.name)}</b>`:''} (phát sáng vàng) — tối đa <b>1 người/đêm</b>`)}
+      ${li(N.pen!=='locked',`Rèn <b>chìa khóa chuồng</b> 🗝️ ở <b>Lò rèn</b> (bên đông), rồi mở khóa chuồng cừu → cừu chưa cắt lông lần lượt chạy ra đường, cứ 20 giây 1 con. Chuồng: ${penTxt}`)}
+      ${li(!!N.npcEat.sheep,`Ăn 1 <b>cừu sổng</b> → cả bầy bỏ phiếu chọn thêm 1 mục tiêu phụ`)}
+      ${li(!!N.npcEat.priest,`Ăn <b>cha sứ</b> (khi chưa về nhà thờ) → cả bầy thấy người được Bảo vệ (vòng xanh lá)`)}
+      ${li(!!N.npcEat.cow,`Ăn <b>bò</b> (khi chưa vào chuồng) → được <b>bẻ ổ khóa rèn</b> ở chuồng cừu 1 lần${N.perk.cow&&!N.lockBroken&&N.pen==='padlock'?' — <b>đang dùng được!</b>':''}`)}
+      ${li(!!N.npcEat.merchant,`Ăn <b>thương nhân</b> (khi chưa vào Sở cảnh sát) → mọi kỹ năng giảm 10 giây hồi chiêu`)}
+      ${npcs}
+      ${li(eaten>=3,`Ăn <b>3/4</b> loài (cừu, cha sứ, bò, thương nhân) trong 1 đêm → <b>sói thắng</b> (đang ${eaten}/4)`)}
+      ${li(!N.torch,`Tắt đuốc lớn <b>từ xa</b> (cả bầy đồng ý; 20 giây đầu đêm chưa tắt được)${N.torchCD>now()?` — còn ${Math.ceil((N.torchCD-now())/1000)}s`:''}`)}
+      ${li(N.bridgeDown,`Phá cầu từ xa (hồi chung với tắt đuốc)${N.bridgeCD>now()?` — còn ${Math.ceil((N.bridgeCD-now())/1000)}s`:''}`)}
+      ${li(!!N.fire,`Đốt nhà kho tại chỗ${N.fireCD>now()?` — còn ${Math.ceil((N.fireCD-now())/1000)}s`:''}`)}
+      ${li(false,'Đuốc tắt, cầu sập, kho cháy <b>60 giây</b> hoặc cừu sổng <b>30 giây</b> → sói thắng ngay')}
+      ${li(false,`Dân cứu đủ <b>4/4</b> trong 1 đêm (cho 3 NPC ăn + khóa chuồng bằng ổ rèn) → dân thắng (đang ${saved}/4)`)}</ul>
+      <p style="margin:6px 0 0">Lượt cắn còn lại: <b>${bitesLeft(me)}</b>${N.blocked?' — bị chặn, đêm nay không cắn được nữa':''}</p>`;
+    else th=`<h3 style="font-size:18px">Nhiệm vụ của làng</h3><ul>
+      ${li(N.torch,'Giữ <b>đuốc lớn</b> luôn sáng (tắt 60 giây là sói thắng)')}
+      ${li(!N.bridgeDown,`Giữ <b>cây cầu</b> nguyên vẹn${N.bridgeDown?' — <b style="color:#ff9a9d">ĐANG SẬP, sửa ở đầu cầu!</b>':''}`)}
+      ${li(sheepLeft===0&&!esc_,`<b>Cắt lông cừu</b>: mở cổng chuồng, vào cắt (còn ${sheepLeft} con)${esc_?` — <b style="color:#ff9a9d">${esc_} con đang sổng, dắt về ngay (30 giây là sói thắng)</b>`:''}`)}
+      ${li(N.pen==='padlock',`Rèn <b>ổ khóa</b> 🔒 ở <b>Lò rèn</b> (bên đông) rồi khóa chuồng cừu khi đã cắt hết lông — chuồng: ${penTxt}`)}
+      ${npcs}
+      ${N.fire?li(false,`<b style="color:#ff9a9d">NHÀ KHO ĐANG CHÁY!</b> Lấy nước ở giếng / bờ sông dội vào (${N.fire.hits}/3)`):''}
+      ${li(chestsLeft===0,`Rương chìa khóa (còn ${chestsLeft}) → trốn vào Phòng an toàn${N.chestHint?` <span class="mut">— ${N.chestHint.map(h=>esc(areaTxt(h))).join(' và ')}</span>`:''}`)}
+      ${li(false,'Thấy xác (người, cừu, NPC): đứng cạnh và BÁO CÁO · Gõ chuông để họp sớm')}
+      ${li(saved>=4,`Cứu đủ <b>4/4</b> trong 1 đêm → <b>dân thắng</b> (đang ${saved}/4). Sói ăn 3/4 → sói thắng`)}</ul>
+      <p class="mut" style="margin:6px 0 0">Phần thưởng (chỉ dân nhận): bánh cho cha sứ → được ban phước (sói cắn vô hiệu đêm đó) · rơm cho bò → sữa bò (cắn 1 người nghi là sói, 1 lần/ván, cắn nhầm dân thì chết theo) · mì cho thương nhân → bom (sói cắn bạn thì con sói đó chết theo).</p>`;
   }else th=`<h3 style="font-size:18px">Ban ngày</h3><p class="mut">Thảo luận và bỏ phiếu tìm sói.</p>`;
-  if($('tasks').dataset.h!==th){$('tasks').innerHTML=th;$('tasks').dataset.h=th}
+  if($('taskList').dataset.h!==th){$('taskList').innerHTML=th+'<button class="tclose" data-tclose>Đóng</button>';$('taskList').dataset.h=th}
+
   const A=$('act');let h='';
   if(!me.alive)h='<h3>Bạn đã chết</h3><p class="mut">Bạn không thể điều khiển nhân vật nữa. Hãy theo dõi phần còn lại của ván.</p>';
   else if(me.down)h='<h3>Bạn bị cắn</h3><p class="mut">Bạn nằm bất động. Chỉ Phù thủy mới cứu được bạn.</p>';
@@ -1591,11 +1576,14 @@ function renderPanel(){
   $('alive').textContent=`Còn sống ${alive().length}/${G.players.length}`;
   const nt=N&&(G.phase==='night'||G.phase==='setup');
   $('stTorch').textContent=nt?`Đuốc: ${N.torch?'sáng':'tắt'}`:'Đuốc: --';$('stTorch').style.color=nt&&N.torch?'#ffd84a':'';
-  $('stPen').textContent=nt?`Chuồng: ${N.penLocked?'khóa':'mở'}`:'Chuồng: --';
+  $('stPen').textContent=nt?`Chuồng: ${N.pen==='padlock'?'ổ rèn':N.pen==='open'?'mở':'khóa'}`:'Chuồng: --';
   $('stBridge').textContent=nt?`Cầu: ${N.bridgeDown?'sập':'ổn'}`:'Cầu: --';$('stBridge').style.color=nt&&N.bridgeDown?'#ff9a9d':'';
   $('stBite').hidden=!(isWolf(me)&&nt);if(nt&&isWolf(me))$('stBite').textContent=`Lượt cắn: ${bitesLeft(me)}`;
 }
 
+// nút danh sách nhiệm vụ
+$('taskBtn').onclick=()=>{$('taskList').hidden=!$('taskList').hidden};
+$('taskList').addEventListener('click',e=>{if(e.target.closest('[data-tclose]'))$('taskList').hidden=true});
 // ===== Modal =====
 function modal(h){$('mbox').innerHTML=h;$('mbox').onclick=null;$('modal').hidden=false}
 function closeModal(){$('modal').hidden=true}
@@ -1604,8 +1592,8 @@ $('modal').addEventListener('click',e=>{if(e.target.closest('[data-close]'))clos
 // ===== Minigame: mở rương chìa khóa bằng phép tính =====
 let curTask=null;
 function closeTask(){curTask=null;$('taskOv').hidden=true;$('tbox').innerHTML=''}
-function takeKey(p,c){if(c.taken||p.key)return false;c.taken=true;p.key=true;
-  if(p.human)tell(p,isWolf(p)?'Bạn có <b>chìa khóa</b>! Dùng để mở Phòng an toàn hoặc chuồng cừu (dùng 1 lần).':'Bạn có <b>chìa khóa</b>! Tới Phòng an toàn để trốn (dùng 1 lần, hết đêm thì mất).',5000);
+function takeKey(p,c){if(c.taken||invHas(p,'key'))return false;if(invFull(p)){fullMsg(p);return false}c.taken=true;invGive(p,'key');
+  if(p.human)tell(p,isWolf(p)?'Bạn có <b>chìa khóa phòng an toàn</b> 🔑 (trong ô đồ)! Dùng 1 lần.':'Bạn có <b>chìa khóa phòng an toàn</b> 🔑 (trong ô đồ)! Tới Phòng an toàn để trốn (dùng 1 lần, hết đêm thì mất).',5000);
   renderPanel();return true}
 function openChest(c){
   const me=human();curTask=c;$('taskOv').hidden=false;let ans='',prob;
@@ -1653,25 +1641,32 @@ function actionsFor(p){
     out.push({id:'torchRemote',label:N.prop&&N.prop.kind==='torch'?'ĐANG<br>BIỂU QUYẾT':cd?`TẮT TỪ XA<br>${Math.ceil(cd/1000)}s`:'TẮT ĐUỐC<br>TỪ XA',run:()=>{
       if(!N.torch)return;if(now()<(N.torchCD||0)){if(p.human)tell(p,`${now()<N.start+TORCH_LOCK?'20 giây đầu đêm chưa được tắt đuốc':'Tắt đuốc từ xa đang hồi'} — còn ${Math.ceil(((N.torchCD||0)-now())/1000)} giây.`,2500);return}
       propose('torch',p,true)}})}
-  if(Math.hypot(p.x-(PEN.gate[0][0]+.5)*T,p.y-20*T)<58){
-    if(!N.penLocked&&gateClear()&&!inPen(p.x,p.y))out.push({id:'lock',label:'KHÓA<br>CHUỒNG',dur:1500,run:()=>{if(!N.penLocked&&gateClear()){N.penLocked=true;N.gateOpenAt=0;setGate(true);toAll('Cổng chuồng cừu đã được khóa.',3000);p.ev.push('Tôi đã khóa chuồng cừu.')}}});
-    if(N.penLocked&&p.penKey)out.push({id:'unlock',label:'MỞ<br>CHUỒNG',dur:1000,run:()=>{if(!N.penLocked||!p.penKey)return;p.penKey=false;N.penLocked=false;N.gateOpenAt=now();setGate(false);placePenKey(false);
-      if(isWolf(p)){N.gateRun=true;let k=0;for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped){s.escAt=now()+800+k*SHEEP_GAP;k++}}   // sói mở khóa: cừu chưa cắt lông lần lượt chạy ra đường, mỗi con cách 20 giây
-      toAll(`Cổng chuồng cừu vừa được mở khóa — ${isWolf(p)?'<b>cừu bắt đầu chạy ra đường, cứ 20 giây một con!</b> Dắt cừu về chuồng rồi khóa cổng lại':'<b>để mở quá 30 giây, đàn cừu chưa cắt lông sẽ chạy ra ngoài</b>'}! Chìa khóa chuồng (màu tím) mới đã xuất hiện trong một ngôi nhà ở <b>phía ${eastSide(N.penKey.x)?'đông':'tây'} sông</b>.`,5000);
-      p.ev.push('Tôi đã mở khóa chuồng cừu.');renderPanel()}})}
-  if(N.penKey&&!N.penKey.held&&!p.penKey&&d(N.penKey.x,N.penKey.y)<40&&houseOf(N.penKey.x,N.penKey.y)===hs)out.push({id:'pickKey',label:'NHẶT<br>CHÌA',run:()=>{
-    if(N.penKey.held)return;N.penKey.held=p;p.penKey=true;if(p.human)tell(p,'Bạn nhặt được <b style="color:#c08bff">chìa khóa chuồng cừu</b> — tới cổng chuồng để mở khóa.',4000);renderPanel()}});
+  if(Math.hypot(p.x-(PEN.gate[0][0]+.5)*T,p.y-20*T)<58&&!inPen(p.x,p.y)){
+    const allShorn=G.sheep.filter(x=>x.alive).every(x=>x.sheared&&!x.escaped);
+    if(N.pen==='open'&&gateClear())out.push({id:'lock',label:'KHÓA<br>CỔNG',dur:1500,run:()=>{if(N.pen==='open'&&gateClear()){N.pen='locked';N.penLocked=true;N.gateOpenAt=0;setGate(true);toAll('Cổng chuồng cừu đã được khóa lại.',3000);p.ev.push('Tôi đã khóa chuồng cừu.')}}});
+    if(N.pen==='locked'&&!W)out.push({id:'penOpen',label:'MỞ<br>CỔNG',dur:1500,run:()=>{if(N.pen!=='locked')return;N.pen='open';N.penLocked=false;N.gateOpenAt=now();setGate(false);
+      toAll('Cổng chuồng cừu vừa được mở — <b>để mở quá 30 giây, cừu chưa cắt lông sẽ chạy ra ngoài</b>.',4000);p.ev.push('Tôi đã mở cổng chuồng để vào cắt lông.')}});
+    if(N.pen==='locked'&&W&&invHas(p,'wkey'))out.push({id:'unlock',label:'MỞ KHÓA<br>(CHÌA)',dur:1000,run:()=>{if(N.pen!=='locked'||!invTake(p,'wkey'))return;N.pen='open';N.penLocked=false;N.gateOpenAt=now();setGate(false);
+      N.gateRun=true;let k=0;for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped){s.escAt=now()+800+k*SHEEP_GAP;k++}   // sói mở khóa: cừu chưa cắt lông lần lượt chạy ra đường, mỗi con cách 20 giây
+      toAll('Cổng chuồng cừu bị mở bằng chìa — <b>cừu chưa cắt lông bắt đầu chạy ra đường, cứ 20 giây một con!</b> Dắt cừu về chuồng rồi khóa cổng lại.',5000);renderPanel()}});
+    if(N.pen!=='padlock'&&invHas(p,'lock')&&gateClear())out.push({id:'padlock',label:allShorn?'KHÓA BẰNG<br>Ổ RÈN':'Ổ RÈN<br>(CHƯA ĐỦ)',dur:allShorn?2000:0,run:()=>{
+      if(!G.sheep.filter(x=>x.alive).every(x=>x.sheared&&!x.escaped)){if(p.human)tell(p,'Phải <b>cắt lông hết đàn cừu</b> (và không con nào đang sổng) mới khóa bằng ổ rèn được.',3500);return}
+      if(N.pen==='padlock'||!gateClear()||!invTake(p,'lock'))return;N.pen='padlock';N.penLocked=true;N.gateOpenAt=0;setGate(true);for(const x of G.sheep)x.escAt=0;
+      toAll('Chuồng cừu đã được khóa bằng <b>ổ khóa rèn</b> — không ai mở được cho tới đêm mai.',5000);p.ev.push('Tôi đã khóa chuồng cừu bằng ổ khóa rèn.');renderPanel();checkNpcWin()}});
+    if(N.pen==='padlock'&&W&&N.perk.cow&&!N.lockBroken)out.push({id:'breakLock',label:'BẺ<br>KHÓA',dur:3000,run:()=>{if(N.pen!=='padlock'||N.lockBroken)return;N.lockBroken=true;N.pen='open';N.penLocked=false;N.gateOpenAt=now();setGate(false);N.gateRun=true;
+      let k=0;for(const s of G.sheep)if(s.alive&&!s.escaped){s.forceOut=true;s.escAt=now()+800+k*SHEEP_GAP;k++}
+      toAll('<b>Ổ khóa chuồng cừu bị bẻ gãy!</b> Cả đàn cừu bắt đầu chạy ra đường, cứ 20 giây một con!',5500);renderPanel()}})}
   if(inPen(p.x,p.y)){const s=G.sheep.find(s=>s.alive&&!s.sheared&&!s.escaped&&d(s.x,s.y)<44);
     if(s)out.push({id:'shear',sheep:s,label:'CẮT<br>LÔNG',dur:3000,run:()=>{if(!s.alive||s.sheared||s.escaped)return;s.sheared=true;s.shornDay=G.day;
       const left=G.sheep.filter(x=>x.alive&&!x.sheared&&!x.escaped).length;
       if(p.human)tell(p,left?`Đã cắt lông 1 con cừu — còn ${left} con chưa cắt, chúng có thể sổng chuồng!`:'Đã cắt lông hết đàn cừu — chúng sẽ ngoan ngoãn ở trong chuồng.',3500);p.ev.push('Tôi đã cắt lông cừu.');renderPanel()}})}
   if(!p.chan||p.chan.id!=='leadSheep'){const s=G.sheep.find(s=>s.alive&&s.escaped&&s.leader!==p&&d(s.x,s.y)<44&&houseOf(s.x,s.y)===hs);
     if(s)out.push({id:'leadSheep',label:'DẮT<br>CỪU',run:()=>{s.leader=p;s.path=[];if(p.human)tell(p,'Con cừu đang đi theo bạn — dắt nó tới cổng chuồng cừu, rồi vào cắt lông.',4000)}})}
-  if(W&&!p.ate){const s=G.sheep.find(s=>s.alive&&s.escaped&&d(s.x,s.y)<38);   // sói chỉ ăn được cừu sổng chuồng
-    if(s)out.push({id:'sheep',label:'ĂN<br>CỪU',dur:1800,run:()=>{if(!s.alive||p.ate)return;s.alive=false;s.face=p.face;N.sheepEaten=true;p.ate='sheep';if(!N.blocked)p.bonus=1;G.fx.push({k:'blood',x:s.x,y:s.y,t:now()});
-      wolfAte(p,'một con cừu');renderPanel()}})}
-  if(!p.key){const c=N.chests.find(c=>!c.taken&&d(c.x,c.y)<38);if(c)out.push({id:'chest',label:'MỞ<br>RƯƠNG',ui:()=>openChest(c),dur:3000,run:()=>takeKey(p,c)})}
-  if(hs<0&&p.key&&d(SH.outPt.x,SH.outPt.y)<46)out.push({id:'enter',label:'VÀO<br>PHÒNG',run:()=>{p.key=false;p.x=SH.inPt.x;p.y=SH.inPt.y;p.path=[];p.ai.inSafe=true;if(p.human)tell(p,'Bạn đã vào Phòng an toàn. Chìa đã dùng hết — ra ngoài thì không vào lại được.',4500);renderPanel()}});
+  if(W){const s=G.sheep.find(s=>s.alive&&s.escaped&&d(s.x,s.y)<38);   // sói chỉ ăn được cừu sổng chuồng
+    if(s)out.push({id:'sheep',label:'ĂN<br>CỪU',dur:1800,run:()=>{if(!s.alive)return;s.alive=false;s.face=p.face;s.deathPos={x:s.x,y:s.y};G.fx.push({k:'blood',x:s.x,y:s.y,t:now()});
+      if(p.human)tell(p,'Bạn đã ăn một con cừu.',2500);npcEaten('sheep',p)}})}
+  if(!invHas(p,'key')){const c=N.chests.find(c=>!c.taken&&d(c.x,c.y)<38);if(c)out.push({id:'chest',label:'MỞ<br>RƯƠNG',ui:()=>openChest(c),dur:3000,run:()=>takeKey(p,c)})}
+  if(hs<0&&invHas(p,'key')&&d(SH.outPt.x,SH.outPt.y)<46)out.push({id:'enter',label:'VÀO<br>PHÒNG',run:()=>{invTake(p,'key');p.x=SH.inPt.x;p.y=SH.inPt.y;p.path=[];p.ai.inSafe=true;if(p.human)tell(p,'Bạn đã vào Phòng an toàn. Chìa đã dùng hết — ra ngoài thì không vào lại được.',4500);renderPanel()}});
   if(hs===SAFE&&d(SH.inPt.x,SH.inPt.y)<46)out.push({id:'exit',label:'RA<br>NGOÀI',run:()=>{p.x=SH.outPt.x;p.y=SH.outPt.y;p.path=[];p.ai.inSafe=false}});
   // nhà kho: sói đốt tại chỗ; dân lấy nước / dập lửa / vứt xô
   if(W&&!N.fire&&nearBarn(p.x,p.y)){const cd=Math.max(0,(N.fireCD||0)-now());
@@ -1685,7 +1680,7 @@ function actionsFor(p){
   if(p.bucket){const canDouse=N.fire&&nearBarn(p.x,p.y,70);
     out.push({id:'bucket',label:canDouse?'DẬP<br>LỬA':'VỨT<br>XÔ',dur:canDouse?1200:0,run:()=>{if(!p.bucket)return;p.bucket=false;
       if(N.fire&&nearBarn(p.x,p.y,70)){N.fire.hits++;G.fx.push({k:'splash',x:p.x,y:p.y-20,t:now()});(p.ev=p.ev||[]).push('Tôi đã dập lửa nhà kho.');
-        if(N.fire.hits>=FIRE_HITS){N.fire=null;N.fireCD=now()+FIRE_CD;   // thời gian chờ đốt lại tính từ lúc lửa được dập xong
+        if(N.fire.hits>=FIRE_HITS){N.fire=null;N.fireCD=now()+FIRE_CD-(N.perk&&N.perk.merchant?10000:0);   // thời gian chờ đốt lại tính từ lúc lửa được dập xong
           toAll(`<b>${esc(p.name)}</b> dội xô nước cuối — đám cháy nhà kho đã được dập tắt!`,4500)}
         else toAll(`<b>${esc(p.name)}</b> dội nước vào nhà kho (${N.fire.hits}/${FIRE_HITS}).`,3000)}
       else if(p.human)tell(p,'Bạn đã vứt xô nước.',2000);renderPanel()}})}
@@ -1697,35 +1692,31 @@ function actionsFor(p){
   if(N.bridgeDown&&(d(BR_W.x,BR_W.y)<70||d(BR_E.x,BR_E.y)<70))out.push({id:'bridgeFix',label:'SỬA<br>CẦU',dur:4000,run:()=>{if(!N.bridgeDown)return;setBridgeDown(false);
     toAll('Cây cầu đã được sửa xong — đi lại bình thường.',4000);p.ev.push('Tôi đã sửa cây cầu.');renderPanel()}});
   // lò bánh mì: nướng bánh, ăn vào chạy nhanh gấp đôi
-  if(!p.bread&&hs===BAKERY&&d(OVEN.x,OVEN.y)<60)out.push({id:'bake',label:'NƯỚNG<br>BÁNH',dur:6000,run:()=>{p.bread=true;if(p.human)tell(p,'Bánh mì nóng hổi! Bấm <b>ĂN BÁNH</b> để chạy nhanh gấp đôi trong 20 giây.',4000);renderPanel()}});
-  if(p.bread)out.push({id:'eatBread',label:'ĂN<br>BÁNH',run:()=>{p.bread=false;p.fast=now()+FAST_MS;if(p.human)tell(p,'Bạn ăn bánh mì — tốc độ gấp đôi trong 20 giây!',3000);renderPanel()}});
-  // bò đi lạc: dắt vào chuồng bò; sói có thể ăn thịt
-  const C=G.cow;
-  if(C&&(C.state==='wander'||C.state==='led')&&d(C.x,C.y)<48&&houseOf(C.x,C.y)===hs){
-    if(C.leader!==p)out.push({id:'leadCow',label:'DẮT<br>BÒ',run:()=>{C.state='led';C.leader=p;C.path=[];if(p.human)tell(p,'Con bò đang đi theo bạn — dắt bò vào <b>chuồng bò</b> bên đông sông.',4000)}})}
-  if(W&&!p.ate&&C&&(C.state==='wander'||C.state==='led')&&d(C.x,C.y)<48&&houseOf(C.x,C.y)===hs)out.push({id:'eatCow',label:'ĂN<br>BÒ',dur:1500,run:()=>{if(C.state==='dead'||p.ate)return;
-    C.state='dead';C.leader=null;C.path=[];C.moving=false;N.cowEaten=true;p.ate='cow';if(!N.blocked)p.bonus=1;G.fx.push({k:'blood',x:C.x,y:C.y,t:now()});wolfAte(p,'thịt bò');
-    for(const w of alive().filter(q=>!isWolf(q)&&!q.down&&q!==p&&canSee(q,C)&&Math.hypot(q.x-C.x,q.y-C.y)<(N.torch?220:95))){w.seenSheep=true;
-      if(w.human){tell(w,`Bạn vừa thấy <b>${esc(p.name)}</b> ăn thịt con bò! Chạy tới <b>chuông</b> để báo động.`,5000);continue}w.sus[p.id]=1;w.ai.goal='bell';(w.ev=w.ev||[]).push(`Tôi thấy ${p.name} ăn thịt con bò!`)}
-    renderPanel()}});
-  if(P&&(P.state==='wander'||P.state==='led')&&d(P.x,P.y)<42&&houseOf(P.x,P.y)===hs){
-    if(P.leader!==p)out.push({id:'lead',label:'DẮT<br>CHA SỨ',run:()=>{P.state='led';P.leader=p;P.path=[];if(p.human)tell(p,'Cha sứ đang đi theo bạn — dắt cha vào trong Nhà thờ.',4000)}});
-    if(W&&!p.ate&&houseOf(P.x,P.y)!==CHURCH)out.push({id:'eatPriest',label:'ĂN<br>CHA SỨ',dur:1500,run:()=>{if(P.state!=='wander'&&P.state!=='led'||p.ate)return;
-      P.state='dead';P.leader=null;P.deathPos={x:P.x,y:P.y};P.deathDay=G.day;P.path=[];P.moving=false;P.down=true;N.priestEaten=true;p.ate='priest';if(!N.blocked)p.bonus=1;G.fx.push({k:'blood',x:P.x,y:P.y,t:now()});
-      wolfAte(p,'thịt cha sứ');
-      for(const w of alive().filter(q=>!isWolf(q)&&!q.down&&q!==p&&canSee(q,P)&&Math.hypot(q.x-P.x,q.y-P.y)<(N.torch?220:95))){if(w.human){tell(w,`Bạn vừa thấy <b>${esc(p.name)}</b> ăn thịt cha sứ! Bấm BÁO CÁO.`,5000);continue}w.sus[p.id]=1;setTimeout(()=>report(w,P),rnd(600,1400))}
-      renderPanel()}})}
+  const station=(id,ok,label,dur,it,msg)=>{if(ok)out.push({id,label,dur:invFull(p)?0:dur,run:()=>{if(!invGive(p,it)){fullMsg(p);return}if(p.human)tell(p,msg,4000);renderPanel()}})};
+  station('bake',hs===BAKERY&&d(OVEN.x,OVEN.y)<60,'NƯỚNG<br>BÁNH',6000,'bread','Bánh mì nóng hổi 🍞 đã vào ô đồ! Bấm vào nó để <b>ăn</b> (chạy nhanh gấp đôi 20 giây) hoặc mang cho <b>cha sứ</b>.');
+  station('straw',hs===MARKET&&d(STRAW.x,STRAW.y)<64,'LẤY<br>RƠM',2000,'straw','Bạn ôm 1 bó rơm 🌾 — mang tới cho <b>bò</b> trong chuồng bò.');
+  station('cook',hs===DINER&&d(STOVE.x,STOVE.y)<60,'NẤU<br>MÌ',6000,'noodle','Tô mì nóng 🍜 đã xong — mang tới cho <b>thương nhân</b> ở Sở cảnh sát.');
+  if(hs===FORGE_H&&d(FORGE.x,FORGE.y)<64){const it=W?'wkey':'lock';if(!invHas(p,it))station('forge',true,W?'RÈN<br>CHÌA':'RÈN<br>Ổ KHÓA',8000,it,W?'Bạn rèn xong <b>chìa khóa chuồng cừu</b> 🗝️ — tới cổng chuồng để mở khóa (dùng 1 lần).':'Bạn rèn xong <b>ổ khóa</b> 🔒 — cắt lông hết đàn cừu rồi khóa chuồng bằng ổ này.')}
+  {const gi=N.ground.findIndex(o=>d(o.x,o.y)<34&&houseOf(o.x,o.y)===hs);if(gi>=0){const o=N.ground[gi];out.push({id:'pick',label:`NHẶT<br>${ITEMS[o.it].e}`,run:()=>{const k=N.ground.indexOf(o);if(k<0)return;if(!invGive(p,o.it)){fullMsg(p);return}N.ground.splice(k,1);if(p.human)tell(p,`Bạn nhặt <b>${ITEMS[o.it].n}</b>.`,2000);renderPanel()}})}}
+  // NPC: dắt về nhà, cho ăn; sói ăn thịt khi NPC còn ở ngoài
+  for(const n of npcList()){if(n.state==='dead'||d(n.x,n.y)>52||houseOf(n.x,n.y)!==hs)continue;const def=NPCDEF[n.kind];
+    if((n.state==='wander'||n.state==='led')&&n.leader!==p)out.push({id:'lead_'+n.kind,label:def.lead,run:()=>{if(n.state!=='wander'&&n.state!=='led')return;n.state='led';n.leader=p;n.path=[];if(p.human)tell(p,`${def.n} đang đi theo bạn — dắt về <b>${def.home}</b>.`,4000)}});
+    if(W&&(n.state==='wander'||n.state==='led'))out.push({id:'eat_'+n.kind,label:def.eat,dur:1500,run:()=>{if(n.state!=='wander'&&n.state!=='led')return;
+      n.state='dead';n.leader=null;n.path=[];n.moving=false;n.down=true;n.deathPos={x:n.x,y:n.y};G.fx.push({k:'blood',x:n.x,y:n.y,t:now()});if(p.human)tell(p,`Bạn đã ăn thịt ${def.n.toLowerCase()}.`,2500);
+      for(const w of alive().filter(q=>!isWolf(q)&&!q.down&&q!==p&&canSee(q,n)&&Math.hypot(q.x-n.x,q.y-n.y)<(N.torch?220:95))){if(w.human){tell(w,`Bạn vừa thấy <b>${esc(p.name)}</b> ăn thịt ${def.n.toLowerCase()}! Bấm BÁO CÁO.`,5000);continue}w.sus[p.id]=1;setTimeout(()=>report(w,n),rnd(600,1400))}
+      npcEaten(n.kind,p)}});
+    if(n.state==='home'&&invHas(p,def.food))out.push({id:'feed_'+n.kind,label:def.feed,dur:1500,run:()=>npcFeed(n,p)});}
   return out}
 // ===== Bầy sói biểu quyết: tắt đuốc / phá cầu phải được cả bầy (còn đứng được) đồng ý; chỉ còn 1 sói thì làm ngay
 const PROP_MS=10000,PROP_TXT={torch:'tắt đuốc lớn',bridge:'phá sập cây cầu'};
 const packOf=()=>alive().filter(w=>isWolf(w)&&!w.down);
 function execProp(kind,p,remote){const N=G.night;if(!N||G.phase!=='night')return;
   // tắt đuốc và phá cầu dùng chung thời gian hồi: làm một việc thì việc kia cũng phải chờ 30 giây
-  const sab=()=>{N.torchCD=N.bridgeCD=now()+Math.max(TORCH_CD,BRIDGE_CD)};
+  const sab=()=>{N.torchCD=N.bridgeCD=now()+Math.max(TORCH_CD,BRIDGE_CD)-(N.perk&&N.perk.merchant?10000:0)};
   if(kind==='torch'){if(!N.torch)return;setTorch(false);sab();toAll('Đuốc lớn vừa bị thổi tắt! Bóng tối bao trùm.',4000);
-    toWolves('Bầy sói đã tắt đuốc — phải chờ 30 giây mới tắt đuốc hoặc phá cầu được tiếp.',4000)}
+    toWolves('Bầy sói đã tắt đuốc — phải chờ '+(N.perk&&N.perk.merchant?20:30)+' giây mới tắt đuốc hoặc phá cầu được tiếp.',4000)}
   else{if(N.bridgeDown)return;setBridgeDown(true);sab();toAll('Rầm! <b>Cây cầu</b> giữa làng vừa bị phá sập! Sửa ngay — sập quá 60 giây là sói thắng.',5000);
-    toWolves('Bầy sói đã phá sập cây cầu — phải chờ 30 giây mới phá cầu hoặc tắt đuốc được tiếp.',4000)}
+    toWolves('Bầy sói đã phá sập cây cầu — phải chờ '+(N.perk&&N.perk.merchant?20:30)+' giây mới phá cầu hoặc tắt đuốc được tiếp.',4000)}
   renderPanel()}
 function propose(kind,p,remote){const N=G.night;if(!N||G.phase!=='night')return;
   if(N.prop){if(p.human)tell(p,'Bầy sói đang biểu quyết một đề xuất khác — chờ chút.',2500);return}
@@ -1747,13 +1738,11 @@ function renderProp(){const N=G.night,me=human(),el=$('wvote');let h='';
     const who=P.by.human?'Bạn':`<b>${esc(P.by.name)}</b>`;
     h=`<div>${who} đề xuất <b style="color:#ffd84a">${PROP_TXT[P.kind]}</b>${P.kind==='torch'&&!P.remote?' (thổi tại chỗ)':''}. ${me.id in P.votes?'Đang chờ cả bầy…':'Bạn có đồng ý không?'} <span class="mut">${left}s</span></div>`
       +(me.id in P.votes?'':`<div class="row"><button class="pri" data-pv="1">Đồng ý</button><button data-pv="0">Không</button></div>`)+`<div class="st">${st}</div>`}
+  const Q=N&&N.t2;if(!h&&Q&&me&&isWolf(me)&&me.alive&&!me.down&&G.phase==='night'){const left=Math.max(0,Math.ceil((Q.until-now())/1000));
+    h=`<div>Bầy đã ăn cừu — <b style="color:#ffd84a">chọn thêm 1 mục tiêu</b> <span class="mut">${left}s</span></div>`+(me.id in Q.votes?`<div class="st">Bạn đã chọn ${esc(G.players[Q.votes[me.id]].name)} — chờ cả bầy…</div>`:`<div class="row" style="flex-wrap:wrap;justify-content:center">${t2Cands().map(q=>`<button data-t2="${q.id}">${esc(q.name)}</button>`).join('')}</div>`)}
   if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.hidden=!h}}
-$('wvote').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');const N=G.night,me=human();if(!b||!N||!N.prop||!me)return;if(NET.client){NET.send({t:'pv',v:b.dataset.pv==='1'});return}N.prop.votes[me.id]=b.dataset.pv==='1';renderProp()});
-// thông báo khi một con sói ăn cừu / cha sứ
-function wolfAte(p,what){const N=G.night;
-  const gp=N.guard!=null?G.players[N.guard]:null;
-  if(p.human)tell(p,N.blocked?`Bạn đã ăn ${what}, nhưng đêm nay bầy đã bị Bảo vệ chặn nên không cắn được nữa.`:`Bạn đã ăn ${what}! Bạn được cắn <b>một người bất kỳ</b> thay cho mục tiêu chung, và nhìn thấy người đang được Bảo vệ che chắn: ${gp&&gp.alive?`<b style="color:#7cc4ff">${esc(gp.name)}</b> (có khiên xanh trên đầu)`:'<b>đêm nay không có ai</b>'}.`,6500);
-  else toWolves(`Đồng bọn <b>${esc(p.name)}</b> đã ăn ${what} — ${esc(p.name)} được cắn bất kỳ ai thay cho mục tiêu.`,5000)}
+$('wvote').addEventListener('click',e=>{const q=e.target.closest('[data-t2]');if(q){const me=human();if(NET.client)NET.send({t:'t2',v:+q.dataset.t2});else t2Vote(me,+q.dataset.t2);renderProp();return}
+  const b=e.target.closest('[data-pv]');const N=G.night,me=human();if(!b||!N||!N.prop||!me)return;if(NET.client){NET.send({t:'pv',v:b.dataset.pv==='1'});return}N.prop.votes[me.id]=b.dataset.pv==='1';renderProp()});
 function doAction(p,a){if(!a)return;if(p.human&&a.ui){if(!p.remote)a.ui();return}if(a.dur){p.chan={a,id:a.id,t0:now(),dur:a.dur};p.path=[]}else a.run()}
 function tickChan(p){if(!p.chan)return false;const still=actionsFor(p).find(a=>a.id===p.chan.id);if(!still){p.chan=null;return false}
   if(now()-p.chan.t0>=p.chan.dur){const a=p.chan.a;p.chan=null;a.run()}return true}
@@ -1779,99 +1768,95 @@ function wolfTarget(w){
 const huntOn=p=>{const N=G.night,me=human();if(!N||N.reported||N.bell||now()<(p.cd||0))return false;return now()>=N.start+(isWolf(me)&&me.alive?14000:5000)};
 const reachable=(w,t)=>houseOf(t.x,t.y)!==SAFE||houseOf(w.x,w.y)===SAFE;
 function nearTarget(me){let b=null,d=42;for(const p of alive()){if(!canBite(me,p))continue;const dd=Math.hypot(p.x-me.x,p.y-me.y);if(dd<d&&sameSpace(me,p)){d=dd;b=p}}return b}
-function humanKill(){if(NET.client){NET.send({t:'kill'});return}const me=human();if(G.phase!=='night'||!isWolf(me)||!me.alive)return;const t=nearTarget(me);if(t)tryKill(me,t)}
+function humanKill(){if(NET.client){NET.send({t:'kill'});return}const me=human();if(G.phase!=='night'||!me.alive||me.down)return;if(!isWolf(me)){if(me.milkBite){const t=nearAny(me);if(t)milkKill(me,t)}return}const t=nearTarget(me);if(t)tryKill(me,t)}
 $('kill').onclick=humanKill;
 function goTo(p,x,y,dt,spd=SPD*.9){const a=p.ai;
   if(!a.dest||Math.hypot(a.dest.x-x,a.dest.y-y)>20||(!p.path.length&&Math.hypot(p.x-x,p.y-y)>26&&now()>(a.retry||0))){a.dest={x,y};p.path=findPath(p.x,p.y,x,y);if(!p.path.length)a.retry=now()+1500}
   follow(p,dt,spd);return Math.hypot(p.x-x,p.y-y)<26}
-// bot: lấy chìa chuồng rồi mở cổng; null nếu chìa đang ở trong tay người khác
-function penKeyRun(p,dt){const N=G.night,K=N.penKey,ox=p.x,oy=p.y;
-  if(p.penKey){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'unlock');return Math.abs(p.x-ox)+Math.abs(p.y-oy)>.01}
-  if(K&&!K.held){if(goTo(p,K.x,K.y,dt))tryAct(p,'pickKey');return Math.abs(p.x-ox)+Math.abs(p.y-oy)>.01}
-  return null}
 function tryAct(p,id){const a=actionsFor(p).find(a=>a.id===id);if(a){doAction(p,a);return true}return false}
 function assignDuties(){
-  const vb=shuffle(alive().filter(p=>!p.human&&!isWolf(p)));const ds=['torch','pen','chest0','bake','chest1'];vb.forEach((p,i)=>p.ai.duty=ds[i]||'roam');
-  const wb=shuffle(alive().filter(p=>!p.human&&isWolf(p)));const wd=['sheep','burn','torch','bake','chest'];wb.forEach((p,i)=>p.ai.duty=wd[i]||'roam');
+  const vb=shuffle(alive().filter(p=>!p.human&&!isWolf(p)));const ds=['pen','priest','cow','merchant','torch','chest0','chest1'];vb.forEach((p,i)=>p.ai.duty=ds[i]||'roam');
+  const wb=shuffle(alive().filter(p=>!p.human&&isWolf(p)));const wd=['sheep','burn','npc'];wb.forEach((p,i)=>p.ai.duty=wd[i]||'npc');
 }
 function roam(p,dt){if(!p.path.length){p.ai.wait-=dt;if(p.ai.wait<=0){const t=randomTarget(p);p.path=findPath(p.x,p.y,t.x,t.y);p.ai.wait=rnd(1,3);p.ai.dest=null}}follow(p,dt,SPD*.85)}
+const watched=p=>alive().some(q=>!isWolf(q)&&!q.down&&q!==p&&canSee(q,p));
+// bot đi lấy 1 món ở trạm (lò bánh / chợ / bếp / lò rèn); ô đầy thì bỏ bớt món không cần
+function fetchItem(p,dt,it,keep){const spot=it==='bread'?OVEN:it==='straw'?STRAW:it==='noodle'?STOVE:FORGE,act=it==='bread'?'bake':it==='straw'?'straw':it==='noodle'?'cook':'forge';
+  if(invFull(p)){const i=p.inv.findIndex(x=>x!==keep&&x!=='key');invOp(p,i>=0?i:0,'drop')}
+  if(goTo(p,spot.x,spot.y,dt,SPD))tryAct(p,act)}
 function botNight(p,dt){
-  const N=G.night,a=p.ai,W=isWolf(p),P=G.priest;if(!N)return false;
+  const N=G.night,a=p.ai,W=isWolf(p);if(!N)return false;
   if(tickChan(p))return false;
   const ox=p.x,oy=p.y,moved=()=>Math.abs(p.x-ox)+Math.abs(p.y-oy)>.01;
   if(p.dummy){roam(p,dt);return moved()}
-  // thấy xác người / cha sứ → báo cáo ngay (dân); sói thỉnh thoảng tự báo để đánh lạc hướng
   const seeR=Math.min(visR(p),200);
-  if(!W){const b=bodiesNear(p,seeR)[0];if(b&&!N.reported){report(p,b);return false}
-    if(!p.seenSheep&&deadAnimalNear(p,seeR)){p.seenSheep=true;a.goal='bell'}}
+  if(!W){const b=bodiesNear(p,seeR)[0];if(b&&!N.reported){report(p,b);return false}}
   else if(!a.selfRep){const b=bodiesNear(p,70)[0];if(b&&now()-N.lastKill>4000){a.selfRep=true;if(Math.random()<.2){report(p,b);return false}}}
   if(a.goal==='bell'){if(goTo(p,BELL_SPOT.x,BELL_SPOT.y,dt,SPD))tryAct(p,'bell');return moved()}
-  // trốn trong phòng an toàn thì ngồi yên
   if(houseOf(p.x,p.y)===SAFE&&!W){a.inSafe=true;if(!p.path.length&&Math.random()<.01){const t={x:SH.inPt.x+rnd(-30,30),y:SH.inPt.y-rnd(10,40)};if(!solidAt(t.x,t.y))p.path=[t]}follow(p,dt,60);return moved()}
+  // đồ trong ô: bánh thì ăn nếu không ai cần, sữa thì uống
+  if(invHas(p,'milk'))invOp(p,p.inv.indexOf('milk'),'use');
+  // ---------------- SÓI
   if(W){
-    // tắt đuốc từ xa khi hết hồi chiêu (tức thì, không tốn bước đi)
     if(N.torch&&now()>=(N.torchCD||0)){if(!a.tq)a.tq=now()+rnd(3000,9000);if(now()>=a.tq){a.tq=0;tryAct(p,'torchRemote')}}else a.tq=0;
     if(!N.bridgeDown&&now()>=(N.bridgeCD||0)){if(!a.bq)a.bq=now()+rnd(6000,16000);if(now()>=a.bq){a.bq=0;tryAct(p,'bridgeBreak')}}else a.bq=0;
-    if(p.bread)tryAct(p,'eatBread');
-    if(a.duty==='burn'&&!N.fire&&now()>=(N.fireCD||0)&&now()>N.start+(a.burnAt||(a.burnAt=rnd(15000,40000)))){if(goTo(p,BARN_SPOT.x,BARN_SPOT.y,dt,SPD)){if(!alive().some(q=>!isWolf(q)&&!q.down&&canSee(q,p)))tryAct(p,'burn')}return moved()}
-    // săn
+    if(invHas(p,'bread')&&!G.priest)invOp(p,p.inv.indexOf('bread'),'use');
+    if(a.duty==='burn'&&!N.fire&&now()>=(N.fireCD||0)&&now()>N.start+(a.burnAt||(a.burnAt=rnd(15000,40000)))){if(goTo(p,BARN_SPOT.x,BARN_SPOT.y,dt,SPD)){if(!watched(p))tryAct(p,'burn')}return moved()}
+    // săn mục tiêu (chính hoặc phụ)
     if(huntOn(p)&&bitesLeft(p)>0){
-      let t=N.target&&!N.targetDone&&N.target.alive&&!N.target.down&&reachable(p,N.target)?N.target:null;
-      if(!t&&p.bonus>0)t=alive().filter(q=>canBite(p,q)&&reachable(p,q)&&!(p.ate&&q.id===N.guard)).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
-      if(t){if(!a.huntT||a.huntT!==t){a.huntT=t;a.huntStart=now()}
+      const ts=[N.target,N.target2].filter(t=>t&&t.alive&&!t.down&&reachable(p,t)).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y));const t=ts[0];
+      if(t&&!(N.perk.priest&&t.id===N.guard&&ts[1])){if(!a.huntT||a.huntT!==t){a.huntT=t;a.huntStart=now()}
         a.re=(a.re||0)-dt;if(a.re<=0){p.path=findPath(p.x,p.y,t.x,t.y);a.re=.45;a.dest=null}follow(p,dt,SPD*1.1);
         if(Math.hypot(t.x-p.x,t.y-p.y)<30&&sameSpace(p,t)&&(witnessesOf(p,t).length===0||now()-a.huntStart>15000))tryKill(p,t);return moved()}
-      // mục tiêu trốn trong phòng an toàn → tìm chìa để mở
-      if(N.target&&!N.targetDone&&houseOf(N.target.x,N.target.y)===SAFE){if(p.key){if(goTo(p,SH.outPt.x,SH.outPt.y,dt))tryAct(p,'enter');return moved()}a.duty='chest'}}
-    // bò đi lạc: ăn nếu vắng người
-    const C=G.cow;if(C&&!p.ate&&(C.state==='wander'||C.state==='led'&&C.leader!==p)&&(a.chaseC||canSee(p,C))){a.chaseC=true;
-      if(goTo(p,C.x,C.y,dt,SPD)){if(!alive().some(q=>!isWolf(q)&&!q.down&&canSee(q,p)))tryAct(p,'eatCow')}return moved()}
-    if(a.duty==='bake'&&!p.bread&&!(p.fast>now())&&!a.baked){if(goTo(p,OVEN.x,OVEN.y,dt)){if(tryAct(p,'bake'))a.baked=true}return moved()}
-    // cha sứ: ăn thịt nếu vắng người, có người nhìn thì giả vờ dắt
-    if(P&&(P.state==='wander'||(P.state==='led'&&P.leader!==p))&&!p.ate&&(a.chaseP||canSee(p,P))){a.chaseP=true;
-      if(goTo(p,P.x,P.y,dt,SPD)){const watchers=alive().filter(q=>!isWolf(q)&&!q.down&&canSee(q,p));if(watchers.length&&!tryAct(p,'lead')){}else tryAct(p,'eatPriest')}return moved()}
-    if(P&&P.state==='led'&&P.leader===p&&!p.ate){if(!alive().some(q=>!isWolf(q)&&!q.down&&canSee(q,p)))tryAct(p,'eatPriest');else goTo(p,12*T,7*T,dt);return moved()}
-    {const es=!p.ate&&Math.random()<.002&&G.sheep.filter(s=>s.alive&&s.escaped&&(a.duty==='sheep'||canSee(p,s))).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
-     if(es){if(goTo(p,es.x,es.y,dt,SPD))tryAct(p,'sheep');return moved()}}
-    // sói có chìa: mở cổng chuồng rồi bỏ đi — 30 giây sau cừu chưa cắt lông chạy ra ngoài
-    if(a.duty==='sheep'&&!p.ate&&p.penKey&&N.penLocked&&!alive().some(q=>!isWolf(q)&&!q.down&&canSee(q,p))){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'unlock');return moved()}
-    // sói giữ chìa chuồng để dân không cắt lông được → cừu sổng ra thì ăn
-    if(a.duty==='sheep'&&!p.ate&&!p.penKey&&N.penKey&&!N.penKey.held){if(goTo(p,N.penKey.x,N.penKey.y,dt))tryAct(p,'pickKey');return moved()}
-    if(a.duty==='chest'&&!p.key){const c=N.chests.filter(c=>!c.taken).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];if(c){if(goTo(p,c.x,c.y,dt))tryAct(p,'chest');return moved()}}
+      if(t&&ts[1]){const u=ts[1];a.re=(a.re||0)-dt;if(a.re<=0){p.path=findPath(p.x,p.y,u.x,u.y);a.re=.45;a.dest=null}follow(p,dt,SPD*1.1);if(Math.hypot(u.x-p.x,u.y-p.y)<30&&sameSpace(p,u))tryKill(p,u);return moved()}
+      if(N.target&&!N.targetDone&&houseOf(N.target.x,N.target.y)===SAFE){if(invHas(p,'key')){if(goTo(p,SH.outPt.x,SH.outPt.y,dt))tryAct(p,'enter');return moved()}a.duty='chest'}}
+    // NPC còn ở ngoài: đuổi theo ăn khi vắng người
+    {const n=npcList().filter(n=>(n.state==='wander'||(n.state==='led'&&n.leader!==p))&&!N.npcEat[n.kind]&&(a.duty==='npc'||canSee(p,n)||Math.hypot(n.x-p.x,n.y-p.y)<900)).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
+     if(n){if(goTo(p,n.x,n.y,dt,SPD)){if(!watched(p))tryAct(p,'eat_'+n.kind);else if(n.state==='wander')tryAct(p,'lead_'+n.kind)}return moved()}
+     const led=npcList().find(n=>n.state==='led'&&n.leader===p);if(led){if(!watched(p))tryAct(p,'eat_'+led.kind);else{const D=NPCDEF[led.kind].dest();goTo(p,D.x,D.y,dt)}return moved()}}
+    // cừu sổng: ăn
+    {const es=G.sheep.filter(s=>s.alive&&s.escaped&&(a.duty==='sheep'||canSee(p,s)||Math.hypot(s.x-p.x,s.y-p.y)<700)).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
+     if(es&&(!N.npcEat.sheep||Math.random()<.3)){if(goTo(p,es.x,es.y,dt,SPD)){if(!watched(p))tryAct(p,'sheep')}return moved()}}
+    // bẻ ổ khóa rèn (đã ăn bò)
+    if(N.perk.cow&&!N.lockBroken&&N.pen==='padlock'){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt,SPD)){if(!watched(p))tryAct(p,'breakLock')}return moved()}
+    // rèn chìa rồi mở chuồng
+    if(a.duty==='sheep'&&N.pen==='locked'&&G.sheep.some(s=>s.alive&&!s.sheared)){
+      if(!invHas(p,'wkey')){fetchItem(p,dt,'wkey');return moved()}
+      if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt)){if(!watched(p))tryAct(p,'unlock')}return moved()}
+    if(a.duty==='chest'&&!invHas(p,'key')){const c=N.chests.filter(c=>!c.taken).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];if(c){if(goTo(p,c.x,c.y,dt))tryAct(p,'chest');return moved()}}
     if(bitesLeft(p)===0&&now()>N.start+25000&&!a.bellTry){a.bellTry=true;if(Math.random()<.45)a.goal='bell'}
     roam(p,dt);return moved()}
-  // ---- dân
-  if(P&&P.state==='wander'&&(!P.assignee||!P.assignee.alive||P.assignee.down||P.assignee.ai.inSafe)){
-    const c=alive().filter(q=>!q.human&&!isWolf(q)&&!q.down&&!q.ai.inSafe&&canSee(q,P)).sort((x,y)=>Math.hypot(x.x-P.x,x.y-P.y)-Math.hypot(y.x-P.x,y.y-P.y))[0];if(c)P.assignee=c}
-  if(P&&P.assignee===p&&(P.state==='wander'||P.state==='led')){
-    if(P.state==='led'&&P.leader===p){goTo(p,12*T,7*T,dt,SPD*.8);return moved()}
-    if(goTo(p,P.x,P.y,dt,SPD))tryAct(p,'lead');return moved()}
-  if(p.bread)tryAct(p,'eatBread');
-  // cháy nhà kho: xách nước rồi dập
+  // ---------------- DÂN
+  if(invHas(p,'bread')&&(!G.priest||G.priest.state==='dead'||G.priest.state==='sleep'))invOp(p,p.inv.indexOf('bread'),'use');
+  // sữa bò: cắn người bị nghi nặng nhất
+  if(p.milkBite){const t=alive().filter(q=>q!==p&&!q.down&&p.sus[q.id]>=.85).sort((x,y)=>p.sus[y.id]-p.sus[x.id])[0];
+    if(t&&Math.hypot(t.x-p.x,t.y-p.y)<1200){if(goTo(p,t.x,t.y,dt,SPD)&&sameSpace(p,t))milkKill(p,t);return moved()}}
   if(N.fire&&!a.inSafe&&!eastSide(p.x)&&(a.fireman||(a.fireman=Math.hypot(BARN_SPOT.x-p.x,BARN_SPOT.y-p.y)<1500&&Math.random()<.8))){
     if(p.bucket){if(goTo(p,BARN_SPOT.x,BARN_SPOT.y,dt,SPD))tryAct(p,'bucket');return moved()}
     const w=a.wSpot||(a.wSpot=waterSpot(p));if(goTo(p,w.x,w.y,dt,SPD)){if(!tryAct(p,'water'))a.wSpot=null}return moved()}
   if(!N.fire){a.fireman=false;a.wSpot=null;if(p.bucket)tryAct(p,'bucket')}
-  // cổng chuồng đang mở mà không ai trong chuồng → chạy tới khóa lại
-  if(!N.penLocked&&N.gateOpenAt&&now()-N.gateOpenAt>6000&&a.duty!=='pen'&&!G.players.some(q=>q.alive&&!q.down&&inPen(q.x,q.y))&&Math.hypot(GATE_OUT.x-p.x,GATE_OUT.y-p.y)<800){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt,SPD))tryAct(p,'lock');return moved()}
-  // khẩn cấp: cầu sập / đuốc tắt lâu → ai ở gần chạy tới sửa
+  if(N.pen==='open'&&N.gateOpenAt&&now()-N.gateOpenAt>6000&&a.duty!=='pen'&&!G.players.some(q=>q.alive&&!q.down&&inPen(q.x,q.y))&&Math.hypot(GATE_OUT.x-p.x,GATE_OUT.y-p.y)<800){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt,SPD))tryAct(p,'lock');return moved()}
   if(N.bridgeDown){const sp=eastSide(p.x)?BR_E:BR_W;if(a.duty==='bridge'||Math.hypot(sp.x-p.x,sp.y-p.y)<1100){if(goTo(p,sp.x,sp.y,dt,SPD))tryAct(p,'bridgeFix');return moved()}}
   if(!N.torch&&N.darkSince&&now()-N.darkSince>18000&&!eastSide(p.x)&&Math.hypot(TORCH.cx-p.x,TORCH.cy-p.y)<1000){if(goTo(p,TORCH_SPOT.x,TORCH_SPOT.y,dt,SPD))tryAct(p,'torchOn');return moved()}
-  const C=G.cow;
-  if(C&&C.state==='led'&&C.leader===p){goTo(p,COW_GATE.x,COW_GATE.y,dt,SPD*.85);return moved()}
+  // dắt NPC / cừu sổng về
+  {const led=npcList().find(n=>n.state==='led'&&n.leader===p);if(led){const D=NPCDEF[led.kind].dest();goTo(p,D.x,D.y,dt,SPD*.85);return moved()}}
   if(G.sheep.some(s=>s.alive&&s.escaped&&s.leader===p)){goTo(p,GATE_OUT.x,GATE_OUT.y,dt,SPD*.85);return moved()}
   {const s=G.sheep.filter(s=>s.alive&&s.escaped&&!s.leader&&(a.duty==='pen'||canSee(p,s)||Math.hypot(s.x-p.x,s.y-p.y)<1200)).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
-   if(s&&!(C&&C.assignee===p)){if(goTo(p,s.x,s.y,dt,SPD))tryAct(p,'leadSheep');return moved()}}
-  if(C&&C.state==='wander'&&(!C.assignee||!C.assignee.alive||C.assignee.down||C.assignee.ai.inSafe)){const c=alive().filter(q=>!q.human&&!isWolf(q)&&!q.down&&!q.ai.inSafe&&canSee(q,C)&&q!==(P&&P.assignee)).sort((x,y)=>Math.hypot(x.x-C.x,x.y-C.y)-Math.hypot(y.x-C.x,y.y-C.y))[0];if(c)C.assignee=c}
-  if(C&&C.state==='wander'&&C.assignee===p){if(goTo(p,C.x,C.y,dt,SPD))tryAct(p,'leadCow');return moved()}
+   if(s){if(goTo(p,s.x,s.y,dt,SPD))tryAct(p,'leadSheep');return moved()}}
+  // NPC: người phụ trách (hoặc ai thấy) đi tìm, dắt về, rồi lấy đồ ăn và cho ăn
+  for(const n of npcList()){if(n.state==='dead'||n.state==='sleep')continue;
+    const mine=a.duty===n.kind||(n.state==='home'&&!alive().some(q=>!q.human&&!isWolf(q)&&q.ai.duty===n.kind))||(n.state==='wander'&&canSee(p,n));if(!mine)continue;
+    if(n.state==='wander'){if(goTo(p,n.x,n.y,dt,SPD))tryAct(p,'lead_'+n.kind);return moved()}
+    if(n.state==='home'){const f=NPCDEF[n.kind].food;if(!invHas(p,f)){fetchItem(p,dt,f,f);return moved()}if(goTo(p,n.x,n.y,dt,SPD))tryAct(p,'feed_'+n.kind);return moved()}}
   if(a.duty==='torch'&&!N.torch){if(goTo(p,TORCH_SPOT.x,TORCH_SPOT.y,dt))tryAct(p,'torchOn');return moved()}
-  if(a.duty==='pen'){
+  if(a.duty==='pen'&&N.pen!=='padlock'){
     const s=G.sheep.filter(s=>s.alive&&!s.sheared&&!s.escaped).sort((x,y)=>Math.hypot(x.x-p.x,x.y-p.y)-Math.hypot(y.x-p.x,y.y-p.y))[0];
-    if(s){if(N.penLocked&&!inPen(p.x,p.y)){const r=penKeyRun(p,dt);if(r!==null)return r}else{if(goTo(p,s.x,s.y,dt))tryAct(p,'shear');return moved()}}
-    if(!N.penLocked&&!s){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'lock');return moved()}}
-  if(a.duty==='bake'&&!p.bread&&!(p.fast>now())&&!a.baked){if(goTo(p,OVEN.x,OVEN.y,dt)){if(tryAct(p,'bake'))a.baked=true}return moved()}
+    if(s){if(N.pen==='locked'&&!inPen(p.x,p.y)){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'penOpen');return moved()}if(goTo(p,s.x,s.y,dt))tryAct(p,'shear');return moved()}
+    if(inPen(p.x,p.y)||(N.pen==='open'&&!invHas(p,'lock'))){if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'lock');return moved()}
+    if(!invHas(p,'lock')){fetchItem(p,dt,'lock','lock');return moved()}
+    if(goTo(p,GATE_OUT.x,GATE_OUT.y,dt))tryAct(p,'padlock');return moved()}
   if(a.duty&&a.duty.startsWith('chest')){
-    if(p.key){if(goTo(p,SH.outPt.x,SH.outPt.y,dt))tryAct(p,'enter');return moved()}
+    if(invHas(p,'key')){if(goTo(p,SH.outPt.x,SH.outPt.y,dt))tryAct(p,'enter');return moved()}
     const c=N.chests[+a.duty.slice(5)];if(c&&!c.taken){if(goTo(p,c.x,c.y,dt))tryAct(p,'chest');return moved()}}
   roam(p,dt);return moved();
 }
@@ -1879,15 +1864,14 @@ function update(dt){
   const me=human();if(!me)return;const N=G.night;
   if(NET.client)clientTick(dt);
   if(G.phase==='night'&&N&&!NET.client){
-    if(!G.priest&&N.priestAt&&now()>=N.start+N.priestAt)spawnPriest();
-    if(!G.cow&&N.cowAt&&now()>=N.start+N.cowAt){N.cowAt=0;spawnCow()}
-    priestAI(G.priest,dt);cowAI(G.cow,dt);for(const s of G.sheep)sheepAI(s,dt);
+    for(const e of N.npcPlan||[])if(!e.done&&now()>=N.start+e.at){e.done=true;spawnNpc(e.k)}
+    for(const n of npcList())npcAI(n,dt);for(const s of G.sheep)sheepAI(s,dt);tickT2();
     // cổng chuồng để mở 30 giây → đàn cừu chưa cắt lông lần lượt chạy ra
-    if(!N.penLocked&&N.gateOpenAt&&now()-N.gateOpenAt>=GATE_MS&&!N.gateRun){N.gateRun=true;let k=0;for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped){s.escAt=Math.min(s.escAt||1e15,now()+k*SHEEP_GAP);k++}}
-    if(N.penLocked)N.gateRun=false;
+    if(N.pen==='open'&&N.gateOpenAt&&now()-N.gateOpenAt>=GATE_MS&&!N.gateRun){N.gateRun=true;let k=0;for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped){s.escAt=Math.min(s.escAt||1e15,now()+k*SHEEP_GAP);k++}}
+    if(N.pen!=='open')N.gateRun=false;
     // cừu chưa cắt lông sổng chuồng (kể cả khi đã khóa)
-    for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped&&s.escAt&&now()>=s.escAt&&!G.players.some(p=>p.chan&&p.chan.a.sheep===s)){
-      s.escaped=true;s.escapedAt=now();s.path=[];const sp=spotNear((PEN.x+PEN.w+2)*T,(PEN.y+2+Math.floor(Math.random()*(PEN.h-4)))*T)||GATE_OUT;s.x=sp.x;s.y=sp.y;
+    for(const s of G.sheep)if(s.alive&&(!s.sheared||s.forceOut)&&!s.escaped&&s.escAt&&now()>=s.escAt&&(N.pen!=='padlock')&&!G.players.some(p=>p.chan&&p.chan.a.sheep===s)){
+      s.escaped=true;s.forceOut=false;s.escapedAt=now();s.path=[];const sp=spotNear((PEN.x+PEN.w+2)*T,(PEN.y+2+Math.floor(Math.random()*(PEN.h-4)))*T)||GATE_OUT;s.x=sp.x;s.y=sp.y;
       toAll('Một con cừu chưa được cắt lông đã <b>sổng chuồng</b> và đi lang thang trong làng!',4000)}
     // đuốc tắt / cầu sập quá lâu → sói thắng
     if(!G.practice){
@@ -1909,8 +1893,11 @@ function update(dt){
   }
   // nút hành động
   const night=G.phase==='night'&&me.alive&&!me.down;
-  const kb=$('kill'),canK=night&&isWolf(me);kb.hidden=!canK;
-  if(canK){const t=nearTarget(me),cd=Math.max(0,(me.cd||0)-now()),bl=bitesLeft(me);kb.disabled=!t||cd>0||bl<=0;kb.innerHTML=bl<=0?'HẾT<br>LƯỢT':cd>0?`CẮN<br>${Math.ceil(cd/1000)}s`:'CẮN'}
+  const kb=$('kill'),canK=night&&(isWolf(me)||me.milkBite);kb.hidden=!canK;
+  if(canK&&!isWolf(me)){const t=nearAny(me);kb.disabled=!t;kb.innerHTML='CẮN<br>🥛'}
+  else if(canK){const t=nearTarget(me),cd=Math.max(0,(me.cd||0)-now()),bl=bitesLeft(me);kb.disabled=!t||cd>0||bl<=0;kb.innerHTML=bl<=0?'HẾT<br>LƯỢT':cd>0?`CẮN<br>${Math.ceil(cd/1000)}s`:'CẮN'}
+  $('taskBtn').hidden=!(['setup','night','dawn','discuss','vote','defense','verdict','result','hunter','witch'].includes(G.phase))||!!G.meetOpen;if($('taskBtn').hidden)$('taskList').hidden=true;
+  renderInv();
   curActs=night&&!curTask?actionsFor(me):[];
   const ah=curActs.map((a,i)=>`<button data-a="${i}" class="${me.chan&&me.chan.id===a.id?'busy':''}">${a.label}</button>`).join('');
   if($('actBtns').dataset.h!==ah){$('actBtns').innerHTML=ah;$('actBtns').dataset.h=ah}
@@ -1984,8 +1971,8 @@ function drawBridge(g,broken,t){const X=BRIDGE.x*T,Y=BRIDGE.y*T-6,W=BRIDGE.w*T,H
 function drawChest(g,c,t){const b=Math.sin(t/300)*1.5;g.save();g.translate(c.x,c.y);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(2,8,14,4,0,0,7);g.fill();
   g.fillStyle='#8a5a33';g.fillRect(-12,-8,24,15);g.fillStyle='#6b4426';g.fillRect(-12,-12,24,6);g.strokeStyle='#3a2414';g.lineWidth=1.2;g.strokeRect(-12,-12,24,19);
   g.fillStyle='#f3c13a';g.fillRect(-3,-6+b*0,6,6);g.fillStyle='rgba(255,230,120,.8)';g.beginPath();g.arc(9,-15+b,2,0,7);g.fill();g.restore()}
-function drawGate(g,locked){const x=PEN.gate[0][0]*T,y=19*T;
-  if(locked){g.fillStyle='#6b4426';g.fillRect(x+12,y,8,T*2);for(const yy of[8,22,38,52])g.fillRect(x+4,y+yy,24,5);g.fillStyle='#f3c13a';g.fillRect(x+10,y+26,12,10);g.strokeStyle='#f3c13a';g.lineWidth=2.5;g.beginPath();g.arc(x+16,y+26,4,Math.PI,0);g.stroke()}
+function drawGate(g,locked,pad){const x=PEN.gate[0][0]*T,y=19*T;
+  if(locked){g.fillStyle='#6b4426';g.fillRect(x+12,y,8,T*2);for(const yy of[8,22,38,52])g.fillRect(x+4,y+yy,24,5);const lc=pad?'#9aa6b8':'#f3c13a',sz=pad?1.6:1;g.fillStyle=lc;g.fillRect(x+16-6*sz,y+26,12*sz,10*sz);g.strokeStyle=lc;g.lineWidth=2.5*sz;g.beginPath();g.arc(x+16,y+26,4*sz,Math.PI,0);g.stroke();if(pad){g.fillStyle='#2a2f3a';g.fillRect(x+15,y+30,2,6)}}
   else{g.fillStyle='#6b4426';g.fillRect(x+2,y-4,6,10);g.fillRect(x+2,y+T*2-6,6,10);g.save();g.translate(x+5,y);g.rotate(-.9);g.fillStyle='#a5763f';g.fillRect(0,0,26,5);g.fillRect(0,12,26,5);g.restore()}}
 function drawTorch(g,lit,t){const cx=TORCH.cx,cy=TORCH.cy-10;
   if(lit){const fl=1+.12*Math.sin(t/90)+.08*Math.sin(t/37);
@@ -2002,29 +1989,30 @@ function render(){
   ctx.setTransform(DPR*Z,0,0,DPR*Z,-cam.x*DPR*Z,-cam.y*DPR*Z);
   ctx.drawImage(mapC,0,0);
   const night=G.phase==='night'||G.phase==='setup'||G.phase==='witch',iWolf=isWolf(me)&&me.alive;
-  if(N){drawGate(ctx,N.penLocked);for(const c of N.chests||[])if(!c.taken)drawChest(ctx,c,t);if(N.penKey&&!N.penKey.held)drawPenKey(ctx,N.penKey.x,N.penKey.y,t)}
+  if(N){drawGate(ctx,N.penLocked,N.pen==='padlock');for(const c of N.chests||[])if(!c.taken)drawChest(ctx,c,t);drawGroundItems(ctx,t)}
   drawBridge(ctx,!!(N&&N.bridgeDown),t);drawTorch(ctx,N&&N.torch&&night,t);
   // xác người, xác cừu, xác cha sứ
   for(const p of G.players.filter(p=>p.down&&(p.body||p.alive))){ctx.save();ctx.translate(p.x,p.y);drawAvatar(ctx,p.avatar,colorFor(p),{dead:true,face:p.face});ctx.restore()}
-  const ents=[...G.players.filter(p=>p.alive&&!p.down).map(p=>({k:'p',o:p})),...G.sheep.map(s=>({k:'s',o:s})),...(P&&P.state!=='safe'?[{k:'pr',o:P}]:[]),...(G.cow?[{k:'cow',o:G.cow}]:[])].sort((a,b)=>a.o.y-b.o.y);
+  const ents=[...G.players.filter(p=>p.alive&&!p.down).map(p=>({k:'p',o:p})),...G.sheep.map(s=>({k:'s',o:s})),...npcList().map(n=>({k:n.kind==='cow'?'cow':'npc',o:n}))].sort((a,b)=>a.o.y-b.o.y);
   for(const e of ents){const p=e.o;
     if(e.k==='s'){drawSheep(ctx,p);continue}
-    if(e.k==='cow'){drawCow(ctx,p);continue}
+    if(e.k==='cow'){drawCow(ctx,p);if(p.state==='sleep')drawZzz(ctx,p,t);continue}
     ctx.save();ctx.translate(p.x,p.y);
-    if(e.k==='pr'){drawAvatar(ctx,'priest','#2b2b33',{dead:p.state==='dead',moving:p.moving,walk:p.walk,face:p.face})}
+    if(e.k==='npc'){drawAvatar(ctx,p.kind,p.kind==='priest'?'#2b2b33':'#2f6b5a',{dead:p.state==='dead',moving:p.moving,walk:p.walk,face:p.face})}
     else drawAvatar(ctx,p.avatar,colorFor(p),{wolf:night&&iWolf&&isWolf(p),moving:p.moving,walk:p.walk,face:p.face});
     if(e.k==='p'&&p.chan&&p.human){const k=Math.min(1,(t-p.chan.t0)/p.chan.dur);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-17,-64,34,7);ctx.fillStyle='#7be3a8';ctx.fillRect(-16,-63,32*k,5)}
-    ctx.restore();if(e.k==='p'&&N&&me&&isWolf(me)&&me.ate&&N.guard===p.id&&p.alive){ctx.save();ctx.translate(p.x,p.y-78);ctx.fillStyle='#7cc4ff';ctx.strokeStyle='#123a5c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(9,-6);ctx.lineTo(8,4);ctx.quadraticCurveTo(5,10,0,13);ctx.quadraticCurveTo(-5,10,-8,4);ctx.lineTo(-9,-6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-    if(e.k==='p'&&p.bucket)drawBucket(ctx,p);if(e.k==='p'&&p.penKey)drawPenKey(ctx,p.x-(p.face||1)*14,p.y-22,t,.8)}
+    ctx.restore();if(e.k==='npc'&&p.state==='sleep')drawZzz(ctx,p,t);if(e.k==='p'&&N&&me&&isWolf(me)&&N.perk&&N.perk.priest&&N.guard===p.id&&p.alive){const pl=1+.12*Math.sin(t/220);ctx.save();ctx.shadowColor='#3ce66e';ctx.shadowBlur=16;ctx.strokeStyle='rgba(60,230,110,.95)';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(p.x,p.y-15,19*pl,24*pl,0,0,7);ctx.stroke();ctx.restore()}
+    if(e.k==='p'&&p.bucket)drawBucket(ctx,p)}
   G.fx=G.fx.filter(f=>t-f.t<1500);
   for(const f of G.fx){const a=1-(t-f.t)/1500;
     if(f.k==='shield'){ctx.strokeStyle=`rgba(79,179,255,${a})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y-14,26+(1-a)*14,0,7);ctx.stroke()}
     if(f.k==='blood'){ctx.fillStyle=`rgba(220,20,30,${a})`;for(let k=0;k<7;k++){ctx.beginPath();ctx.arc(f.x+Math.cos(k)*(1-a)*30,f.y-10+Math.sin(k*2)*(1-a)*20,3,0,7);ctx.fill()}}
+    if(f.k==='boom'){ctx.fillStyle=`rgba(255,150,40,${a})`;ctx.beginPath();ctx.arc(f.x,f.y-14,20+(1-a)*60,0,7);ctx.fill();ctx.fillStyle=`rgba(255,240,180,${a})`;ctx.beginPath();ctx.arc(f.x,f.y-14,10+(1-a)*30,0,7);ctx.fill()}
     if(f.k==='tap'){ctx.strokeStyle=`rgba(245,207,99,${a})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,6+(1-a)*10,0,7);ctx.stroke()}}
   if(G.phase==='night'&&iWolf){const n=nearTarget(me);if(n){ctx.strokeStyle='#e5484d';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.ellipse(n.x,n.y-14,18,22,0,0,7);ctx.stroke();ctx.setLineDash([])}}
   ctx.font='600 11px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.75)';
   for(const p of G.players)if(p.alive&&!p.down){ctx.fillStyle=iWolf&&isWolf(p)?'#ff7a7e':p.human?'#f5cf63':'#fff';ctx.strokeText(p.name,p.x,p.y-42);ctx.fillText(p.name,p.x,p.y-42)}
-  if(P&&(P.state==='wander'||P.state==='led')){ctx.fillStyle='#ffe9a8';ctx.strokeText('Cha sứ',P.x,P.y-42);ctx.fillText('Cha sứ',P.x,P.y-42)}
+  for(const n of npcList())if(n.state!=='dead'){ctx.fillStyle='#ffe9a8';ctx.strokeText(n.name,n.x,n.y-(n.kind==='cow'?36:42));ctx.fillText(n.name,n.x,n.y-(n.kind==='cow'?36:42))}
   for(const h of HOUSES)if(h.ra>.01){ctx.globalAlpha=h.ra;ctx.drawImage(h.roofC,h.x*T-6,h.y*T-8);ctx.globalAlpha=1}
   // bóng tối: dân nhìn hẹp, sói nhìn xa gấp đôi; đuốc lớn sáng thì cả làng nhìn rõ
   const myH=houseOf(me.x,me.y),torchOn=N&&N.torch;
@@ -2048,8 +2036,8 @@ function render(){
   if(N&&N.fire&&['night'].includes(G.phase))drawFire(ctx,t,N.fire.hits);
   for(const f of G.fx)if(f.k==='splash'&&t-f.t<700){const k=(t-f.t)/700;ctx.fillStyle=`rgba(120,190,255,${1-k})`;for(let i=0;i<7;i++){const a=i/7*6.28;ctx.beginPath();ctx.arc(f.x+Math.cos(a)*k*26,f.y+Math.sin(a)*k*14-k*10,3.5,0,7);ctx.fill()}}
   // mục tiêu của bầy sói phát sáng vàng (chỉ sói thấy; trốn trong phòng an toàn thì không thấy)
-  if(iWolf&&N&&N.target&&!N.targetDone&&!N.blocked&&N.target.alive&&!N.target.down&&G.phase==='night'&&(houseOf(N.target.x,N.target.y)!==SAFE||myH===SAFE)){
-    const T2=N.target,pl=1+.15*Math.sin(t/200);ctx.save();ctx.shadowColor='#ffd84a';ctx.shadowBlur=18;ctx.strokeStyle='rgba(255,216,74,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(T2.x,T2.y-15,16*pl,21*pl,0,0,7);ctx.stroke();ctx.restore();
+  if(iWolf&&N&&!N.targetDone&&!N.blocked&&G.phase==='night')for(const T2 of[N.target,N.target2])if(T2&&T2.alive&&!T2.down&&(houseOf(T2.x,T2.y)!==SAFE||myH===SAFE)){
+    const pl=1+.15*Math.sin(t/200);ctx.save();ctx.shadowColor='#ffd84a';ctx.shadowBlur=18;ctx.strokeStyle='rgba(255,216,74,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(T2.x,T2.y-15,16*pl,21*pl,0,0,7);ctx.stroke();ctx.restore();
     ctx.fillStyle='#ffd84a';ctx.font='700 11px "Be Vietnam Pro",sans-serif';ctx.fillText(T2.name,T2.x,T2.y-44)}
   // chấm xanh lá: chỗ có việc + mũi tên tới chỗ gần nhất
   const obj=G.phase==='night'?objectives(me):[];let nearest=null,nd=1e9;
@@ -2085,6 +2073,131 @@ $('practiceW').onclick=()=>{$('lobby').hidden=true;newPractice(true)};
 $('replayBtn').onclick=()=>{$('lobby').hidden=true;lastMode==='practice'?newPractice(false):lastMode==='practiceW'?newPractice(true):newGame()};
 $('lobbyBtn').onclick=()=>{G.id++;resetUI();setPhase('lobby','Sảnh chờ');G.players=[];['replayBtn','lobbyBtn','lightBtn'].forEach(i=>$(i).hidden=true);$('lobby').hidden=false};
 $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'Tắt đèn':'Bật đèn'};
+
+// ===== Ô đồ (2 ô), lò rèn, chợ rơm, quán mì và 3 NPC: cha sứ · bò · thương nhân =====
+AV_DRAW.merchant=function(g,c,f,o){
+  return{body:'#2f6b5a',feet:'#1d3f35',after(){
+    avClip(g,()=>{avEll(g,f*1.2,-17,8.6,9,'#f1cfa6');g.fillStyle='#c9a24a';g.fillRect(-9,-7,18,2.2)});
+    avEll(g,f*1.2,-27,9.5,4.2,'#c0502c');avEll(g,f*1.2,-29.5,5.5,3.4,'#e07a3a');
+    avEyes(g,o,[[f*1.2-3,-18],[f*1.2+3,-18]],'dot');
+    avLine(g,[[f*1.2-3.4,-12.6],[f*1.2,-11.4],[f*1.2+3.4,-12.6]],1.1,'#5b3a22');
+    g.fillStyle='#e0b23a';g.beginPath();g.arc(f*-6,-3,4.2,0,7);g.fill();g.strokeStyle='#7a5a1a';g.lineWidth=.8;g.stroke()}}};
+
+const ITEMS={bread:{n:'Bánh mì',e:'🍞'},straw:{n:'Bó rơm',e:'🌾'},noodle:{n:'Tô mì',e:'🍜'},lock:{n:'Ổ khóa rèn',e:'🔒'},wkey:{n:'Chìa chuồng (sói)',e:'🗝️'},key:{n:'Chìa phòng an toàn',e:'🔑'},milk:{n:'Sữa bò',e:'🥛'}};
+const INV_MAX=2;
+const invHas=(p,it)=>!!p&&(p.inv||[]).includes(it);
+const invFull=p=>(p.inv||[]).length>=INV_MAX;
+function invGive(p,it){if(!p.inv)p.inv=[];if(p.inv.length>=INV_MAX)return false;p.inv.push(it);return true}
+function invTake(p,it){const i=(p.inv||[]).indexOf(it);if(i<0)return false;p.inv.splice(i,1);return true}
+const fullMsg=p=>{if(p.human)tell(p,'Ô đồ đã đầy (2 món) — bấm vào 1 món trong ô đồ và chọn <b>Bỏ</b> để nhặt thêm.',3500)};
+function putGround(it,x,y){const N=G.night;if(N)N.ground.push({it,x:x+rnd(-8,8),y:y+rnd(0,6)})}
+function dropAll(p){for(const it of p.inv||[])putGround(it,p.x,p.y);p.inv=[]}
+function invOp(p,i,op){if(!G.night||G.phase!=='night'||!p||!p.alive||p.down)return;const it=(p.inv||[])[i];if(!it)return;
+  if(op==='drop'){p.inv.splice(i,1);putGround(it,p.x,p.y);if(p.human)tell(p,`Bạn đã bỏ <b>${ITEMS[it].n}</b> xuống đất.`,2000);renderPanel();return}
+  if(it==='bread'){p.inv.splice(i,1);p.fast=now()+FAST_MS;if(p.human)tell(p,'Bạn ăn bánh mì — tốc độ gấp đôi trong 20 giây!',3000)}
+  else if(it==='milk'){p.inv.splice(i,1);
+    if(isWolf(p)){if(p.human)tell(p,'Bạn uống sữa bò… chẳng có tác dụng gì với sói.',3000)}
+    else if(p.milkUsed){if(p.human)tell(p,'Bạn đã dùng sức mạnh của sữa bò rồi (1 lần/ván) — lần này chỉ thấy no bụng.',3500)}
+    else{p.milkBite=true;if(p.human)tell(p,'Bạn uống sữa bò — <b>được cắn 1 người bạn nghi là sói</b> (bấm CẮN khi đứng sát). Cắn trúng sói thì sói chết; <b>cắn nhầm dân thì bạn chết theo</b>.',7000)}}
+  renderPanel()}
+// ----- thanh ô đồ dưới màn hình
+let invMenu=-1;
+function renderInv(){const me=human(),el=$('inv');if(!el)return;const on=!!me&&G.phase==='night'&&me.alive&&!me.down&&!G.meetOpen;
+  let h='';if(on){const inv=me.inv||[];
+    for(let i=0;i<INV_MAX;i++){const it=inv[i];h+=`<button class="slot${invMenu===i?' on':''}" data-slot="${i}" ${it?'':'disabled'} title="${it?ITEMS[it].n:'Ô trống'}">${it?`<span class="em">${ITEMS[it].e}</span><small>${ITEMS[it].n}</small>`:'<small>trống</small>'}</button>`}
+    const it=inv[invMenu];if(it){const use=it==='bread'?'Ăn':it==='milk'?'Uống':'';h+=`<div class="imenu">${use?`<button data-iop="use">${use}</button>`:''}<button data-iop="drop">Bỏ</button><button data-iop="x">Đóng</button></div>`}else invMenu=-1}
+  if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.hidden=!h}}
+$('inv').addEventListener('click',e=>{const me=human();if(!me)return;const s=e.target.closest('[data-slot]');
+  if(s){invMenu=invMenu===+s.dataset.slot?-1:+s.dataset.slot;renderInv();return}
+  const o=e.target.closest('[data-iop]');if(!o)return;const i=invMenu;invMenu=-1;
+  if(o.dataset.iop!=='x'){if(NET.client)NET.send({t:'inv',i,op:o.dataset.iop});else invOp(me,i,o.dataset.iop)}renderInv()});
+
+// ----- NPC
+const NPCDEF={
+  priest:{n:'Cha sứ',home:'Nhà thờ',food:'bread',foodTxt:'bánh mì (nướng ở Lò bánh mì)',feed:'ĐƯA<br>BÁNH',lead:'DẮT<br>CHA SỨ',eat:'ĂN<br>CHA SỨ',dest:()=>({x:12*T,y:7*T})},
+  cow:{n:'Bò',home:'chuồng bò',food:'straw',foodTxt:'rơm (lấy ở Chợ)',feed:'CHO ĂN<br>RƠM',lead:'DẮT<br>BÒ',eat:'ĂN<br>BÒ',dest:()=>COW_GATE},
+  merchant:{n:'Thương nhân',home:'Sở cảnh sát',food:'noodle',foodTxt:'mì (nấu ở Quán ăn)',feed:'ĐƯA<br>MÌ',lead:'DẮT<br>THƯƠNG NHÂN',eat:'ĂN THƯƠNG<br>NHÂN',dest:()=>({x:9*T+16,y:32*T+16})}};
+const NPC_KINDS=['priest','cow','merchant'];
+const npcList=()=>[G.priest,G.cow,G.merchant].filter(Boolean);
+const npcOf=k=>k==='priest'?G.priest:k==='cow'?G.cow:G.merchant;
+function npcHomeArea(n,x,y){const tx=Math.floor(x/T),ty=Math.floor(y/T);
+  if(n.kind==='cow')return inCowPen(x,y);
+  const H=HOUSES[n.kind==='priest'?CHURCH:POLICE_H];return tx>H.x&&tx<H.x+H.w-1&&ty>H.y&&ty<H.y+H.h-1}
+function spawnNpc(k){const def=NPCDEF[k],D=def.dest();
+  const far=OUTDOOR.filter(c=>{const x=(c%MW)*T,y=((c/MW)|0)*T;return Math.hypot(x-D.x,y-D.y)>900&&!onBridge(x,y)});
+  const c=pick(far.length?far:OUTDOOR);
+  const n={kind:k,x:(c%MW)*T+T/2,y:((c/MW)|0)*T+T/2,state:'wander',leader:null,face:1,walk:0,moving:false,path:[],wait:1,re:0,name:def.n,isPriest:k==='priest',isCow:k==='cow',isMerchant:k==='merchant'};
+  if(k==='priest')G.priest=n;else if(k==='cow')G.cow=n;else G.merchant=n;
+  toAll(`<b>${def.n}</b> đã xuất hiện ở ${eastSide(n.x)?'phía đông':'phía tây'} sông! Dắt về <b>${def.home}</b> trước khi sói ăn thịt, rồi mang <b>${def.foodTxt}</b> cho ăn.`,6000)}
+function spawnPriest(){spawnNpc('priest')}function spawnCow(){spawnNpc('cow')}
+function npcArrive(n,L){const N=G.night;n.state='home';n.leader=null;n.path=[];
+  if(n.kind==='cow'){n.x=(COWPEN.x+3)*T+T/2;n.y=(COWPEN.y+3)*T+T/2}
+  toAll(`<b>${esc(L.name)}</b> đã đưa <b>${NPCDEF[n.kind].n}</b> về ${NPCDEF[n.kind].home} an toàn — giờ cần mang ${NPCDEF[n.kind].foodTxt} tới.`,4500);
+  (L.ev=L.ev||[]).push(`Tôi đã đưa ${NPCDEF[n.kind].n.toLowerCase()} về ${NPCDEF[n.kind].home}.`);renderPanel()}
+function npcAI(n,dt){if(!n||n.state==='dead')return;
+  if(n.state==='sleep'){n.moving=false;return}
+  if(n.state==='home'){if(!n.path.length){n.wait-=dt;if(n.wait<=0){n.wait=rnd(2,5);
+      const H=n.kind==='cow'?{x:COWPEN.x,y:COWPEN.y,w:COWPEN.w,h:COWPEN.h}:HOUSES[n.kind==='priest'?CHURCH:POLICE_H];
+      const tx=(H.x+1+Math.floor(Math.random()*(H.w-2)))*T+T/2,ty=(H.y+1+Math.floor(Math.random()*(H.h-2)))*T+T/2;
+      n.path=solidAt(tx,ty)?[]:findPath(n.x,n.y,tx,ty).filter(q=>npcHomeArea(n,q.x,q.y))}}
+    n.moving=follow(n,dt,34);if(n.moving){n.walk+=dt*8;if(n.path[0])n.face=Math.sign(n.path[0].x-n.x)||n.face}return}
+  if(n.state==='led'){const L=n.leader;if(!L||!L.alive||L.down||G.phase!=='night'){n.state='wander';n.leader=null}
+    else{n.re-=dt;if(n.re<=0){n.re=.4;n.path=Math.hypot(L.x-n.x,L.y-n.y)>36?findPath(n.x,n.y,L.x,L.y).slice(0,-1):[]}
+      n.moving=follow(n,dt,177);if(n.moving){n.walk+=dt*10;if(n.path[0])n.face=Math.sign(n.path[0].x-n.x)||n.face}
+      if(npcHomeArea(n,n.x,n.y)||(n.kind==='cow'&&Math.hypot(n.x-COW_GATE.x,n.y-COW_GATE.y)<70))npcArrive(n,L);
+      return}}
+  if(!n.path.length){n.wait-=dt;if(n.wait<=0){const t=randomTarget(n,7);if(houseOf(t.x,t.y)<0)n.path=findPath(n.x,n.y,t.x,t.y);n.wait=rnd(1.5,4)}}
+  n.moving=follow(n,dt,46);if(n.moving){n.walk+=dt*8;if(n.path[0])n.face=Math.sign(n.path[0].x-n.x)||n.face}}
+// cho NPC ăn: NPC ngủ say, người mang đồ ăn nhận thưởng (sói mang tới thì không nhận gì)
+function npcFeed(n,p){const N=G.night,k=n.kind;if(n.state!=='home'||!invTake(p,NPCDEF[k].food))return;
+  n.state='sleep';n.path=[];n.moving=false;n.fedBy=p.id;N.npcFed[k]=true;(p.ev=p.ev||[]).push(`Tôi đã cho ${NPCDEF[k].n.toLowerCase()} ăn.`);
+  toAll(`<b>${NPCDEF[k].n}</b> đã được cho ăn no và ngủ say.`,4000);
+  if(k==='priest'){if(!isWolf(p))p.blessed=G.day;if(p.human)tell(p,isWolf(p)?'Cha sứ ăn bánh rồi ngủ — sói như bạn chẳng nhận được gì.':'Cha sứ ban phước cho bạn: <b>đêm nay sói cắn bạn sẽ vô hiệu</b> (cả bầy mất lượt cắn). Không ai khác biết điều này.',6000)}
+  if(k==='cow'){if(!invGive(p,'milk')){putGround('milk',p.x,p.y);if(p.human)tell(p,'Bò cho bạn 1 bình <b>sữa</b> — ô đồ đầy nên sữa được đặt dưới đất.',4500)}
+    else if(p.human)tell(p,'Bò cho bạn 1 bình <b>sữa bò</b> 🥛 — bấm vào ô đồ và chọn <b>Uống</b> để được cắn 1 người bạn nghi là sói (1 lần/ván, cắn nhầm dân thì bạn chết theo).',7000)}
+  if(k==='merchant'){if(!isWolf(p)&&!G.bombGiven){G.bombGiven=true;p.bomb=true;if(p.human)tell(p,'Thương nhân bí mật trao cho bạn một <b>quả bom</b> 💣: nếu sói cắn trúng bạn, bạn chết nhưng <b>con sói đó chết theo</b>. Có khiên chặn thì bom không nổ. Không ai biết bạn giữ bom.',8000)}
+    else if(p.human)tell(p,'Thương nhân ăn mì xong, cảm ơn bạn rồi lăn ra ngủ.',3500)}
+  renderPanel();checkNpcWin()}
+// sói ăn được NPC: cả bầy nhận đặc quyền tương ứng; 3/4 loài trong 1 đêm → sói thắng
+const NPC_NAME={sheep:'cừu',priest:'cha sứ',cow:'bò',merchant:'thương nhân'};
+function npcEaten(k,p){const N=G.night;if(N.npcEat[k])return;N.npcEat[k]=true;
+  if(k==='sheep'){N.perk.sheep=true;startT2()}
+  if(k==='priest'){N.perk.priest=true;toWolves('Bầy đã ăn <b>cha sứ</b>: cả bầy <b>nhìn thấy người đang được Bảo vệ che chắn</b> (vòng xanh lá).',6000)}
+  if(k==='cow'){N.perk.cow=true;toWolves('Bầy đã ăn <b>bò</b>: cả bầy được <b>bẻ ổ khóa rèn ở chuồng cừu 1 lần</b> đêm nay.',6000)}
+  if(k==='merchant'){N.perk.merchant=true;for(const c of['torchCD','bridgeCD','fireCD'])if(N[c])N[c]-=10000;toWolves('Bầy đã ăn <b>thương nhân</b>: mọi kỹ năng của cả bầy <b>giảm 10 giây hồi chiêu</b>.',6000)}
+  if(!p.human)toWolves(`Đồng bọn <b>${esc(p.name)}</b> đã ăn ${NPC_NAME[k]}.`,3500);
+  renderPanel();
+  const n=['sheep',...NPC_KINDS].filter(x=>N.npcEat[x]).length;
+  if(n>=3&&!G.practice)checkEnd({win:'wolf',why:'Bầy sói đã ăn thịt 3 trong 4 loài (cừu, cha sứ, bò, thương nhân) chỉ trong một đêm.'})}
+function npcSaved(){const N=G.night;if(!N)return 0;return NPC_KINDS.filter(k=>N.npcFed[k]).length+(N.pen==='padlock'?1:0)}
+function checkNpcWin(){if(G.practice||G.phase!=='night')return;if(npcSaved()>=4)checkEnd({win:'village',why:'Trong một đêm, dân làng đã cho cha sứ, bò và thương nhân ăn no, lại khóa chuồng cừu bằng ổ khóa rèn — cả 4 đều an toàn.'})}
+// ----- ăn cừu: cả bầy bỏ phiếu chọn thêm 1 mục tiêu phụ (vẫn chỉ cắn 1 người/đêm)
+function startT2(){const N=G.night,pack=packOf(),gid=G.id;N.t2={votes:{},until:now()+12000};
+  toWolves('Bầy đã ăn cừu: <b>bỏ phiếu chọn thêm 1 mục tiêu</b> — cắn trúng 1 trong 2 người phát sáng vàng (vẫn chỉ 1 lần cắn/đêm).',6000);
+  const c=t2Cands();for(const w of pack)if(!w.human)setTimeout(()=>{if(gid===G.id&&N.t2&&c.length)N.t2.votes[w.id]=wolfTarget2(w,c).id},rnd(800,2500))}
+const t2Cands=()=>alive().filter(q=>!isWolf(q)&&!q.down&&q!==G.night.target);
+function wolfTarget2(w,c){return c.map(p=>[p,(w.threat[p.id]||0)+rnd(0,3)]).sort((a,b)=>b[1]-a[1])[0][0]}
+function tickT2(){const N=G.night;if(!N||!N.t2)return;const P=N.t2,pack=packOf();
+  if(pack.every(w=>w.id in P.votes)||now()>P.until){const tally={};for(const v of Object.values(P.votes))tally[v]=(tally[v]||0)+1;
+    const best=Math.max(0,...Object.values(tally));const tied=Object.keys(tally).filter(k=>tally[k]===best).map(Number);
+    const c=t2Cands();N.target2=tied.length?G.players[pick(tied)]:(c.length?pick(c):null);N.t2=null;
+    if(N.target2)toWolves(`Mục tiêu phụ: <b style="color:#ffd84a">${esc(N.target2.name)}</b> — cắn ${N.target?esc(N.target.name)+' hoặc ':''}${esc(N.target2.name)}.`,5000)}}
+function t2Vote(p,id){const N=G.night;if(!N||!N.t2||!isWolf(p)||!p.alive||p.down)return;const t=G.players[id];if(t&&t2Cands().includes(t))N.t2.votes[p.id]=t.id}
+// ----- sữa bò: dân cắn người mình nghi (1 lần/ván); cắn nhầm dân thì chết theo
+function milkKill(k,t){const N=G.night;if(!N||!k.milkBite||!t||!t.alive||t.down||t===k||N.reported||N.bell)return;
+  k.milkBite=false;k.milkUsed=true;const fall=q=>{dropAll(q);q.down=true;q.path=[];q.chan=null;q.deathPos={x:q.x,y:q.y};N.extraDead.push(q);G.fx.push({k:'blood',x:q.x,y:q.y,t:now()});
+    if(q.human){if(q.remote)NET.to(q.id,{t:'closeTask'});else closeTask()}};
+  fall(t);if(t.human)tell(t,`Bạn bị <b>${esc(k.name)}</b> cắn gục… Bạn không thể điều khiển nhân vật nữa.`,5000);
+  if(isWolf(t)){if(k.human)tell(k,`Bạn cắn <b>${esc(t.name)}</b> — đúng là sói! Con sói đã gục.`,5000)}
+  else{fall(k);if(k.human)tell(k,`<b>${esc(t.name)}</b> không phải sói… Bạn cũng gục ngã theo.`,5500)}
+  for(const w of alive().filter(q=>q!==k&&q!==t&&!q.down&&canSee(q,t)&&Math.hypot(q.x-t.x,q.y-t.y)<(N.torch?220:95))){if(w.human){tell(w,`Bạn vừa thấy <b>${esc(k.name)}</b> cắn <b>${esc(t.name)}</b>!`,5000);continue}if(!isWolf(w)){w.sus[k.id]=Math.max(w.sus[k.id]||0,.6)}}
+  N.lastKill=now();renderPanel()}
+const nearAny=me=>{let b=null,d=42;for(const p of alive()){if(p===me||p.down)continue;const dd=Math.hypot(p.x-me.x,p.y-me.y);if(dd<d&&sameSpace(me,p)){d=dd;b=p}}return b};
+// ----- vẽ đồ dưới đất
+function drawGroundItems(g,t){const N=G.night;if(!N||!N.ground)return;g.font='18px sans-serif';g.textAlign='center';
+  for(const o of N.ground){const b=Math.sin(t/300+o.x)*1.5;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(o.x,o.y+6,10,3.5,0,0,7);g.fill();g.fillText(ITEMS[o.it].e,o.x,o.y+b)}}
+function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be Vietnam Pro",sans-serif';g.textAlign='left';
+  for(let i=0;i<3;i++){const k=((t/900)+i/3)%1;g.globalAlpha=1-k;g.fillText('z',n.x+8+k*14,n.y-30-k*22-i*2);}g.globalAlpha=1}
 
 // ===================================================================
 // CHƠI QUA MẠNG — chủ phòng (host) giữ toàn bộ luật chơi; máy khách gửi thao tác và nhận ảnh chụp trạng thái
@@ -2146,8 +2259,10 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
       case 'in':p.inp={dx:+m.dx||0,dy:+m.dy||0};if(m.dx||m.dy){p.path=[];}break;
       case 'go':if(live&&!solidAt(m.x,m.y)){p.inp=null;p.path=findPath(p.x,p.y,m.x,m.y);p.chan=null}break;
       case 'act':if(live){const a=actionsFor(p).find(a=>a.id===m.id);if(a&&!a.ui)doAction(p,a)}break;
-      case 'chest':if(live&&!p.key){const c=N.chests&&N.chests[m.i];if(c&&!c.taken&&Math.hypot(c.x-p.x,c.y-p.y)<70)takeKey(p,c)}break;
-      case 'kill':if(live&&isWolf(p)){const t=nearTarget(p);if(t)tryKill(p,t)}break;
+      case 'chest':if(live&&!invHas(p,'key')){const c=N.chests&&N.chests[m.i];if(c&&!c.taken&&Math.hypot(c.x-p.x,c.y-p.y)<70)takeKey(p,c)}break;
+      case 'kill':if(live&&isWolf(p)){const t=nearTarget(p);if(t)tryKill(p,t)}else if(live&&p.milkBite){const t=nearAny(p);if(t)milkKill(p,t)}break;
+      case 'inv':if(live)invOp(p,m.i|0,m.op==='drop'?'drop':'use');break;
+      case 't2':t2Vote(p,m.v);break;
       case 'rep':if(live&&!N.reported&&!N.bell){const b=bodiesNear(p,80)[0];if(b)report(p,b)}break;
       case 'pv':if(N&&N.prop&&isWolf(p)&&p.alive&&!p.down)N.prop.votes[p.id]=!!m.v;break;
       case 'ch':applyChoice(p,m.k,m.v);break;
@@ -2163,13 +2278,13 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
     const pl=G.players.map(p=>{const mine=p===me,team=W&&isWolf(p);
       return{id:p.id,name:p.name,color:p.color,avatar:p.avatar,role:(mine||end||team||(G.reveal&&!p.alive&&!p.hanged))?p.role:'villager',
         alive:p.alive,down:p.down,body:p.body,hanged:p.hanged,x:Math.round(p.x),y:Math.round(p.y),face:p.face,walk:Math.round((p.walk||0)*100)/100,moving:p.moving,
-        chan:p.chan?{id:p.chan.id,t0:p.chan.t0,dur:p.chan.dur}:null,bucket:p.bucket,penKey:p.penKey,bread:p.bread,fast:p.fast,deathPos:p.deathPos,
-        ate:mine||team?p.ate:undefined,bonus:mine||team?p.bonus:undefined,key:mine?p.key:undefined,known:mine?p.known:undefined,hunterT:mine?p.hunterT:undefined,cd:mine||team?p.cd:undefined,seenSheep:mine?p.seenSheep:undefined}});
+        chan:p.chan?{id:p.chan.id,t0:p.chan.t0,dur:p.chan.dur}:null,bucket:p.bucket,fast:p.fast,deathPos:p.deathPos,inv:mine?p.inv:undefined,milkBite:mine?p.milkBite:undefined,milkUsed:mine?p.milkUsed:undefined,bomb:mine?p.bomb:undefined,blessed:mine?p.blessed:undefined,
+        known:mine?p.known:undefined,hunterT:mine?p.hunterT:undefined,cd:mine||team?p.cd:undefined,seenSheep:mine?p.seenSheep:undefined}});
     const o={t:'snap',now:now(),gid:NET.gid,phase:G.phase,phaseEnd:G.phaseEnd,phaseLabel:G.phaseLabel,day:G.day,reveal:G.reveal,meetOpen:!!G.meetOpen,lastGuard:G.lastGuard,
-      potSave:G.potSave,potPoison:G.potPoison,players:pl,sheep:G.sheep,priest:G.priest,cow:G.cow,fx:(G.fx||[]).filter(f=>now()-f.t<2500)};
+      potSave:G.potSave,potPoison:G.potPoison,players:pl,sheep:G.sheep,priest:G.priest,cow:G.cow,merchant:G.merchant,fx:(G.fx||[]).filter(f=>now()-f.t<2500)};
     let ns=null;if(N){const n=Object.assign({},N);
-      if(!W){for(const k of['votes','wolfChat','target','targetDone','prop','bonus'])delete n[k]}
-      if(!(me.role==='guard'||(W&&me.ate)))n.guard=null;
+      if(!W){for(const k of['votes','wolfChat','target','target2','t2','targetDone','prop','perk'])delete n[k]}
+      if(!(me.role==='guard'||(W&&N.perk&&N.perk.priest)))n.guard=null;delete n.extraDead;delete n.npcPlan;
       if(me.role!=='witch'){delete n.saveT;delete n.shieldT;delete n.poison}
       if(me.role!=='seer'){delete n.seerMsg;delete n.seerDone}
       delete n.saved;ns=pack(n)}
@@ -2182,7 +2297,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
 
   // ---------- MÁY KHÁCH: dựng lại trạng thái ----------
   let prevPhase=null,roleShown=false,setupOpen=false,meetHash='';
-  function clientReset(){G.id++;G.players=[];G.sheep=[];G.priest=null;G.cow=null;G.night=null;G.meet=null;G.fx=[];G.practice=false;
+  function clientReset(){G.id++;G.players=[];G.sheep=[];G.priest=null;G.cow=null;G.merchant=null;G.night=null;G.meet=null;G.fx=[];G.practice=false;
     resetUI();$('lightBtn').hidden=true;$('log').innerHTML='';prevPhase=null;roleShown=false;setupOpen=false;meetHash='';lastPhaseSeen=null}
   let lastPhaseSeen=null;
   const revive=(v)=>{if(Array.isArray(v))return v.map(revive);if(v&&typeof v==='object'){if('$p' in v)return G.players[v.$p]||null;if('$s' in v)return new Set(v.$s);for(const k in v)v[k]=revive(v[k])}return v};
@@ -2201,7 +2316,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
     // người chơi
     const old=G.players;G.players=s.players.map(sp=>{const o=old[sp.id];const p=smoothAssign(o,sp);p.human=sp.id===NET.me;p.remote=false;p.path=[];p.sus=p.sus||{};p.known=sp.known||p.known||{};p.ai=p.ai||{};return p});
     G.sheep=(s.sheep||[]).map((sh,i)=>smoothAssign(G.sheep[i],revive(sh)));
-    G.priest=s.priest?smoothAssign(G.priest,revive(s.priest)):null;G.cow=s.cow?smoothAssign(G.cow,revive(s.cow)):null;
+    G.priest=s.priest?smoothAssign(G.priest,revive(s.priest)):null;G.cow=s.cow?smoothAssign(G.cow,revive(s.cow)):null;G.merchant=s.merchant?smoothAssign(G.merchant,revive(s.merchant)):null;
     G.fx=revive(s.fx||[]);
     Object.assign(G,{phaseEnd:s.phaseEnd,day:s.day,reveal:s.reveal,lastGuard:s.lastGuard,potSave:s.potSave,potPoison:s.potPoison,meetOpen:s.meetOpen});
     if(s.night!==undefined){const N=s.night?revive(JSON.parse(s.night)):null;
@@ -2233,7 +2348,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
     const dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0),k=dx+','+dy;
     if(G.phase==='night'&&!curTask&&(k!==lastIn||(dx||dy)&&performance.now()-lastInT>300)){lastIn=k;lastInT=performance.now();NET.send({t:'in',dx,dy})}
     const sm=e=>{if(!e||e.tx==null)return;const d=Math.hypot(e.tx-e.x,e.ty-e.y);if(d>160){e.x=e.tx;e.y=e.ty}else{const f=Math.min(1,dt*14);e.x+=(e.tx-e.x)*f;e.y+=(e.ty-e.y)*f}};
-    G.players.forEach(sm);G.sheep.forEach(sm);sm(G.priest);sm(G.cow);
+    G.players.forEach(sm);G.sheep.forEach(sm);sm(G.priest);sm(G.cow);sm(G.merchant);
   };
 })();
 if(typeof window.clientTick!=='function')window.clientTick=()=>{};
