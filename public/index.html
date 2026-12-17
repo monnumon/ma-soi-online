@@ -216,7 +216,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 }
 @media(max-width:760px){#meet .box{grid-template-columns:1fr}#chat{max-height:none;min-height:260px}#msgs{max-height:34vh}}
 </style>
-<div id="hangOv" hidden><canvas id="hangCv" width="960" height="540"></canvas><div id="hangCap"></div><button id="hangSkip">Bỏ qua ›</button></div>
+<div id="hangOv" hidden><canvas id="hangCv" width="960" height="540"></canvas><div id="hangCap"></div><button id="hangSkip">Skip ›</button></div>
 <div class="ov" id="meet" hidden>
   <div class="box">
     <h2><span id="mt" style="font-family:'Baloo 2';font-size:28px;color:var(--moon)">Họp làng</span><span id="msub"></span></h2>
@@ -1379,7 +1379,7 @@ function playHang(v,force){
   function sky(top='#2a1b3d',mid='#b4553a',bot='#e59a4b'){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(.55,mid);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,W,H)}
   function houses(){for(const[x,h]of[[60,70],[130,95],[820,80],[900,110]]){g.fillStyle='#1d1724';g.fillRect(x,345-h,46,h);g.beginPath();g.moveTo(x-6,345-h);g.lineTo(x+23,345-h-34);g.lineTo(x+52,345-h);g.fill()}}
   // dân làng reo hò: nhảy lên, giơ tay, bong bóng chữ
-  function crowdDraw(t,cheer,x0=70,x1=470){const n=crowd.length,shouts=['Hoan hô!','Đúng rồi!','Sói kìa!','Bye bye!','Yeah!'];
+  function crowdDraw(t,cheer,x0=70,x1=470){const n=crowd.length,shouts=['Hooray!','Got you!','Werewolf!','Bye bye!','Yeah!'];
     crowd.forEach((p,i)=>{const x=x0+i*(n>1?(x1-x0)/(n-1):0),jump=cheer?Math.abs(Math.sin(t*7+i*1.3))*14:0,y=478+(i%2)*28-jump;av(p,x,y,1.6,{moving:cheer&&Math.sin(t*5+i)>0,walk:t*8+i});
       if(cheer&&Math.sin(t*2+i*2.1)>.55){g.fillStyle='rgba(255,255,255,.92)';g.font='700 15px "Be Vietnam Pro",sans-serif';const tx=shouts[i%shouts.length],w=g.measureText(tx).width+14;
         g.beginPath();g.roundRect?g.roundRect(x-w/2,y-92,w,24,10):g.rect(x-w/2,y-92,w,24);g.fill();g.fillStyle='#1c1a22';g.textAlign='center';g.fillText(tx,x,y-75)}})}
@@ -1390,10 +1390,10 @@ function playHang(v,force){
     g.strokeStyle='#5b6276';g.lineWidth=3;g.stroke();g.fillStyle='#2b6a35';g.fillRect(360,396,240,14);
     for(const[x,c]of[[410,'#e5484d'],[545,'#f5cf63'],[575,'#c08bff']]){g.fillStyle='#2f8a3d';g.fillRect(x-1,382,3,16);g.fillStyle=c;g.beginPath();g.arc(x,380,6,0,7);g.fill()}
     g.fillStyle='#e9e4f2';g.textAlign='center';g.font='700 26px "Be Vietnam Pro",sans-serif';g.fillText(v.name,480,262);
-    g.font='16px "Be Vietnam Pro",sans-serif';g.fillStyle='#b9bfd3';g.fillText(`Ngày ${G.day} · ${how}`,480,292);
-    g.fillText(G.reveal?ROLES[v.role].n:'Vai: bí mật',480,318);
+    g.font='16px "Be Vietnam Pro",sans-serif';g.fillStyle='#b9bfd3';g.fillText(`Day ${G.day} · ${how}`,480,292);
+    g.fillText(G.reveal?({wolf:'Werewolf',villager:'Villager',seer:'Seer',guard:'Guard',witch:'Witch',hunter:'Hunter'}[v.role]||ROLES[v.role].n):'Role: secret',480,318);
     g.save();g.globalAlpha=a*.85;av(v,480,372,1.1);g.restore();g.globalAlpha=1}
-  const endCap=how=>`<b>${esc(v.name)}</b> ${how}.${G.reveal?'':' Vai được giữ bí mật.'}`;
+  const endCap=how=>`<b>${esc(v.name)}</b> ${how}.${G.reveal?'':' Their role stays secret.'}`;
   function bubble(x,y,tx,big){g.font=`700 ${big?18:15}px "Be Vietnam Pro",sans-serif`;const w=g.measureText(tx).width+16;g.fillStyle='rgba(255,255,255,.94)';
     g.beginPath();g.roundRect?g.roundRect(x-w/2,y-16,w,big?28:24,10):g.rect(x-w/2,y-16,w,big?28:24);g.fill();g.fillStyle='#1c1a22';g.textAlign='center';g.fillText(tx,x,y+(big?4:2))}
   function hills(){g.fillStyle='rgba(255,214,140,.9)';g.beginPath();g.arc(250,300,46,0,7);g.fill();
@@ -1416,12 +1416,12 @@ function playHang(v,force){
     const pullers=crowd.slice(0,3),rest=crowd.slice(3);
     pullers.forEach((p,i)=>av(p,pull[i].x,pull[i].y-(i%2)*6,1.6,{moving:t>2.6&&t<3.8,walk:t*9+i,face:1}));
     rest.forEach((p,i)=>{const x=80+i*58,jump=t>3?Math.abs(Math.sin(t*7+i*1.3))*14:0;av(p,x,488+(i%2)*24-jump,1.6,{moving:t>3&&Math.sin(t*5+i)>0,walk:t*8+i})});
-    if(t>2.6&&t<3.8)bubble(pull[1].x,410,'Một, hai, ba… kéo!');
-    if(t>3.9&&t<5.2)bubble(GX+120,feetY+40,'Ơ… chóng mặt quá!',true);
-    if(t>4.2&&t<5.3){bubble(140,420,'Hoan hô!');bubble(300,440,'Treo ngược luôn!')}
+    if(t>2.6&&t<3.8)bubble(pull[1].x,410,'One, two, three… pull!');
+    if(t>3.9&&t<5.2)bubble(GX+120,feetY+40,'Whoa… so dizzy!',true);
+    if(t>4.2&&t<5.3){bubble(140,420,'Hooray!');bubble(300,440,'Upside down!')}
     crow(t);
     if(t>5){g.fillStyle=`rgba(0,0,0,${ease((t-5)/0.8)})`;g.fillRect(0,0,W,H)}
-    return t<2.3?`Cả làng đã bỏ phiếu… ${v.name} bị dẫn tới giàn gỗ.`:t<2.7?'Buộc dây vào chân…':t<3.9?'Dân làng hè nhau kéo dây!':t<5?`${v.name} bị treo ngược, đung đưa giữa trời!`:''}
+    return t<2.3?`The village has voted… ${v.name} is led to the wooden frame.`:t<2.7?'Tying the rope to the ankles…':t<3.9?'The villagers pull the rope together!':t<5?`${v.name} hangs upside down, swinging in the air!`:''}
   // ---- cảnh 2: dân làng cùng chặt dây — tảng đá rơi xuống đầu kia tấm bập bênh, người bị xử bắn văng khỏi làng
   function boulder(t){sky('#1b2a4a','#c46a4a','#f0b36a');houses();g.fillStyle='#3a2a3a';g.fillRect(0,420,W,120);
     const PX=420,PY=402,L=170,TC=3.0,HIT=3.45;
@@ -1449,19 +1449,19 @@ function playHang(v,force){
     if(t<HIT){const k=ease(t/1.8);vx=120+k*(PX-L+12-120);vy=k<1?440:PY+Math.sin(0.26)*L-4;if(k>=1)vy=PY+Math.sin(0.26)*L-4}
     else{const k=t-HIT;vx=PX-L+12-k*160;vy=PY+Math.sin(.26)*L-4-k*620+k*k*90;sc=Math.max(.12,1.9-k*1.0);rot=-k*9}
     if(t<HIT+2.2&&vy>-60){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(sc,sc);drawAvatar(g,v.avatar,colorFor(v),{face:1,moving:t<1.8,walk:t*8});g.restore()}
-    if(t>1.9&&t<TC)bubble(vx,vy-110,'Ơ… sao lại đứng đây?');
+    if(t>1.9&&t<TC)bubble(vx,vy-110,'Uh… why am I standing here?');
     // nhóm chặt dây cạnh cọc (giơ rìu)
     const cutters=crowd.slice(0,4);cutters.forEach((p,i)=>{const x=SX+(i-1.5)*50+(i>1?30:-30),y=472+(i%2)*10;
       g.save();g.translate(x+12,y-46);const sw=t<TC?Math.sin(t*9+i)*.7-.4:.6;g.rotate(sw);g.fillStyle='#6b4426';g.fillRect(-2,-30,4,30);g.fillStyle='#c7ccd6';g.fillRect(-2,-34,12,9);g.restore();
       av(p,x,y,1.4,{face:-1})});
-    if(t>1.6&&t<TC)bubble(SX,370,'Một, hai, ba… chặt!');
+    if(t>1.6&&t<TC)bubble(SX,370,'One, two, three… chop!');
     // dân làng còn lại reo hò
     crowd.slice(4).forEach((p,i)=>{const x=60+i*62,jump=t>HIT?Math.abs(Math.sin(t*7+i*1.3))*14:0;av(p,x,500-jump,1.6,{moving:t>HIT&&Math.sin(t*5+i)>0,walk:t*8+i})});
-    if(t>HIT+0.4&&t<HIT+2.4){bubble(150,430,'Bay cao nào!');bubble(320,452,'Tạm biệt!')}
-    if(t>HIT&&t<HIT+0.6){g.fillStyle='#fff';g.font='900 44px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('RẦM!',bx,PY-90)}
+    if(t>HIT+0.4&&t<HIT+2.4){bubble(150,430,'Fly high!');bubble(320,452,'Goodbye!')}
+    if(t>HIT&&t<HIT+0.6){g.fillStyle='#fff';g.font='900 44px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('BOOM!',bx,PY-90)}
     if(t>HIT+1.6&&t<HIT+3.1)star(90+Math.sin(t)*6,50,t-HIT);
     if(t>6.2){g.fillStyle=`rgba(0,0,0,${ease((t-6.2)/0.6)})`;g.fillRect(0,0,W,H)}
-    return t<1.8?`${v.name} bị dẫn lên đầu tấm ván bập bênh…`:t<TC?'Cả làng cùng chặt dây treo tảng đá!':t<HIT+.3?'Tảng đá rơi xuống…':t<6.2?'RẦM! Bắn văng khỏi làng!':''}
+    return t<1.8?`${v.name} is led onto the end of the seesaw…`:t<TC?'The whole village chops the rope together!':t<HIT+.3?'The boulder drops…':t<6.2?'BOOM! Launched out of the village!':''}
   // ---- cảnh 3: dân làng khiêng (hoặc cầm gậy gộc dồn) người bị vote ra mép vực
   function cliff(t){const carry=scene==='cliffCarry';sky('#16324f','#3f7fb0','#a6d0e8');
     g.fillStyle='#e8f1f8';for(const[x,y,r]of[[150,90,30],[190,80,38],[230,95,28],[700,60,26],[735,52,32]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
@@ -1476,24 +1476,24 @@ function playHang(v,force){
       else if(t<T2){const q=(t-T1)/(T2-T1);vx=cx+q*70;vy=262-Math.sin(q*Math.PI)*60;rot=-Math.PI/2+q*1.5}
       else{const q=t-T2;vx=cx+70+q*45;vy=262+q*q*440;rot=-0.1+q*6}
       crowd.slice(4).forEach((p,i)=>{const x=40+i*44+k*120,jump=Math.abs(Math.sin(t*7+i*1.3))*10;av(p,x,330-jump,1.4,{moving:true,walk:t*8+i})});
-      if(t<T1&&t>.6)bubble(cx,200,'Thả tôi xuống!');
-      if(t>2.2&&t<T2)bubble(cx-40,410,'Một… hai… ba!',true);
+      if(t<T1&&t>.6)bubble(cx,200,'Put me down!');
+      if(t>2.2&&t<T2)bubble(cx-40,410,'One… two… three!',true);
     }else{ // cầm gậy gộc dồn người bị vote lùi dần ra mép vực rồi nhảy
       face=-1;const k=ease(t/T1);
       if(t<T1){vx=380+k*240;vy=322;moving=true}else if(t<T2){const q=(t-T1)/(T2-T1);vx=620+q*55;vy=322-Math.sin(q*Math.PI)*40}else{const q=t-T2;vx=675+q*40;vy=322+q*q*440;rot=q*6}
       crowd.slice(0,5).forEach((p,i)=>{const x=Math.min(vx,620)-150-i*48,y=330-(i%2)*6;
         g.strokeStyle='#7a4a2a';g.lineWidth=5;g.beginPath();const sx=x+12,sy=y-34,poke=Math.sin(t*8+i)*6;g.moveTo(sx,sy);g.lineTo(Math.min(vx,620)-34+poke-i*4,sy-4+(i%3)*4);g.stroke();
         av(p,x,y,1.5,{moving:t<T1,walk:t*8+i})});
-      if(t<T1&&t>.4)bubble(vx-30,vy-100,'Từ từ! Bình tĩnh nào!');
-      if(t>T1-.3&&t<T2+.2)bubble(Math.min(vx,600)-60,226,'Thôi được… tôi nhảy!',true);
+      if(t<T1&&t>.4)bubble(vx-30,vy-100,'Wait! Easy now!');
+      if(t>T1-.3&&t<T2+.2)bubble(Math.min(vx,600)-60,226,'Fine… I\'ll jump!',true);
     }
     if(vy<H+80){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(1.9,1.9);drawAvatar(g,v.avatar,colorFor(v),{face,moving,walk:t*9});g.restore()}
-    if(t>T2&&t<T2+1.7){g.fillStyle='#fff';g.font=`700 ${Math.max(12,34-(t-T2)*14)}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.fillText('Áaaaa…',vx-40,Math.min(500,vy)-60)}
+    if(t>T2&&t<T2+1.7){g.fillStyle='#fff';g.font=`700 ${Math.max(12,34-(t-T2)*14)}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.fillText('Aaaaah…',vx-40,Math.min(500,vy)-60)}
     if(t>T2+1.3&&t<T2+2.5){const k=(t-T2-1.3)/1.2;g.fillStyle=`rgba(240,240,240,${.8*(1-k)})`;for(let i=0;i<5;i++){g.beginPath();g.arc(800+(i-2)*22*(1+k),430-k*30,10+k*16,0,7);g.fill()}}
-    if(t>T2){bubble(480,250,'Hoan hô!');bubble(380,274,'Tạm biệt nha!')}
+    if(t>T2){bubble(480,250,'Hooray!');bubble(380,274,'See ya!')}
     if(t>5.3){g.fillStyle=`rgba(0,0,0,${ease((t-5.3)/0.6)})`;g.fillRect(0,0,W,H)}
-    return t<T1?(carry?`Cả làng khiêng ${v.name} ra mép vực…`:`Dân làng cầm gậy gộc dồn ${v.name} ra mép vực…`):t<T2?(carry?'Tung lên nào!':`${v.name} đành nhảy xuống!`):t<4.8?'Áaaa… rơi mất hút!':''}
-  const HOW={upside:['treo ngược','đã bị treo ngược',5.8],boulder:['bắn văng khỏi làng','đã bị tảng đá bắn văng khỏi làng',6.8],cliffCarry:['ném xuống vực','đã bị khiêng ném xuống vực',5.9],cliffPoke:['nhảy xuống vực','đã bị dồn nhảy xuống vực',5.9]}[scene];
+    return t<T1?(carry?`The villagers carry ${v.name} to the cliff edge…`:`The villagers push ${v.name} toward the edge with sticks…`):t<T2?(carry?'Up you go!':`${v.name} has no choice but to jump!`):t<4.8?'Aaaah… gone!':''}
+  const HOW={upside:['hung upside down','was hung upside down',5.8],boulder:['launched by a boulder','was launched out of the village by a boulder',6.8],cliffCarry:['tossed off a cliff','was carried and tossed off the cliff',5.9],cliffPoke:['jumped off a cliff','was driven off the cliff',5.9]}[scene];
   return new Promise(res=>{let done=false;
     const end=()=>{if(done)return;done=true;ov.hidden=true;cap.textContent='';res()};
     $('hangSkip').onclick=end;
