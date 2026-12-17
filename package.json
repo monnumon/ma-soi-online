@@ -1,0 +1,9 @@
+{
+  "name": "ma-soi-dem-lang",
+  "version": "1.0.0",
+  "description": "Ma Sói Đêm Làng - game ma sói 2D nhiều người chơi theo phong cách Among Us",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.19.2", "socket.io": "^4.7.5" }
+}
