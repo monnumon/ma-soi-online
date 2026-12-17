@@ -119,6 +119,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .tag2.ok{background:rgba(95,211,154,.18);color:var(--good)}.tag2.play{background:rgba(229,72,77,.18);color:#ff9a9d}
 #members{display:flex;flex-direction:column;gap:5px;margin:8px 0}#members .mb{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:6px 10px}#members .mb b{flex:1}#members img{width:28px;height:31px}
 button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
 </style>
 <div class="ov" id="lobby">
   <div class="box">
@@ -135,6 +136,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
         <div class="row"><input id="invite" readonly style="flex:1;font-size:13px" aria-label="Link mời"><button type="button" id="copyInv">Sao chép link</button></div>
+        <div class="row" id="rOpts"><label for="rWolves">Số sói</label><select id="rWolves"><option>1</option><option selected>2</option><option>3</option></select><label><input type="checkbox" id="rRv" style="min-height:0"> Lộ vai người chết</label></div>
         <p id="rInfo" class="mut" style="margin:4px 0"></p>
         <div class="row"><button class="pri" id="readyBtn" style="flex:1">Sẵn sàng</button><button class="pri" id="netStart" style="flex:1">Bắt đầu ván online</button><button id="leaveRoom">Rời phòng</button></div></div>
       <p id="netErr" style="color:var(--blood);margin:2px 0;min-height:1.2em"></p>
@@ -142,11 +144,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <div class="row"><label for="np">Số người</label>
       <select id="np"><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
+      <label for="nw">Số sói</label><select id="nw"><option>1</option><option selected>2</option><option>3</option></select>
       <label><input type="checkbox" id="rv" style="min-height:0"> Lộ vai người chết (mặc định: giữ bí mật mọi vai đến hết ván)</label></div>
     <div class="roles" id="rolesList"></div>
     <div class="row"><label for="myRole">Vai của bạn</label><select id="myRole" style="flex:1"><option value="">Ngẫu nhiên</option><option value="wolf">Sói</option><option value="villager">Dân làng</option><option value="seer">Tiên tri</option><option value="guard">Bảo vệ</option><option value="witch">Phù thủy</option><option value="hunter">Thợ săn</option></select></div>
     <div class="row"><button class="pri" id="start" style="flex:2">Bắt đầu</button><button id="practice" style="flex:1">Thử bản đồ</button><button id="practiceW" style="flex:1">Thử vai Sói</button></div>
-    <div class="row"><button id="demoSc" style="flex:1">Xem 3 hoạt cảnh xử tử</button></div>
+    <div class="row"><button id="demoSc" style="flex:1">Xem các hoạt cảnh xử tử</button></div>
     <p class="mut" style="margin:0">Thử bản đồ: đi một mình, không có sói — thử gõ chuông, thắp đuốc, cắt lông cừu, khóa chuồng, nướng bánh mì, sửa cầu, mở rương lấy chìa, vào phòng an toàn, dắt cha sứ và bò.</p>
   </div>
 </div>
@@ -885,7 +888,7 @@ function setupNightObjects(){
 function newGame(){
   G.id++;lastMode='game';resetUI();$('lightBtn').hidden=true;G.practice=false;G.light=false;
   const n=+$('np').value,me=($('nm').value.trim()||'Bạn').slice(0,12);
-  const roles=['wolf','wolf','seer','guard','witch','hunter'];if(n>=10)roles.push('wolf');while(roles.length<n)roles.push('villager');shuffle(roles);
+  const roles=rolesFor(n,+$('nw').value);
   {const want=$('myRole').value,k=want?roles.indexOf(want):-1;if(k>0)[roles[0],roles[k]]=[roles[k],roles[0]]}   // chọn vai cho mình (để thử)
   const names=shuffle(NAMES.filter(x=>x.toLowerCase()!==me.toLowerCase()));const cols=shuffle([...COLORS]);
   G.players=roles.map((r,i)=>({id:i,name:i===0?me:names[i],color:cols[i],avatar:i===0?myAvatar:pick(AVATARS).id,human:i===0,role:r,alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
@@ -896,10 +899,11 @@ function newGame(){
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
 // ván chơi qua mạng: chỉ người thật, máy này (chủ phòng) giữ toàn bộ luật chơi
-function rolesFor(n){const r=n<=5?['wolf','seer','guard']:n===6?['wolf','seer','guard','witch','hunter']:['wolf','wolf','seer','guard','witch','hunter'];if(n>=10)r.push('wolf');while(r.length<n)r.push('villager');return shuffle(r.slice(0,n))}
+function wolfCap(n){return Math.max(1,Math.min(3,Math.floor((n-1)/2)))}   // sói luôn ít hơn dân lúc đầu
+function rolesFor(n,w){w=Math.max(1,Math.min(w||(n>=10?3:n>=7?2:1),wolfCap(n)));const r=[];for(let k=0;k<w;k++)r.push('wolf');r.push('seer','guard');if(n>=6)r.push('witch','hunter');while(r.length<n)r.push('villager');return shuffle(r.slice(0,n))}
 function newGameOnline(seats){
   G.id++;lastMode='online';resetUI();$('lightBtn').hidden=true;G.practice=false;G.light=false;
-  const roles=rolesFor(seats.length),cols=shuffle([...COLORS]);
+  const roles=rolesFor(seats.length,NET.wolves),cols=shuffle([...COLORS]);
   G.players=seats.map((s,i)=>({id:i,name:s.name,color:cols[i%cols.length],avatar:s.avatar,human:true,remote:i!==NET.me,role:roles[i],alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
     sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,claimed:false,ev:[]}));
   for(const p of G.players)for(const q of G.players)p.sus[q.id]=rnd(.15,.3);
@@ -907,9 +911,18 @@ function newGameOnline(seats){
   spawnSheep();churchSpawn();$('log').innerHTML='';closeTask();
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
-// đầu ván: mọi người cùng xuất hiện trong nhà thờ
-function churchSpawn(){const h=HOUSES[CHURCH],spots=[];for(let j=h.y+1;j<h.y+h.h-1;j++)for(let i=h.x+1;i<h.x+h.w-1;i++)if(!solid[I(i,j)])spots.push({x:i*T+T/2,y:j*T+T/2});
-  shuffle(spots);G.players.forEach((p,i)=>{const s=spots[i%spots.length];p.x=s.x;p.y=s.y;p.path=[]})}
+// đầu ván: mỗi người xuất hiện ở một chỗ ngẫu nhiên trong làng, cách xa nhau
+function churchSpawn(){
+  const st=I(28,17),seen=new Uint8Array(MW*MH),q=[st],spots=[];seen[st]=1;let h=0;
+  while(h<q.length){const c=q[h++],x=c%MW,y=(c/MW)|0;
+    const px=x*T+T/2,py=y*T+T/2,inCow=x>=COWPEN.x&&x<COWPEN.x+COWPEN.w&&y>=COWPEN.y&&y<COWPEN.y+COWPEN.h,hs=houseOf(px,py);
+    if(!inPen(px,py)&&!inCow&&hs!==SAFE&&!hit(px,py))spots.push({x:px,y:py});
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const n=I(nx,ny);if(solid[n]||seen[n])continue;seen[n]=1;q.push(n)}}
+  shuffle(spots);const used=[];
+  for(const p of G.players){let s=null;
+    for(const md of[10,7,4,0]){s=spots.find(c=>used.every(u=>Math.hypot(u.x-c.x,u.y-c.y)>md*T));if(s)break}
+    s=s||spots[0];used.push(s);p.x=s.x;p.y=s.y;p.path=[]}
+}
 function gather(){const a=G.players.filter(p=>p.alive);a.forEach((p,i)=>{const ang=i/a.length*Math.PI*2;p.x=32*T+Math.cos(ang)*120;p.y=20*T+Math.sin(ang)*100;p.path=[];if(hit(p.x,p.y)){p.x=28*T;p.y=17*T}})}
 let lastMode='game';
 function resetUI(){G.night=null;setPhase('start','Chuẩn bị');G.meetOpen=false;G.meet=null;$('meet').hidden=true;closeModal();closeTask();for(const h of HOUSES)h.ra=1;['replayBtn','lobbyBtn'].forEach(i=>$(i).hidden=false);$('banner').classList.add('hide');for(const k in keys)keys[k]=false}
@@ -1223,10 +1236,10 @@ function parseHuman(text,me=human()){
 async function meeting(){
   G.players.forEach(p=>{if(!p.alive)p.body=false});gather();
   G.players.forEach(p=>{if(p.alive===false&&p.deathDay==null)p.deathDay=G.day});
-  G.meet={msgs:[],votes:{},acc:{},used:new Set,skipTalk:false,counter:false,accused:null,skipDef:new Set,verdict:{}};G.players.forEach(p=>{p.spoke=0;p.voteAt=null;p.decide=undefined;for(const k in p.sus)p.sus[k]+=rnd(-.08,.08)});
+  G.meet={msgs:[],votes:{},acc:{},used:new Set,skipTalk:false,counter:false,accused:null,skipDef:new Set,verdict:{},ready:new Set};G.players.forEach(p=>{p.spoke=0;p.voteAt=null;p.readyAt=now()+rnd(30000,90000);p.decide=undefined;for(const k in p.sus)p.sus[k]+=rnd(-.08,.08)});
   G.meetOpen=true;$('meet').hidden=false;
-  setPhase('discuss','Thảo luận',now()+50000);
-  sysMsg(`Ngày ${G.day}: cả làng tập trung ở quảng trường. Thảo luận trong 50 giây rồi bỏ phiếu.`);
+  setPhase('discuss','Thảo luận',now()+DISC_MS);
+  sysMsg(`Ngày ${G.day}: cả làng tập trung ở quảng trường. Thảo luận tối đa 5 phút. Muốn bỏ phiếu sớm thì bấm <b>Bỏ phiếu ngay</b> — cần quá nửa số người còn sống đồng ý.`);
   if(G.night&&G.night.reported){const{by,body}=G.night.reported;sysMsg(`${esc(by.name)} đã báo cáo ${body.isPriest?'xác cha sứ':body.isSheep?'xác một con cừu bị ăn thịt':esc(body.name)+' bị cắn'} ở ${locOf(body.deathPos?body.deathPos.x:body.x,body.deathPos?body.deathPos.y:body.y)}${body.alive===true?' — may mắn được Phù thủy cứu sống':''}.`)}
   if(G.night&&G.night.bell)sysMsg(`${esc(G.night.bell.by.name)} đã gõ chuông cảnh báo.`);
   if(G.night&&G.night.sheepEaten&&G.sheep.some(s=>!s.alive))sysMsg('Một con cừu đã bị ăn thịt đêm qua.');
@@ -1236,7 +1249,7 @@ async function meeting(){
   if(G.priest&&G.priest.state==='dead')G.priest.reported=true; // xác vẫn nằm đó nhưng không báo cáo lại được
   if(G.priest&&G.priest.state==='safe')sysMsg('Cha sứ đã được đưa về nhà thờ an toàn.');
   renderMeet();
-  while(now()<G.phaseEnd&&!G.meet.skipTalk){await sleep(rnd(1700,3000));if(G.phase!=='discuss')break;botSpeak()}
+  while(now()<G.phaseEnd&&!G.meet.skipTalk){await sleep(rnd(1700,3000));if(G.phase!=='discuss')break;botSpeak();botReady()}
   setPhase('vote','Bỏ phiếu đề cử',now()+25000);sysMsg('Bỏ phiếu đề cử: chọn người bạn nghi nhất để đưa ra xét xử.');
   alive().forEach(p=>{if(!p.human)p.voteAt=now()+rnd(2500,16000)});renderMeet();
   await waitUntil(()=>{botVotes();return alive().every(p=>p.id in G.meet.votes)},25000);
@@ -1261,12 +1274,12 @@ async function meeting(){
     if(G.meet.skipDef.size>=need)sysMsg('Đa số không muốn nghe thanh minh — chuyển sang biểu quyết.');
     // ---- biểu quyết treo hay tha
     G.meet.verdict={};setPhase('verdict','Treo hay tha',now()+VERDICT_MS);
-    sysMsg(`Biểu quyết: <b>treo cổ</b> hay <b>tha</b> cho ${esc(acc.name)}? (${esc(acc.name)} không được bỏ phiếu)`);
+    sysMsg(`Biểu quyết: <b>xử tử</b> hay <b>tha</b> cho ${esc(acc.name)}? (${esc(acc.name)} không được bỏ phiếu)`);
     others.forEach(p=>{if(!p.human)p.voteAt=now()+rnd(1500,9000)});renderMeet();
     await waitUntil(()=>{botVerdict();return others.every(p=>p.id in G.meet.verdict)},VERDICT_MS);
     const yes=Object.values(G.meet.verdict).filter(v=>v).length,no=Object.values(G.meet.verdict).filter(v=>!v).length;
     if(yes>no)out=acc;
-    t=out?`<b>${esc(out.name)}</b> bị xử tử (${yes} treo · ${no} tha). Vai của ${esc(out.name)} được giữ bí mật.`:`Cả làng tha cho <b>${esc(acc.name)}</b> (${yes} treo · ${no} tha).`;
+    t=out?`<b>${esc(out.name)}</b> bị xử tử (${yes} xử · ${no} tha). Vai của ${esc(out.name)} được giữ bí mật.`:`Cả làng tha cho <b>${esc(acc.name)}</b> (${yes} xử · ${no} tha).`;
   }else t='Không ai bị đưa ra xét xử (hòa phiếu hoặc bỏ trắng nhiều nhất).';
   setPhase('result','Kết quả',now()+4500);renderMeet();
   sysMsg(t);log(`Ngày ${G.day}: ${t}`);banner(t,5000);NET.all({t:'toast',h:t,ms:5000});
@@ -1299,15 +1312,15 @@ function botVotes(){
 function renderMeet(){
   if(!G.meet)return;const me=human(),ph=G.phase;
   const acc=G.meet.accused,isAcc=acc===me;
-  $('mt').textContent={discuss:'Thảo luận',vote:'Bỏ phiếu đề cử',defense:'Thanh minh',verdict:'Treo hay tha?'}[ph]||'Họp làng';
-  $('msub').textContent=!me.alive?'Bạn đã chết — chỉ được xem.':ph==='vote'?(me.id in G.meet.votes?'Bạn đã bỏ phiếu.':'Bấm vào người bạn muốn đưa ra xét xử.'):ph==='defense'?(isAcc?'Bạn đang bị xét xử — hãy thanh minh trong khung chat!':`${acc.name} đang thanh minh. Chỉ người bị xét xử được nói.`):ph==='verdict'?(isAcc?'Bạn không được bỏ phiếu cho chính mình.':me.id in G.meet.verdict?'Bạn đã biểu quyết.':`Treo cổ hay tha cho ${acc.name}?`):'Bấm vào tên để chèn vào khung chat.';
+  $('mt').textContent={discuss:'Thảo luận',vote:'Bỏ phiếu đề cử',defense:'Thanh minh',verdict:'Xử tử hay tha?'}[ph]||'Họp làng';
+  $('msub').textContent=!me.alive?'Bạn đã chết — chỉ được xem.':ph==='vote'?(me.id in G.meet.votes?'Bạn đã bỏ phiếu.':'Bấm vào người bạn muốn đưa ra xét xử.'):ph==='defense'?(isAcc?'Bạn đang bị xét xử — hãy thanh minh trong khung chat!':`${acc.name} đang thanh minh. Chỉ người bị xét xử được nói.`):ph==='verdict'?(isAcc?'Bạn không được bỏ phiếu cho chính mình.':me.id in G.meet.verdict?'Bạn đã biểu quyết.':`Xử tử hay tha cho ${acc.name}?`):'Bấm vào tên để chèn vào khung chat.';
   const tally={};if(ph!=='discuss')for(const[v,t]of Object.entries(G.meet.votes))(tally[t]=tally[t]||[]).push(+v);
   const showVotes=ph==='result'&&!acc;
   const vd=G.meet.verdict||{},vy=Object.values(vd).filter(v=>v).length,vn=Object.values(vd).filter(v=>!v).length;
-  const head=(ph==='defense'||ph==='verdict'||ph==='result'&&acc)?`<div class="trial"><img alt="" src="${avURL(acc.avatar,colorFor(acc),!acc.alive)}"><div><b>${esc(acc.name)}</b> đang bị xét xử${ph==='verdict'||ph==='result'?` · <span style="color:#ff9a9d">Treo: ${vy}</span> · <span style="color:#7be3a8">Tha: ${vn}</span>`:''}</div>
-    ${ph==='verdict'&&me.alive&&!isAcc&&!(me.id in vd)?'<div class="row"><button class="pri" data-vd="1">Treo cổ</button><button data-vd="0">Tha</button></div>':''}</div>`:'';
+  const head=(ph==='defense'||ph==='verdict'||ph==='result'&&acc)?`<div class="trial"><img alt="" src="${avURL(acc.avatar,colorFor(acc),!acc.alive)}"><div><b>${esc(acc.name)}</b> đang bị xét xử${ph==='verdict'||ph==='result'?` · <span style="color:#ff9a9d">Xử tử: ${vy}</span> · <span style="color:#7be3a8">Tha: ${vn}</span>`:''}</div>
+    ${ph==='verdict'&&me.alive&&!isAcc&&!(me.id in vd)?'<div class="row"><button class="pri" data-vd="1">Xử tử</button><button data-vd="0">Tha</button></div>':''}</div>`:'';
   $('cards').innerHTML=head+G.players.map(p=>{
-    let tag='';if(!p.alive&&G.reveal&&!p.hanged)tag=ROLES[p.role].n;else if(!p.alive)tag=p.hanged?'Bị treo cổ':'Đã chết';
+    let tag='';if(!p.alive&&G.reveal&&!p.hanged)tag=ROLES[p.role].n;else if(!p.alive)tag=p.hanged?'Bị xử tử':'Đã chết';
     else if(isWolf(me)&&isWolf(p)&&p!==me)tag='Đồng bọn';else if(me.role==='seer'&&p.id in me.known)tag=me.known[p.id]?'Đã soi: Sói':'Đã soi: Tốt';
     const vs=(tally[p.id]||[]);
     return`<button class="pc ${p.alive?'':'dead'} ${p===me?'me':''} ${ph==='vote'&&p.id in G.meet.votes?'voted':''}" data-p="${p.id}" ${!p.alive?'disabled':''}>
@@ -1316,7 +1329,7 @@ function renderMeet(){
   const sk=tally[-1]||[];
   if(ph==='defense'){const need=Math.floor((alive().length-1)/2)+1;$('skipBtn').textContent=`Không nghe thanh minh (${G.meet.skipDef.size}/${need})`;$('skipBtn').disabled=!me.alive||isAcc||G.meet.skipDef.has(me.id)}
   else{$('skipBtn').textContent=showVotes?`Bỏ trắng: ${sk.length}`:'Bỏ phiếu trắng';$('skipBtn').disabled=!(ph==='vote'&&me.alive&&!(me.id in G.meet.votes))}
-  $('toVote').hidden=ph!=='discuss';$('toVote').disabled=!me.alive;
+  $('toVote').hidden=ph!=='discuss';$('toVote').disabled=!me.alive;if(ph==='discuss'){const rd=G.meet.ready||new Set;$('toVote').textContent=rd.has(me.id)?`Huỷ bỏ phiếu ngay (${rd.size}/${needReady()})`:`Bỏ phiếu ngay (${rd.size}/${needReady()})`}
   $('ci').disabled=!me.alive||ph==='defense'&&!isAcc;
   $('quick').innerHTML=me.alive?['Tôi là dân làng','Đừng vote bừa','Ai là tiên tri?',...(me.role!=='villager'&&!isWolf(me)?[`Tôi là ${ROLES[me.role].n.toLowerCase()}`]:[])].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join(''):'';
   renderMsgs();
@@ -1331,7 +1344,15 @@ function voteFor(p,tid){if(!G.meet||G.phase!=='vote'||!p.alive||p.id in G.meet.v
 function verdictFor(p,v){if(!G.meet||G.phase!=='verdict'||!p.alive||p===G.meet.accused||p.id in G.meet.verdict)return;G.meet.verdict[p.id]=!!v;sysMsg(`${esc(p.name)} đã chọn ${v?'TREO CỔ':'THA'}.`);renderMeet()}
 function skipDefFor(p){if(!G.meet||G.phase!=='defense'||!p.alive||p===G.meet.accused||G.meet.skipDef.has(p.id))return;G.meet.skipDef.add(p.id);sysMsg(`${esc(p.name)} không muốn nghe thanh minh.`);renderMeet()}
 function chatFrom(p,v){v=String(v||'').trim().slice(0,200);if(!v||!p.alive||!G.meet)return;if(G.phase==='defense'&&p!==G.meet.accused)return;say(p,v);parseHuman(v,p)}
-function toVoteFrom(p){if(G.phase==='discuss'&&p.alive&&G.meet){G.meet.skipTalk=true;G.phaseEnd=now()}}
+const DISC_MS=300000,needReady=()=>Math.floor(alive().length/2)+1;
+function toVoteFrom(p){const M=G.meet;if(G.phase!=='discuss'||!p.alive||!M||M.skipTalk)return;
+  if(M.ready.has(p.id)){M.ready.delete(p.id);sysMsg(`${esc(p.name)} muốn thảo luận tiếp (${M.ready.size}/${needReady()}).`);renderMeet();return}
+  M.ready.add(p.id);sysMsg(`${esc(p.name)} muốn bỏ phiếu ngay (${M.ready.size}/${needReady()}).`);
+  if(p.human)alive().forEach(b=>{if(!b.human&&!M.ready.has(b.id)&&Math.random()<.7)b.readyAt=Math.min(b.readyAt,now()+rnd(2500,9000))});   // bot hưởng ứng
+  if(M.ready.size>=needReady()){M.skipTalk=true;G.phaseEnd=now();sysMsg('Quá nửa làng đồng ý — chuyển sang bỏ phiếu.')}
+  renderMeet()}
+function botReady(){const M=G.meet;if(!M||M.skipTalk)return;for(const b of alive()){if(b.human||M.ready.has(b.id))continue;
+  if(b.spoke>=4)b.readyAt=Math.min(b.readyAt,now()+rnd(3000,8000));if(now()>=b.readyAt){toVoteFrom(b);if(M.skipTalk)return}}}
 const meetAct=(k,v)=>{const me=human();if(!me)return;if(NET.client){NET.send({t:'m',k,v});return}({vote:voteFor,verdict:verdictFor,skip:skipDefFor,chat:chatFrom,toVote:toVoteFrom})[k](me,v)};
 $('cards').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||!G.meet)return;const p=G.players[+b.dataset.p],me=human();if(!me.alive||!p.alive)return;
   if(G.phase==='vote'&&!(me.id in G.meet.votes))meetAct('vote',p.id);
@@ -1347,9 +1368,10 @@ $('quick').onclick=e=>{const q=e.target.dataset.q;if(q){$('ci').value=q;$('chatf
 // ===== Hoạt cảnh xử tử sau khi bỏ phiếu (ngẫu nhiên 1 trong 3; hoạt hình vui nhộn, không máu me)
 function playHang(v,force){
   if(window.__auto)return Promise.resolve();
-  if(!force&&NET.host){force=pick(['gallows','cliff','catapult']);NET.all({t:'hang',id:v.id,scene:force})}
+  const pickScene=()=>pick(['upside','boulder',pick(['cliffCarry','cliffPoke'])]);
+  if(!force&&NET.host){force=pickScene();NET.all({t:'hang',id:v.id,scene:force})}
   const ov=$('hangOv'),cv=$('hangCv'),g=cv.getContext('2d'),cap=$('hangCap'),W=960,H=540,gid=G.id,t0=now();
-  const scene=force||pick(['gallows','cliff','catapult']),DUR={gallows:8200,cliff:8200,catapult:8600}[scene];
+  const scene=force||pickScene(),DUR={upside:8400,boulder:8600,cliffCarry:8200,cliffPoke:8200}[scene];
   const crowd=alive().filter(p=>p!==v).slice(0,9);
   ov.hidden=false;
   const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),cl=k=>k<0?0:k>1?1:k;
@@ -1372,59 +1394,113 @@ function playHang(v,force){
     g.fillText(G.reveal?ROLES[v.role].n:'Vai: bí mật',480,318);
     g.save();g.globalAlpha=a*.85;av(v,480,372,1.1);g.restore();g.globalAlpha=1}
   const endCap=how=>`<b>${esc(v.name)}</b> ${how}.${G.reveal?'':' Vai được giữ bí mật.'}`;
-  // ---- cảnh 1: giá treo cổ, dân làng reo hò (màn hình tối đi trước khi sập ván)
-  function gallows(t){const GX=600,GY=330;sky();g.fillStyle='rgba(255,214,140,.9)';g.beginPath();g.arc(250,300,46,0,7);g.fill();
-    g.fillStyle='#2b2233';g.beginPath();g.moveTo(0,360);g.quadraticCurveTo(240,300,480,345);g.quadraticCurveTo(720,390,960,330);g.lineTo(960,540);g.lineTo(0,540);g.fill();g.fillStyle='#1d1724';g.fillRect(0,420,W,120);houses();
-    g.fillStyle='#4a2f1d';g.strokeStyle='#22140b';g.lineWidth=2;g.fillRect(GX-90,GY-10,180,16);g.strokeRect(GX-90,GY-10,180,16);
-    for(const x of[GX-84,GX+76])g.fillRect(x,GY+6,10,84);for(let i=0;i<4;i++)g.fillRect(GX-130+i*12,GY+6+i*21,40,8);
-    g.fillRect(GX+50,GY-200,14,192);g.fillRect(GX-40,GY-206,104,14);
-    g.save();g.translate(GX-20,GY-192);g.rotate(Math.sin(t*2.2)*.05);g.strokeStyle='#c9a46a';g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(0,80);g.stroke();g.beginPath();g.ellipse(0,92,10,13,0,0,7);g.stroke();g.restore();
-    const walk=ease(t/2.2),up=ease((t-1.3)/0.9);av(v,GX-250+230*walk,GY+60-up*70,2.2,{moving:t<2.2,walk:t*8});
-    crowdDraw(t,t>1.2);crow(t);
-    if(t>3.6){g.fillStyle=`rgba(0,0,0,${ease((t-3.6)/0.9)})`;g.fillRect(0,0,W,H)}
-    return t<2.3?`Cả làng đã bỏ phiếu… ${v.name} bị dẫn lên giá treo.`:t<3.8?'Dân làng reo hò ầm ĩ!':''}
-  // ---- cảnh 2: ném xuống vực (kiểu phim hoạt hình: rơi mất hút, chỉ thấy bụi bay)
-  function cliff(t){sky('#16324f','#3f7fb0','#a6d0e8');
+  function bubble(x,y,tx,big){g.font=`700 ${big?18:15}px "Be Vietnam Pro",sans-serif`;const w=g.measureText(tx).width+16;g.fillStyle='rgba(255,255,255,.94)';
+    g.beginPath();g.roundRect?g.roundRect(x-w/2,y-16,w,big?28:24,10):g.rect(x-w/2,y-16,w,big?28:24);g.fill();g.fillStyle='#1c1a22';g.textAlign='center';g.fillText(tx,x,y+(big?4:2))}
+  function hills(){g.fillStyle='rgba(255,214,140,.9)';g.beginPath();g.arc(250,300,46,0,7);g.fill();
+    g.fillStyle='#2b2233';g.beginPath();g.moveTo(0,360);g.quadraticCurveTo(240,300,480,345);g.quadraticCurveTo(720,390,960,330);g.lineTo(960,540);g.lineTo(0,540);g.fill();g.fillStyle='#1d1724';g.fillRect(0,420,W,120);houses()}
+  function star(x,y,k){g.fillStyle='#fff6c2';g.save();g.translate(x,y);g.rotate(k*3);g.beginPath();for(let i=0;i<10;i++){const r=i%2?6:16,a=i/10*Math.PI*2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore()}
+  // ---- cảnh 1: treo ngược — buộc dây vào chân, dân làng kéo lên, người bị treo đung đưa chóng mặt
+  function upside(t){const GX=560,GR=440;sky();hills();
+    g.fillStyle='#4a2f1d';g.strokeStyle='#22140b';g.lineWidth=2;
+    for(const x of[GX-90,GX+80]){g.fillRect(x,190,12,GR-190);g.strokeRect(x,190,12,GR-190)}g.fillRect(GX-110,180,214,16);g.strokeRect(GX-110,180,214,16);
+    g.fillStyle='#7a5a3a';g.beginPath();g.arc(GX,198,9,0,7);g.fill();   // ròng rọc
+    const walk=ease(t/2),lift=ease((t-2.6)/1.1),flip=ease((t-2.3)/0.5),sw=t>3.7?Math.sin((t-3.7)*2.4)*.12:0;
+    const feetY=GR-lift*200;
+    // dây: từ ròng rọc xuống chân, và từ ròng rọc sang nhóm kéo dây
+    const pull=[0,1,2].map(i=>({x:GX+190+i*55+lift*30,y:478}));
+    g.strokeStyle='#d9b77a';g.lineWidth=3;g.beginPath();g.moveTo(GX+8,198);g.lineTo(pull[2].x+6,pull[2].y-40);g.stroke();
+    if(t>2.1){const fx=GX+Math.sin(sw)*(feetY-198)*0;g.beginPath();g.moveTo(GX,206);g.lineTo(GX,feetY+(flip<1?-6:0));g.stroke()}
+    if(t<2.3){av(v,GX-280+280*walk,GR,2.2,{moving:t<2,walk:t*8})}
+    else{g.save();g.translate(GX,feetY);g.rotate(Math.PI*flip+sw);g.translate(0,flip*-4);g.scale(2.2,2.2);drawAvatar(g,v.avatar,colorFor(v),{face:1});g.restore();
+      g.strokeStyle='#d9b77a';g.lineWidth=4;g.beginPath();g.moveTo(GX-10,feetY+2);g.lineTo(GX+10,feetY+2);g.stroke()}
+    const pullers=crowd.slice(0,3),rest=crowd.slice(3);
+    pullers.forEach((p,i)=>av(p,pull[i].x,pull[i].y-(i%2)*6,1.6,{moving:t>2.6&&t<3.8,walk:t*9+i,face:1}));
+    rest.forEach((p,i)=>{const x=80+i*58,jump=t>3?Math.abs(Math.sin(t*7+i*1.3))*14:0;av(p,x,488+(i%2)*24-jump,1.6,{moving:t>3&&Math.sin(t*5+i)>0,walk:t*8+i})});
+    if(t>2.6&&t<3.8)bubble(pull[1].x,410,'Một, hai, ba… kéo!');
+    if(t>3.9&&t<5.2)bubble(GX+120,feetY+40,'Ơ… chóng mặt quá!',true);
+    if(t>4.2&&t<5.3){bubble(140,420,'Hoan hô!');bubble(300,440,'Treo ngược luôn!')}
+    crow(t);
+    if(t>5){g.fillStyle=`rgba(0,0,0,${ease((t-5)/0.8)})`;g.fillRect(0,0,W,H)}
+    return t<2.3?`Cả làng đã bỏ phiếu… ${v.name} bị dẫn tới giàn gỗ.`:t<2.7?'Buộc dây vào chân…':t<3.9?'Dân làng hè nhau kéo dây!':t<5?`${v.name} bị treo ngược, đung đưa giữa trời!`:''}
+  // ---- cảnh 2: dân làng cùng chặt dây — tảng đá rơi xuống đầu kia tấm bập bênh, người bị xử bắn văng khỏi làng
+  function boulder(t){sky('#1b2a4a','#c46a4a','#f0b36a');houses();g.fillStyle='#3a2a3a';g.fillRect(0,420,W,120);
+    const PX=420,PY=402,L=170,TC=3.0,HIT=3.45;
+    // giàn treo đá: cột + xà, dây qua 2 ròng rọc rồi buộc vào cọc dưới đất nơi dân làng đứng chặt
+    const RX=PX+L,PO=PX+L+100,SX=PO+150,SY=446;
+    g.fillStyle='#5b3a22';g.fillRect(PO-7,60,14,380);g.fillRect(RX-14,56,PO-RX+30,14);g.fillRect(SX-5,SY-30,10,34);
+    g.fillStyle='#7a5a3a';for(const x of[RX,PO]){g.beginPath();g.arc(x,72,7,0,7);g.fill()}
+    const cut=t>=TC,by=cut?Math.min(PY-30,150+(t-TC)**2*2400):150+Math.sin(t*2)*3;
+    g.strokeStyle='#d9b77a';g.lineWidth=3;
+    if(!cut){g.beginPath();g.moveTo(RX,72);g.lineTo(RX,by-44);g.stroke();g.beginPath();g.moveTo(RX,66);g.lineTo(PO,66);g.lineTo(PO+6,74);g.lineTo(SX,SY-24);g.stroke()}
+    else{const d=Math.min(1,(t-TC)*3);g.beginPath();g.moveTo(RX,72);g.lineTo(RX-4,100+d*20);g.stroke();g.beginPath();g.moveTo(RX,66);g.lineTo(PO,66);g.lineTo(PO+8,74);g.quadraticCurveTo(PO+30,200,PO+40,140+d*120);g.stroke();
+      g.beginPath();g.moveTo(SX,SY-24);g.lineTo(SX-20,SY-10);g.stroke()}
+    // tấm ván bập bênh
+    const ang=t<HIT?-0.26:Math.min(0.3,-0.26+(t-HIT)*7);
+    g.fillStyle='#4a2f1d';g.beginPath();g.moveTo(PX-26,PY+18);g.lineTo(PX,PY-6);g.lineTo(PX+26,PY+18);g.fill();
+    g.save();g.translate(PX,PY);g.rotate(ang);g.fillStyle='#8a5a32';g.fillRect(-L-10,-7,2*L+20,12);g.restore();
+    const endL={x:PX-Math.cos(ang)*L,y:PY-Math.sin(ang)*L*-1};endL.y=PY+Math.sin(ang)*-L;
+    // tảng đá
+    const bx=RX,byy=t<HIT?by:PY+Math.sin(ang)*L-44;
+    g.fillStyle='#6d6a73';g.beginPath();g.ellipse(bx,byy,52,44,0,0,7);g.fill();g.fillStyle='#57545d';g.beginPath();g.ellipse(bx+14,byy+10,22,16,0,0,7);g.fill();g.fillStyle='#8a8790';g.beginPath();g.ellipse(bx-18,byy-16,12,8,-.4,0,7);g.fill();
+    if(t>HIT&&t<HIT+0.9){const k=(t-HIT)/0.9;g.fillStyle=`rgba(230,220,210,${.8*(1-k)})`;for(let i=0;i<5;i++){g.beginPath();g.arc(bx+(i-2)*26*(1+k),PY+10-k*20,10+k*14,0,7);g.fill()}}
+    // người bị xử: đi lên đầu ván trái, rồi bay vút
+    let vx,vy,sc=1.9,rot=0;
+    if(t<1.8){vx=120+ease(t/1.8)*(PX-L+10-120);vy=PY+Math.sin(0.26)*L-4+(t<1.8?0:0)}
+    if(t<HIT){const k=ease(t/1.8);vx=120+k*(PX-L+12-120);vy=k<1?440:PY+Math.sin(0.26)*L-4;if(k>=1)vy=PY+Math.sin(0.26)*L-4}
+    else{const k=t-HIT;vx=PX-L+12-k*160;vy=PY+Math.sin(.26)*L-4-k*620+k*k*90;sc=Math.max(.12,1.9-k*1.0);rot=-k*9}
+    if(t<HIT+2.2&&vy>-60){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(sc,sc);drawAvatar(g,v.avatar,colorFor(v),{face:1,moving:t<1.8,walk:t*8});g.restore()}
+    if(t>1.9&&t<TC)bubble(vx,vy-110,'Ơ… sao lại đứng đây?');
+    // nhóm chặt dây cạnh cọc (giơ rìu)
+    const cutters=crowd.slice(0,4);cutters.forEach((p,i)=>{const x=SX+(i-1.5)*50+(i>1?30:-30),y=472+(i%2)*10;
+      g.save();g.translate(x+12,y-46);const sw=t<TC?Math.sin(t*9+i)*.7-.4:.6;g.rotate(sw);g.fillStyle='#6b4426';g.fillRect(-2,-30,4,30);g.fillStyle='#c7ccd6';g.fillRect(-2,-34,12,9);g.restore();
+      av(p,x,y,1.4,{face:-1})});
+    if(t>1.6&&t<TC)bubble(SX,370,'Một, hai, ba… chặt!');
+    // dân làng còn lại reo hò
+    crowd.slice(4).forEach((p,i)=>{const x=60+i*62,jump=t>HIT?Math.abs(Math.sin(t*7+i*1.3))*14:0;av(p,x,500-jump,1.6,{moving:t>HIT&&Math.sin(t*5+i)>0,walk:t*8+i})});
+    if(t>HIT+0.4&&t<HIT+2.4){bubble(150,430,'Bay cao nào!');bubble(320,452,'Tạm biệt!')}
+    if(t>HIT&&t<HIT+0.6){g.fillStyle='#fff';g.font='900 44px "Baloo 2",sans-serif';g.textAlign='center';g.fillText('RẦM!',bx,PY-90)}
+    if(t>HIT+1.6&&t<HIT+3.1)star(90+Math.sin(t)*6,50,t-HIT);
+    if(t>6.2){g.fillStyle=`rgba(0,0,0,${ease((t-6.2)/0.6)})`;g.fillRect(0,0,W,H)}
+    return t<1.8?`${v.name} bị dẫn lên đầu tấm ván bập bênh…`:t<TC?'Cả làng cùng chặt dây treo tảng đá!':t<HIT+.3?'Tảng đá rơi xuống…':t<6.2?'RẦM! Bắn văng khỏi làng!':''}
+  // ---- cảnh 3: dân làng khiêng (hoặc cầm gậy gộc dồn) người bị vote ra mép vực
+  function cliff(t){const carry=scene==='cliffCarry';sky('#16324f','#3f7fb0','#a6d0e8');
     g.fillStyle='#e8f1f8';for(const[x,y,r]of[[150,90,30],[190,80,38],[230,95,28],[700,60,26],[735,52,32]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-    g.fillStyle='#5c7a4a';g.beginPath();g.moveTo(0,330);g.lineTo(640,330);g.lineTo(660,360);g.lineTo(640,540);g.lineTo(0,540);g.fill();   // mỏm đá
+    g.fillStyle='#5c7a4a';g.beginPath();g.moveTo(0,330);g.lineTo(640,330);g.lineTo(660,360);g.lineTo(640,540);g.lineTo(0,540);g.fill();
     g.fillStyle='#6e5a48';g.beginPath();g.moveTo(640,330);g.lineTo(662,362);g.lineTo(648,450);g.lineTo(670,540);g.lineTo(600,540);g.fill();
     g.fillStyle='#2d4a6a';g.fillRect(670,420,290,120);g.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<6;i++)g.fillRect(690+i*45+Math.sin(t*2+i)*6,440+(i%2)*30,26,3);
-    // người bị đẩy ra mép vực rồi rơi
-    let vx,vy,rot=0;if(t<2.4){vx=260+ease(t/2.4)*360;vy=322}else if(t<2.9){vx=620+(t-2.4)*60;vy=322-Math.sin((t-2.4)/.5*Math.PI)*24}else{const k=t-2.9;vx=650+k*40;vy=322+k*k*420;rot=k*6}
-    if(vy<H+80){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(1.9,1.9);drawAvatar(g,v.avatar,colorFor(v),{face:1,moving:t<2.4,walk:t*9});g.restore()}
-    if(t>2.9&&t<4.6){g.fillStyle='#fff';g.font=`700 ${Math.max(12,34-(t-2.9)*14)}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.fillText('Áaaaa…',vx-40,Math.min(500,vy)-60)}
-    if(t>4.2&&t<5.4){const k=(t-4.2)/1.2;g.fillStyle=`rgba(240,240,240,${.8*(1-k)})`;for(let i=0;i<5;i++){g.beginPath();g.arc(800+(i-2)*22*(1+k),430-k*30,10+k*16,0,7);g.fill()}}
-    const pushers=crowd.slice(0,9);pushers.forEach((p,i)=>{const x=200-i*48+ease(t/2.4)*330,y=330-(i%2)*6;av(p,Math.min(x,560-i*40),y,1.5,{moving:t<2.4,walk:t*8+i})});
-    if(t>2.9){g.fillStyle='rgba(255,255,255,.92)';g.font='700 15px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.fillText('Hoan hô!',520,250);g.fillText('Tạm biệt nha!',420,268)}
+    const T1=2.8,T2=3.3;let vx,vy,rot=0,face=1,moving=false;
+    if(carry){ // khiêng trên vai, rồi tung ra khỏi mép vực
+      const k=ease(t/T1),cx=230+k*360;
+      crowd.slice(0,4).forEach((p,i)=>av(p,cx-66+i*44,330-(i%2)*3,1.5,{moving:t<T1,walk:t*9+i}));
+      if(t<T1){vx=cx;vy=262+Math.sin(t*9)*3;rot=-Math.PI/2}
+      else if(t<T2){const q=(t-T1)/(T2-T1);vx=cx+q*70;vy=262-Math.sin(q*Math.PI)*60;rot=-Math.PI/2+q*1.5}
+      else{const q=t-T2;vx=cx+70+q*45;vy=262+q*q*440;rot=-0.1+q*6}
+      crowd.slice(4).forEach((p,i)=>{const x=40+i*44+k*120,jump=Math.abs(Math.sin(t*7+i*1.3))*10;av(p,x,330-jump,1.4,{moving:true,walk:t*8+i})});
+      if(t<T1&&t>.6)bubble(cx,200,'Thả tôi xuống!');
+      if(t>2.2&&t<T2)bubble(cx-40,410,'Một… hai… ba!',true);
+    }else{ // cầm gậy gộc dồn người bị vote lùi dần ra mép vực rồi nhảy
+      face=-1;const k=ease(t/T1);
+      if(t<T1){vx=380+k*240;vy=322;moving=true}else if(t<T2){const q=(t-T1)/(T2-T1);vx=620+q*55;vy=322-Math.sin(q*Math.PI)*40}else{const q=t-T2;vx=675+q*40;vy=322+q*q*440;rot=q*6}
+      crowd.slice(0,5).forEach((p,i)=>{const x=Math.min(vx,620)-150-i*48,y=330-(i%2)*6;
+        g.strokeStyle='#7a4a2a';g.lineWidth=5;g.beginPath();const sx=x+12,sy=y-34,poke=Math.sin(t*8+i)*6;g.moveTo(sx,sy);g.lineTo(Math.min(vx,620)-34+poke-i*4,sy-4+(i%3)*4);g.stroke();
+        av(p,x,y,1.5,{moving:t<T1,walk:t*8+i})});
+      if(t<T1&&t>.4)bubble(vx-30,vy-100,'Từ từ! Bình tĩnh nào!');
+      if(t>T1-.3&&t<T2+.2)bubble(Math.min(vx,600)-60,226,'Thôi được… tôi nhảy!',true);
+    }
+    if(vy<H+80){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(1.9,1.9);drawAvatar(g,v.avatar,colorFor(v),{face,moving,walk:t*9});g.restore()}
+    if(t>T2&&t<T2+1.7){g.fillStyle='#fff';g.font=`700 ${Math.max(12,34-(t-T2)*14)}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.fillText('Áaaaa…',vx-40,Math.min(500,vy)-60)}
+    if(t>T2+1.3&&t<T2+2.5){const k=(t-T2-1.3)/1.2;g.fillStyle=`rgba(240,240,240,${.8*(1-k)})`;for(let i=0;i<5;i++){g.beginPath();g.arc(800+(i-2)*22*(1+k),430-k*30,10+k*16,0,7);g.fill()}}
+    if(t>T2){bubble(480,250,'Hoan hô!');bubble(380,274,'Tạm biệt nha!')}
     if(t>5.3){g.fillStyle=`rgba(0,0,0,${ease((t-5.3)/0.6)})`;g.fillRect(0,0,W,H)}
-    return t<2.4?`Cả làng hè nhau đẩy ${v.name} ra mép vực…`:t<4.8?'Áaaa… rơi mất hút!':''}
-  // ---- cảnh 3: bị ném cà chua rồi bắn máy bắn đá bay khỏi làng thành ngôi sao
-  function catapult(t){sky('#1b2a4a','#c46a4a','#f0b36a');houses();g.fillStyle='#3a2a3a';g.fillRect(0,420,W,120);
-    // máy bắn đá
-    const CX=560,CY=410,arm=t<3.8?-0.15:Math.max(-1.9,-0.15-(t-3.8)*9);
-    g.fillStyle='#5b3a22';g.fillRect(CX-70,CY,140,16);g.fillRect(CX-60,CY-40,14,44);g.fillRect(CX+46,CY-40,14,44);
-    g.save();g.translate(CX,CY-36);g.rotate(arm);g.fillStyle='#7a4a2a';g.fillRect(-120,-6,150,12);g.fillStyle='#4a2f1d';g.beginPath();g.arc(-118,-10,18,Math.PI,0);g.fill();g.restore();
-    // người bị ném: ngồi trong gầu, cà chua bay tới, rồi bay vút lên trời
-    let vx,vy,sc=1.8,rot=0;
-    if(t<3.8){const ax=CX+Math.cos(arm+Math.PI)*118,ay=CY-36+Math.sin(arm+Math.PI)*118;vx=ax;vy=ay-6}
-    else{const k=t-3.8;vx=CX-118+k*520;vy=CY-150-k*420+k*k*60;sc=Math.max(.15,1.8-k*1.1);rot=k*8}
-    if(t<5.4){g.save();g.translate(vx,vy);g.rotate(rot);g.scale(sc,sc);drawAvatar(g,v.avatar,colorFor(v),{face:-1});g.restore()}
-    // cà chua + vết cà chua (hoạt hình)
-    if(t<3.6)crowd.forEach((p,i)=>{const ph=((t*1.3+i*.37)%1),sx=140+i*40,sy=470;if(t>.6){const x=sx+(vx-sx)*ph,y=sy+(vy-sy)*ph-Math.sin(ph*Math.PI)*90;g.fillStyle='#e5484d';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.fillStyle='#2f8a3d';g.fillRect(x-2,y-9,4,4)}});
-    if(t>1&&t<3.8){g.fillStyle='rgba(229,72,77,.85)';for(let i=0;i<Math.min(6,Math.floor((t-1)*3));i++){g.beginPath();g.ellipse(vx-14+((i*13)%28),vy-40+((i*17)%30),5,4,i,0,7);g.fill()}}
-    crowdDraw(t,true,70,420);
-    if(t>5.0&&t<6.6){const k=t-5;g.fillStyle='#fff6c2';g.save();g.translate(900,40);g.rotate(k*3);g.beginPath();for(let i=0;i<10;i++){const r=i%2?6:16,a=i/10*Math.PI*2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();g.restore()}
-    if(t>6.2){g.fillStyle=`rgba(0,0,0,${ease((t-6.2)/0.6)})`;g.fillRect(0,0,W,H)}
-    return t<1?`${v.name} bị đưa lên máy bắn đá…`:t<3.8?'Cả làng ném cà chua tới tấp!':t<6.2?'Viu… bay khỏi làng thành ngôi sao!':''}
-  const HOW={gallows:['treo cổ','đã bị treo cổ',4.6],cliff:['ném xuống vực','đã bị ném xuống vực',5.9],catapult:['bắn khỏi làng','đã bị bắn bay khỏi làng',6.8]}[scene];
+    return t<T1?(carry?`Cả làng khiêng ${v.name} ra mép vực…`:`Dân làng cầm gậy gộc dồn ${v.name} ra mép vực…`):t<T2?(carry?'Tung lên nào!':`${v.name} đành nhảy xuống!`):t<4.8?'Áaaa… rơi mất hút!':''}
+  const HOW={upside:['treo ngược','đã bị treo ngược',5.8],boulder:['bắn văng khỏi làng','đã bị tảng đá bắn văng khỏi làng',6.8],cliffCarry:['ném xuống vực','đã bị khiêng ném xuống vực',5.9],cliffPoke:['nhảy xuống vực','đã bị dồn nhảy xuống vực',5.9]}[scene];
   return new Promise(res=>{let done=false;
     const end=()=>{if(done)return;done=true;ov.hidden=true;cap.textContent='';res()};
     $('hangSkip').onclick=end;
     (function fr(){if(done)return;if(gid!==G.id){end();return}
       const t=(now()-t0)/1000;
-      if(t<HOW[2]){const c={gallows,cliff,catapult}[scene](t);cap.textContent=c}
-      else if(scene==='gallows'&&t<HOW[2]+0.6){g.fillStyle='#000';g.fillRect(0,0,W,H);cap.textContent='RẦM!'}
-      else{const s0=HOW[2]+(scene==='gallows'?0.6:0);stone(ease((t-s0)/0.9),HOW[0]);cap.innerHTML=endCap(HOW[1])}
+      if(t<HOW[2]){const c={upside,boulder,cliffCarry:cliff,cliffPoke:cliff}[scene](t);cap.textContent=c}
+      else{stone(ease((t-HOW[2])/0.9),HOW[0]);cap.innerHTML=endCap(HOW[1])}
       if(t*1000>=DUR){end();return}
       requestAnimationFrame(fr)})()})}
 
@@ -1434,7 +1510,7 @@ async function demoScenes(){
   const ns=shuffle([...NAMES]),cs=shuffle([...COLORS]);
   G.players=Array.from({length:8},(_,i)=>({id:i,name:i===0?(($('nm').value.trim()||'Bạn').slice(0,12)):ns[i],color:cs[i],avatar:i===0?myAvatar:pick(AVATARS).id,alive:true,role:'villager'}));
   G.day=1;G.reveal=false;
-  for(const sc of['gallows','cliff','catapult']){if(G.id!==gid)break;await playHang(G.players[0],sc)}
+  for(const sc of['upside','boulder','cliffCarry','cliffPoke']){if(G.id!==gid)break;await playHang(G.players[0],sc)}
   Object.assign(G,saved)}
 
 // ===== Cha sứ (NPC) — vẽ như một nhân vật áo chùng đen =====
@@ -2030,7 +2106,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
   $('joinf').onsubmit=e=>{e.preventDefault();join($('rc').value)};
   $('roomList').onclick=e=>{const c=e.target.closest('button[data-code]');if(c)join(c.dataset.code)};
   $('readyBtn').onclick=()=>sock.emit('ready',!(room&&room.meReady));
-  $('netStart').onclick=()=>sock.emit('start',{reveal:$('rv').checked},r=>err(r&&r.err));
+  $('netStart').onclick=()=>sock.emit('start',{reveal:$('rRv').checked,wolves:+$('rWolves').value},r=>err(r&&r.err));
   $('leaveRoom').onclick=()=>{sock.emit('leave');room=null;showRooms()};
   $('copyInv').onclick=()=>{$('invite').select();try{navigator.clipboard.writeText($('invite').value)}catch(e){document.execCommand('copy')}$('copyInv').textContent='Đã chép!';setTimeout(()=>$('copyInv').textContent='Sao chép link',1500)};
   function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;try{history.replaceState(null,'','/')}catch(e){}}
@@ -2044,7 +2120,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
     $('rCount').textContent=`${r.members.length}/${r.max} người · ${rd}/${r.members.length} sẵn sàng · cần tối thiểu ${r.min} người`;
     $('members').innerHTML=r.members.map(m=>`<div class="mb"><img alt="" src="${avURL(m.avatar,'#3d7bf0')}"><b>${esc(m.name)}</b>${m.host?'<span class="tag2">Chủ phòng</span>':m.ready?'<span class="tag2 ok">Sẵn sàng</span>':'<span class="tag2">Chưa sẵn sàng</span>'}</div>`).join('');
     $('readyBtn').hidden=r.amHost;$('readyBtn').textContent=r.meReady?'Huỷ sẵn sàng':'Sẵn sàng';
-    $('netStart').hidden=!r.amHost;$('netStart').disabled=!!r.blocked;
+    $('netStart').hidden=!r.amHost;$('rOpts').hidden=!r.amHost;{const cap=wolfCap(r.members.length);[...$('rWolves').options].forEach(o=>o.disabled=+o.value>cap)}$('netStart').disabled=!!r.blocked;
     $('rInfo').textContent=r.playing?'Ván đang diễn ra…':r.amHost?(r.blocked||'Mọi người đã sẵn sàng — bấm Bắt đầu ván online!'):(r.meReady?'Đang chờ chủ phòng bắt đầu…':'Bấm Sẵn sàng khi bạn đã chuẩn bị xong.')});
   sock.on('connect',()=>{const m=location.pathname.match(/\/room\/([A-Za-z]{4})/);if(m&&!room)join(m[1].toUpperCase())});
 
@@ -2056,7 +2132,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
   NET.gameOver=()=>{if(NET.host)setTimeout(()=>sock.emit('over'),300)};
 
   sock.on('start',d=>{   // ván mới bắt đầu
-    closeModal();$('lobby').hidden=true;NET.me=d.me;NET.reveal=!!d.reveal;NET.gid=d.gid;
+    closeModal();$('lobby').hidden=true;NET.me=d.me;NET.reveal=!!d.reveal;NET.wolves=+d.wolves||0;NET.gid=d.gid;
     if(d.me===0){NET.mode='host';NET.off=0;newGameOnline(d.seats);for(const p of G.players)if(p.remote&&d.gone&&d.gone.includes(p.id))dropRemote(p)}
     else{NET.mode='client';clientReset()}});
   sock.on('msg',d=>{if(NET.host&&d.from!=null)onClientMsg(d.from,d.m);else if(NET.client)onHostMsg(d.m)});
@@ -2148,7 +2224,7 @@ $('lightBtn').onclick=()=>{G.light=!G.light;$('lightBtn').textContent=G.light?'T
       renderPanel()}
     if(G.meetOpen&&$('meet').hidden){$('meet').hidden=false;meetHash=''}
     if(!G.meetOpen&&!$('meet').hidden)$('meet').hidden=true;
-    if(G.meetOpen&&G.meet){const h=JSON.stringify([ph,G.meet.msgs.length,G.meet.votes,G.meet.verdict,G.meet.skipDef&&G.meet.skipDef.size,G.meet.accused&&G.meet.accused.id,G.players.map(p=>p.alive)]);if(h!==meetHash){meetHash=h;try{renderMeet()}catch(e){console.error(e)}}}
+    if(G.meetOpen&&G.meet){const h=JSON.stringify([ph,G.meet.msgs.length,G.meet.votes,G.meet.verdict,G.meet.skipDef&&G.meet.skipDef.size,G.meet.ready&&[...G.meet.ready],G.meet.accused&&G.meet.accused.id,G.players.map(p=>p.alive)]);if(h!==meetHash){meetHash=h;try{renderMeet()}catch(e){console.error(e)}}}
   }
   // mỗi khung hình trên máy khách: gửi phím di chuyển, làm mượt vị trí
   let lastIn='',lastInT=0;
