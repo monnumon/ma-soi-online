@@ -35,7 +35,7 @@ header h1{font-size:26px;color:var(--moon)}
   <h1>Ma Sói Đêm Làng</h1>
   <span class="chip" id="phase">Sảnh chờ</span>
   <span class="chip" id="timer">--</span>
-  <span class="chip" id="stTorch">Đuốc: --</span><span class="chip" id="stPen">Chuồng cừu: --</span><span class="chip" id="stBridge">Cầu: --</span><span class="chip" id="stBite" hidden style="color:#ff7a7e">Lượt cắn: 1</span>
+  <span class="chip" id="stTorch">Đuốc: --</span><span class="chip" id="stPen">Chuồng cừu: --</span><span class="chip" id="stBridge">Cầu: --</span><span class="chip" id="stTask">Nhiệm vụ: --</span><span class="chip" id="stBite" hidden style="color:#ff7a7e">Lượt cắn: 1</span>
   <span style="flex:1"></span>
   <span class="chip" id="alive">--</span>
   <button id="lightBtn" hidden style="min-height:34px;padding:4px 12px">Bật đèn</button>
@@ -140,7 +140,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
         <div class="row"><input id="invite" readonly style="flex:1;font-size:13px" aria-label="Link mời"><button type="button" id="copyInv">Sao chép link</button></div>
-        <div class="row" id="rOpts"><label for="rWolves">Số sói</label><select id="rWolves"><option>1</option><option selected>2</option><option>3</option></select><label><input type="checkbox" id="rRv" style="min-height:0"> Lộ vai người chết</label></div>
+        <div class="row" id="rOpts"><label for="rWolves">Số sói</label><select id="rWolves"><option>1</option><option selected>2</option><option>3</option></select><label for="rTasks">Nhiệm vụ cần xong</label><select id="rTasks"><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select><label><input type="checkbox" id="rRv" style="min-height:0"> Lộ vai người chết</label></div>
         <p id="rInfo" class="mut" style="margin:4px 0"></p>
         <div class="row"><button class="pri" id="readyBtn" style="flex:1">Sẵn sàng</button><button class="pri" id="netStart" style="flex:1">Bắt đầu ván online</button><button id="leaveRoom">Rời phòng</button></div></div>
       <p id="netErr" style="color:var(--blood);margin:2px 0;min-height:1.2em"></p>
@@ -149,6 +149,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div class="row"><label for="np">Số người</label>
       <select id="np"><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
       <label for="nw">Số sói</label><select id="nw"><option>1</option><option selected>2</option><option>3</option></select>
+      <label for="tg">Nhiệm vụ cần xong</label><select id="tg"><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select>
       <label><input type="checkbox" id="rv" style="min-height:0"> Lộ vai người chết (mặc định: giữ bí mật mọi vai đến hết ván)</label></div>
     <div class="roles" id="rolesList"></div>
     <div class="row"><label for="myRole">Vai của bạn</label><select id="myRole" style="flex:1"><option value="">Ngẫu nhiên</option><option value="wolf">Sói</option><option value="villager">Dân làng</option><option value="seer">Tiên tri</option><option value="guard">Bảo vệ</option><option value="witch">Phù thủy</option><option value="hunter">Thợ săn</option></select></div>
@@ -477,7 +478,7 @@ function drawAvatar(g, kind, color, o = {}) {
 // ===== Vai trò =====
 const ROLES={
   wolf:{n:'Sói',c:'#e5484d',d:'Cả bầy chỉ giết được 1 người mỗi đêm — mục tiêu do cả bầy bỏ phiếu, phát sáng vàng. Đứng sát rồi bấm CẮN (Space). Rèn chìa ở Lò rèn để mở chuồng cừu, ăn cừu sổng / cha sứ / bò / thương nhân (khi chúng chưa về nhà) để nhận đặc quyền cho cả bầy; ăn 3/4 loài trong 1 đêm là thắng. Tắt đuốc, phá cầu từ xa (cả bầy đồng ý, hồi chung 30 giây), đốt nhà kho. Đuốc tắt / cầu sập / kho cháy 60 giây, hoặc cừu sổng 30 giây → sói thắng.'},
-  villager:{n:'Dân làng',c:'#9fb0d9',d:'Sống sót và tìm ra sói. Mỗi đêm: giữ đuốc sáng, giữ cầu, cắt lông cừu rồi khóa chuồng bằng ổ khóa rèn ở Lò rèn, dắt cha sứ / bò / thương nhân về nhà rồi mang bánh mì / rơm / mì cho ăn. Cứu đủ 4 trong 1 đêm là dân thắng. Xem bảng Nhiệm vụ để biết việc nào đã xong.'},
+  villager:{n:'Dân làng',c:'#9fb0d9',d:'Sống sót và tìm ra sói. Mỗi đêm: giữ đuốc sáng, giữ cầu, cắt lông cừu rồi khóa chuồng bằng ổ khóa rèn ở Lò rèn, dắt cha sứ / bò / thương nhân về nhà rồi cho ăn để nhận phần thưởng. Làm các nhiệm vụ làng (mini game, tiến độ giữ qua các đêm) — đủ số nhiệm vụ là dân thắng. Bấm 📋 Nhiệm vụ để xem.'},
   seer:{n:'Tiên tri',c:'#a68bff',d:'Đầu mỗi đêm chọn 1 người để soi xem có phải sói không. '},
   guard:{n:'Bảo vệ',c:'#4fb3ff',d:'Đầu mỗi đêm chọn 1 người để che chắn khỏi sói (không che 1 người 2 đêm liền).'},
   witch:{n:'Phù thủy',c:'#5fd39a',d:'Có 2 bình, mỗi bình dùng 1 lần cả ván. Bình cứu: chọn 1 người đầu đêm để che chắn suốt đêm đó (sói cắn trúng thì vô hiệu; không ai được báo, bạn chỉ biết người đó sống qua đêm). Bình độc: người bị chọn chết vào sáng hôm sau.'},
@@ -565,7 +566,7 @@ const HOUSES=[
  {n:'Nhà kho',x:44,y:3,w:12,h:9,door:'b',roof:'#7a2a22',wall:'#b2392f',furn:[{t:'hay',x:1,y:1,w:2,h:2},{t:'hay',x:9,y:1,w:2},{t:'trough',x:5,y:1,w:2},{t:'crate',x:1,y:6},{t:'crate',x:10,y:6},{t:'crate',x:10,y:5}]},
  {n:'Sở cảnh sát',x:5,y:28,w:9,h:7,door:'b',roof:'#2d4a8a',wall:'#c9ced8',furn:[{t:'table',x:1,y:2,w:2},{t:'jail',x:6,y:1,w:2,h:3},{t:'shelf',x:1,y:1,w:3}]},
  {n:'Quán ăn',x:20,y:30,w:9,h:7,door:'b',roof:'#c0502c',wall:'#e3c08f',furn:[{t:'table',x:1,y:2},{t:'table',x:5,y:2},{t:'table',x:1,y:4},{t:'counter',x:7,y:1,h:3},{t:'jar',x:7,y:5}]},
- {n:'Nhà Minh',x:40,y:30,w:9,h:7,door:'b',roof:'#3f8f6b',wall:'#d9b48a',furn:[{t:'bed',x:6,y:1,w:2},{t:'table',x:1,y:2,w:2},{t:'chest',x:1,y:5}]},
+ {n:'Nhà văn hóa',x:40,y:30,w:9,h:7,door:'b',roof:'#3f8f6b',wall:'#d9b48a',furn:[{t:'bed',x:6,y:1,w:2},{t:'table',x:1,y:2,w:2},{t:'chest',x:1,y:5}]},
  {n:'Rạp phim',x:72,y:4,w:14,h:9,door:'b',roof:'#6a2f7a',wall:'#2e2a3a',furn:[{t:'screen',x:2,y:1,w:10},{t:'pew',x:2,y:3,w:4},{t:'pew',x:8,y:3,w:4},{t:'pew',x:2,y:5,w:4},{t:'pew',x:8,y:5,w:4}]},
  {n:'Nhà máy',x:100,y:3,w:18,h:11,door:'b',roof:'#5b5f66',wall:'#8d7f72',furn:[{t:'forge',x:2,y:2,w:2,h:2},{t:'forge',x:6,y:2,w:2,h:2},{t:'counter',x:2,y:6,w:6},{t:'crate',x:13,y:2},{t:'crate',x:14,y:2},{t:'crate',x:15,y:3},{t:'anvil',x:13,y:7},{t:'crate',x:15,y:8}]},
  {n:'Nhà Lan',x:110,y:30,w:9,h:7,door:'b',roof:'#8a5bb0',wall:'#d9b48a',furn:[{t:'bed',x:1,y:1,w:2},{t:'table',x:5,y:2},{t:'chest',x:7,y:5}]},
@@ -856,7 +857,7 @@ function setupNightObjects(){
   // mỗi đêm cả 3 NPC đều xuất hiện, thứ tự ngẫu nhiên, cách nhau khoảng 30 giây
   G.priest=G.cow=G.merchant=null;N.npcPlan=shuffle([...NPC_KINDS]).map((k,i)=>({k,at:(G.practice?3000:6000)+i*(G.practice?5000:30000),done:false}));
   G.sheep.forEach(s=>s.sheared=s.shornDay!=null&&s.shornDay===G.day-1);   // cắt lông đêm trước thì đêm nay lông chưa mọc lại
-  for(const p of G.players){p.key=false;p.inv=(p.inv||[]).filter(it=>it!=='key');p.fast=0;p.bucket=false;p.milkBite=false;p.chan=null;p.ev=[];p.seenSheep=false}
+  for(const p of G.players){p.key=false;p.inv=[];p.busy=false;p.fast=0;p.bucket=false;p.milkBite=false;p.chan=null;p.ev=[];p.seenSheep=false}
 }
 
 function newGame(){
@@ -868,7 +869,7 @@ function newGame(){
   G.players=roles.map((r,i)=>({id:i,name:i===0?me:names[i],color:cols[i],avatar:i===0?myAvatar:pick(AVATARS).id,human:i===0,role:r,alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
     sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,claimed:false,ev:[]}));
   for(const p of G.players)for(const q of G.players)p.sus[q.id]=rnd(.15,.3);
-  Object.assign(G,{day:0,reveal:$('rv').checked,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false});
+  newTasks(+$('tg').value);Object.assign(G,{day:0,reveal:$('rv').checked,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false});
   spawnSheep();churchSpawn();$('log').innerHTML='';closeTask();
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
@@ -881,7 +882,7 @@ function newGameOnline(seats){
   G.players=seats.map((s,i)=>({id:i,name:s.name,color:cols[i%cols.length],avatar:s.avatar,human:true,remote:i!==NET.me,role:roles[i],alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,
     sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,claimed:false,ev:[]}));
   for(const p of G.players)for(const q of G.players)p.sus[q.id]=rnd(.15,.3);
-  Object.assign(G,{day:0,reveal:!!NET.reveal,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false,cow:null});
+  newTasks(NET.taskGoal);Object.assign(G,{day:0,reveal:!!NET.reveal,potSave:true,potPoison:true,lastGuard:null,claims:[],fx:[],meet:null,night:null,priest:null,cow:null,merchant:null,bombGiven:false,cow:null});
   spawnSheep();churchSpawn();$('log').innerHTML='';closeTask();
   game().catch(e=>{if(e!=='abort')console.error(e)});
 }
@@ -908,7 +909,7 @@ function newPractice(asWolf){
   G.players=[{id:0,name:me,color:'#3d7bf0',avatar:myAvatar,human:true,role:asWolf?'wolf':'villager',alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,sus:{},known:{},threat:{},ai:{},spoke:0,ev:[]}];
   // thử vai Sói: thêm 3 dân làng bù nhìn chỉ đi lang thang để thử cắn (bị cắn sẽ đứng dậy sau 5 giây)
   if(asWolf){const ns=shuffle(NAMES.filter(x=>x!==me)),cs=shuffle([...COLORS]);for(let i=1;i<=3;i++)G.players.push({id:i,name:ns[i],color:cs[i],avatar:pick(AVATARS).id,human:false,dummy:true,role:'villager',alive:true,down:false,body:false,x:0,y:0,path:[],face:1,walk:0,sus:{},known:{},threat:{},ai:{wait:rnd(0,2)},spoke:0,ev:[]})}
-  Object.assign(G,{day:1,practice:true,priest:null,cow:null,merchant:null,bombGiven:false,light:false,fx:[],claims:[],meet:null,lastGuard:null,night:{guard:null,killed:[],bonus:0,targetDone:true,blocked:false,reported:null,bell:null,end:0,start:now()}});
+  newTasks(7);Object.assign(G,{day:1,practice:true,priest:null,cow:null,merchant:null,bombGiven:false,light:false,fx:[],claims:[],meet:null,lastGuard:null,night:{guard:null,killed:[],bonus:0,targetDone:true,blocked:false,reported:null,bell:null,end:0,start:now()}});
   spawnSheep();G.night.extraDead=[];setupNightObjects();G.night.torch=true;churchSpawn();G.sheep.forEach(s=>s.escAt=now()+45000);$('log').innerHTML='';
   practiceLoop(asWolf).catch(e=>{if(e!=='abort')console.error(e)});
   const gid=G.id;setTimeout(()=>{if(gid===G.id)toAll(chestMsg(),6000)},7500);
@@ -1545,7 +1546,7 @@ function renderPanel(){
       ${li(N.bridgeDown,`Phá cầu từ xa (hồi chung với tắt đuốc)${N.bridgeCD>now()?` — còn ${Math.ceil((N.bridgeCD-now())/1000)}s`:''}`)}
       ${li(!!N.fire,`Đốt nhà kho tại chỗ${N.fireCD>now()?` — còn ${Math.ceil((N.fireCD-now())/1000)}s`:''}`)}
       ${li(false,'Đuốc tắt, cầu sập, kho cháy <b>60 giây</b> hoặc cừu sổng <b>30 giây</b> → sói thắng ngay')}
-      ${li(false,`Dân cứu đủ <b>4/4</b> trong 1 đêm (cho 3 NPC ăn + khóa chuồng bằng ổ rèn) → dân thắng (đang ${saved}/4)`)}</ul>
+</ul>${taskPanel(me)}
       <p style="margin:6px 0 0">Lượt cắn còn lại: <b>${bitesLeft(me)}</b>${N.blocked?' — bị chặn, đêm nay không cắn được nữa':''}</p>`;
     else th=`<h3 style="font-size:18px">Nhiệm vụ của làng</h3><ul>
       ${li(N.torch,'Giữ <b>đuốc lớn</b> luôn sáng (tắt 60 giây là sói thắng)')}
@@ -1556,9 +1557,9 @@ function renderPanel(){
       ${N.fire?li(false,`<b style="color:#ff9a9d">NHÀ KHO ĐANG CHÁY!</b> Lấy nước ở giếng / bờ sông dội vào (${N.fire.hits}/3)`):''}
       ${li(chestsLeft===0,`Rương chìa khóa (còn ${chestsLeft}) → trốn vào Phòng an toàn${N.chestHint?` <span class="mut">— ${N.chestHint.map(h=>esc(areaTxt(h))).join(' và ')}</span>`:''}`)}
       ${li(false,'Thấy xác (người, cừu, NPC): đứng cạnh và BÁO CÁO · Gõ chuông để họp sớm')}
-      ${li(saved>=4,`Cứu đủ <b>4/4</b> trong 1 đêm → <b>dân thắng</b> (đang ${saved}/4). Sói ăn 3/4 → sói thắng`)}</ul>
-      <p class="mut" style="margin:6px 0 0">Phần thưởng (chỉ dân nhận): bánh cho cha sứ → được ban phước (sói cắn vô hiệu đêm đó) · rơm cho bò → sữa bò (cắn 1 người nghi là sói, 1 lần/ván, cắn nhầm dân thì chết theo) · mì cho thương nhân → bom (sói cắn bạn thì con sói đó chết theo).</p>`;
-  }else th=`<h3 style="font-size:18px">Ban ngày</h3><p class="mut">Thảo luận và bỏ phiếu tìm sói.</p>`;
+      ${li(false,'Sói ăn 3/4 loài (cừu, cha sứ, bò, thương nhân) trong 1 đêm → sói thắng')}</ul>${taskPanel(me)}
+      <p class="mut" style="margin:6px 0 0">Nhiệm vụ NPC chỉ cho phần thưởng, không giúp dân thắng. Phần thưởng (chỉ dân nhận): bánh cho cha sứ → được ban phước (sói cắn vô hiệu đêm đó) · rơm cho bò → sữa bò (cắn 1 người nghi là sói, 1 lần/ván, cắn nhầm dân thì chết theo) · mì cho thương nhân → bom (sói cắn bạn thì con sói đó chết theo).</p>`;
+  }else th=`<h3 style="font-size:18px">Ban ngày</h3><p class="mut">Thảo luận và bỏ phiếu tìm sói.</p>`+taskPanel(me);
   if($('taskList').dataset.h!==th){$('taskList').innerHTML=th+'<button class="tclose" data-tclose>Đóng</button>';$('taskList').dataset.h=th}
 
   const A=$('act');let h='';
@@ -1576,7 +1577,7 @@ function renderPanel(){
   $('alive').textContent=`Còn sống ${alive().length}/${G.players.length}`;
   const nt=N&&(G.phase==='night'||G.phase==='setup');
   $('stTorch').textContent=nt?`Đuốc: ${N.torch?'sáng':'tắt'}`:'Đuốc: --';$('stTorch').style.color=nt&&N.torch?'#ffd84a':'';
-  $('stPen').textContent=nt?`Chuồng: ${N.pen==='padlock'?'ổ rèn':N.pen==='open'?'mở':'khóa'}`:'Chuồng: --';
+  $('stTask').textContent=G.tasks?`Nhiệm vụ: ${tasksDone()}/${G.taskGoal}`:'Nhiệm vụ: --';$('stPen').textContent=nt?`Chuồng: ${N.pen==='padlock'?'ổ rèn':N.pen==='open'?'mở':'khóa'}`:'Chuồng: --';
   $('stBridge').textContent=nt?`Cầu: ${N.bridgeDown?'sập':'ổn'}`:'Cầu: --';$('stBridge').style.color=nt&&N.bridgeDown?'#ff9a9d':'';
   $('stBite').hidden=!(isWolf(me)&&nt);if(nt&&isWolf(me))$('stBite').textContent=`Lượt cắn: ${bitesLeft(me)}`;
 }
@@ -1591,7 +1592,7 @@ $('modal').addEventListener('click',e=>{if(e.target.closest('[data-close]'))clos
 
 // ===== Minigame: mở rương chìa khóa bằng phép tính =====
 let curTask=null;
-function closeTask(){curTask=null;$('taskOv').hidden=true;$('tbox').innerHTML=''}
+function closeTask(){if(curTask&&curTask.mini)setBusy(false);curTask=null;$('taskOv').hidden=true;$('tbox').innerHTML=''}
 function takeKey(p,c){if(c.taken||invHas(p,'key'))return false;if(invFull(p)){fullMsg(p);return false}c.taken=true;invGive(p,'key');
   if(p.human)tell(p,isWolf(p)?'Bạn có <b>chìa khóa phòng an toàn</b> 🔑 (trong ô đồ)! Dùng 1 lần.':'Bạn có <b>chìa khóa phòng an toàn</b> 🔑 (trong ô đồ)! Tới Phòng an toàn để trốn (dùng 1 lần, hết đêm thì mất).',5000);
   renderPanel();return true}
@@ -1622,14 +1623,14 @@ const BELL_SPOT=spotNear(BELL.cx,BELL.cy+40),TORCH_SPOT=spotNear(TORCH.cx-10,TOR
 const BR_W={x:(BRIDGE.x-1)*T+16,y:BRIDGE.cy},BR_E={x:(BRIDGE.x+BRIDGE.w)*T+16,y:BRIDGE.cy},FAST_MS=20000;
 const fastK=p=>(p.fast>now()?2:1)*(p.bucket?.5:1);   // bánh mì x2, cầm xô nước x0.5
 // ----- cháy nhà kho: sói đốt (hồi 30 giây), dân xách nước từ giếng / sông dập 3 lần; cháy quá 60 giây là sói thắng
-const SHEEP_GAP=20000,GATE_MS=30000,SHEEP_MS=30000,BARN=HOUSES[3],FIRE_CD=30000,FIRE_HITS=3;
+const SHEEP_GAP=20000,GATE_MS=30000,SHEEP_MS=30000,BARN=HOUSES[3],FIRE_CD=30000;
 const nearBarn=(x,y,m=80)=>x>BARN.x*T-m&&x<(BARN.x+BARN.w)*T+m&&y>BARN.y*T-m&&y<(BARN.y+BARN.h)*T+m;
 const BARN_SPOT={x:(BARN.doorT[0][0]+1)*T,y:(BARN.doorT[0][1]+1)*T+14};
 const WELL_SPOTS=WELLS.map(w=>spotNear((w.x+1)*T,(w.y+2)*T+20));
 const nearRiver=p=>!onBridge(p.x,p.y)&&Math.abs(p.y-BRIDGE.cy)>50&&((p.x>RIVER.x*T-52&&p.x<RIVER.x*T)||(p.x>(RIVER.x+RIVER.w)*T&&p.x<(RIVER.x+RIVER.w)*T+52));
-const nearWater=p=>WELLS.some(w=>Math.hypot((w.x+1)*T-p.x,(w.y+1)*T-p.y)<70)||nearRiver(p);
+const nearWater=p=>taskOk('well')&&WELLS.some(w=>Math.hypot((w.x+1)*T-p.x,(w.y+1)*T-p.y)<70)||nearRiver(p);
 function waterSpot(p){const rx=eastSide(p.x)?(RIVER.x+RIVER.w)*T+18:RIVER.x*T-18;let ry=Math.max(2*T,Math.min((MH-3)*T,p.y));if(Math.abs(ry-BRIDGE.cy)<90)ry=BRIDGE.cy+(ry<BRIDGE.cy?-110:110);
-  const r=spotNear(rx,ry);return[...WELL_SPOTS,r].filter(Boolean).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]}
+  const r=spotNear(rx,ry);return[...(taskOk('well')?WELL_SPOTS:[]),r].filter(Boolean).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]}
 function actionsFor(p){
   const N=G.night,out=[];if(!N||G.phase!=='night'||!p.alive||p.down)return out;
   const W=isWolf(p),d=(x,y)=>Math.hypot(x-p.x,y-p.y),hs=houseOf(p.x,p.y),P=G.priest;
@@ -1672,7 +1673,7 @@ function actionsFor(p){
   if(W&&!N.fire&&nearBarn(p.x,p.y)){const cd=Math.max(0,(N.fireCD||0)-now());
     out.push({id:'burn',label:cd?`ĐỐT KHO<br>${Math.ceil(cd/1000)}s`:'ĐỐT<br>NHÀ KHO',dur:cd?0:2000,run:()=>{
       if(N.fire)return;if(now()<(N.fireCD||0)){if(p.human)tell(p,`Đốt nhà kho đang hồi — còn ${Math.ceil(((N.fireCD||0)-now())/1000)} giây.`,2500);return}
-      N.fire={since:now(),hits:0};toAll('<b>Nhà kho bốc cháy!</b> Lấy nước ở giếng hoặc bờ sông để dập — cần 3 xô, cháy quá 60 giây là sói thắng.',6000);
+      N.fire={since:now(),hits:0};toAll('<b>Nhà kho bốc cháy!</b> Lấy nước ở '+(taskOk('well')?'giếng hoặc ':'')+'bờ sông để dập — cần '+fireHits()+' xô, cháy quá 60 giây là sói thắng.',6000);
       if(!p.human)toWolves(`Đồng bọn <b>${esc(p.name)}</b> đã đốt nhà kho — dập xong phải chờ 30 giây mới đốt lại được.`,4000);
       for(const w of alive().filter(q=>!isWolf(q)&&!q.down&&canSee(q,p)&&Math.hypot(q.x-p.x,q.y-p.y)<(N.torch?260:110))){if(w.human){tell(w,`Bạn vừa thấy <b>${esc(p.name)}</b> châm lửa đốt nhà kho!`,5000);continue}w.sus[p.id]=1;(w.ev=w.ev||[]).push(`Tôi thấy ${p.name} đốt nhà kho!`)}
       renderPanel()}})}
@@ -1680,16 +1681,16 @@ function actionsFor(p){
   if(p.bucket){const canDouse=N.fire&&nearBarn(p.x,p.y,70);
     out.push({id:'bucket',label:canDouse?'DẬP<br>LỬA':'VỨT<br>XÔ',dur:canDouse?1200:0,run:()=>{if(!p.bucket)return;p.bucket=false;
       if(N.fire&&nearBarn(p.x,p.y,70)){N.fire.hits++;G.fx.push({k:'splash',x:p.x,y:p.y-20,t:now()});(p.ev=p.ev||[]).push('Tôi đã dập lửa nhà kho.');
-        if(N.fire.hits>=FIRE_HITS){N.fire=null;N.fireCD=now()+FIRE_CD-(N.perk&&N.perk.merchant?10000:0);   // thời gian chờ đốt lại tính từ lúc lửa được dập xong
+        if(N.fire.hits>=fireHits()){N.fire=null;N.fireCD=now()+FIRE_CD-(N.perk&&N.perk.merchant?10000:0);   // thời gian chờ đốt lại tính từ lúc lửa được dập xong
           toAll(`<b>${esc(p.name)}</b> dội xô nước cuối — đám cháy nhà kho đã được dập tắt!`,4500)}
-        else toAll(`<b>${esc(p.name)}</b> dội nước vào nhà kho (${N.fire.hits}/${FIRE_HITS}).`,3000)}
+        else toAll(`<b>${esc(p.name)}</b> dội nước vào nhà kho (${N.fire.hits}/${fireHits()}).`,3000)}
       else if(p.human)tell(p,'Bạn đã vứt xô nước.',2000);renderPanel()}})}
   // cây cầu: sói phá từ xa (hồi chung), ai cũng sửa được khi đứng ở đầu cầu
   if(W&&!N.bridgeDown){const cd=Math.max(0,(N.bridgeCD||0)-now());
     out.push({id:'bridgeBreak',label:N.prop&&N.prop.kind==='bridge'?'ĐANG<br>BIỂU QUYẾT':cd?`PHÁ CẦU<br>${Math.ceil(cd/1000)}s`:'PHÁ CẦU<br>TỪ XA',run:()=>{
       if(N.bridgeDown)return;if(now()<(N.bridgeCD||0)){if(p.human)tell(p,`Phá cầu đang hồi — còn ${Math.ceil(((N.bridgeCD||0)-now())/1000)} giây.`,2500);return}
       propose('bridge',p,true)}})}
-  if(N.bridgeDown&&(d(BR_W.x,BR_W.y)<70||d(BR_E.x,BR_E.y)<70))out.push({id:'bridgeFix',label:'SỬA<br>CẦU',dur:4000,run:()=>{if(!N.bridgeDown)return;setBridgeDown(false);
+  if(N.bridgeDown&&(d(BR_W.x,BR_W.y)<70||d(BR_E.x,BR_E.y)<70))out.push({id:'bridgeFix',label:'SỬA<br>CẦU',dur:taskOk('bridge')?4000:8000,run:()=>{if(!N.bridgeDown)return;setBridgeDown(false);
     toAll('Cây cầu đã được sửa xong — đi lại bình thường.',4000);p.ev.push('Tôi đã sửa cây cầu.');renderPanel()}});
   // lò bánh mì: nướng bánh, ăn vào chạy nhanh gấp đôi
   const station=(id,ok,label,dur,it,msg)=>{if(ok)out.push({id,label,dur:invFull(p)?0:dur,run:()=>{if(!invGive(p,it)){fullMsg(p);return}if(p.human)tell(p,msg,4000);renderPanel()}})};
@@ -1706,6 +1707,7 @@ function actionsFor(p){
       for(const w of alive().filter(q=>!isWolf(q)&&!q.down&&q!==p&&canSee(q,n)&&Math.hypot(q.x-n.x,q.y-n.y)<(N.torch?220:95))){if(w.human){tell(w,`Bạn vừa thấy <b>${esc(p.name)}</b> ăn thịt ${def.n.toLowerCase()}! Bấm BÁO CÁO.`,5000);continue}w.sus[p.id]=1;setTimeout(()=>report(w,n),rnd(600,1400))}
       npcEaten(n.kind,p)}});
     if(n.state==='home'&&invHas(p,def.food))out.push({id:'feed_'+n.kind,label:def.feed,dur:1500,run:()=>npcFeed(n,p)});}
+  taskActions(p,out,d,hs);
   return out}
 // ===== Bầy sói biểu quyết: tắt đuốc / phá cầu phải được cả bầy (còn đứng được) đồng ý; chỉ còn 1 sói thì làm ngay
 const PROP_MS=10000,PROP_TXT={torch:'tắt đuốc lớn',bridge:'phá sập cây cầu'};
@@ -1858,6 +1860,7 @@ function botNight(p,dt){
   if(a.duty&&a.duty.startsWith('chest')){
     if(invHas(p,'key')){if(goTo(p,SH.outPt.x,SH.outPt.y,dt))tryAct(p,'enter');return moved()}
     const c=N.chests[+a.duty.slice(5)];if(c&&!c.taken){if(goTo(p,c.x,c.y,dt))tryAct(p,'chest');return moved()}}
+  if(botTask(p,dt))return moved();
   roam(p,dt);return moved();
 }
 function update(dt){
@@ -1865,7 +1868,7 @@ function update(dt){
   if(NET.client)clientTick(dt);
   if(G.phase==='night'&&N&&!NET.client){
     for(const e of N.npcPlan||[])if(!e.done&&now()>=N.start+e.at){e.done=true;spawnNpc(e.k)}
-    for(const n of npcList())npcAI(n,dt);for(const s of G.sheep)sheepAI(s,dt);tickT2();
+    for(const n of npcList())npcAI(n,dt);taskTick();for(const s of G.sheep)sheepAI(s,dt);tickT2();
     // cổng chuồng để mở 30 giây → đàn cừu chưa cắt lông lần lượt chạy ra
     if(N.pen==='open'&&N.gateOpenAt&&now()-N.gateOpenAt>=GATE_MS&&!N.gateRun){N.gateRun=true;let k=0;for(const s of G.sheep)if(s.alive&&!s.sheared&&!s.escaped){s.escAt=Math.min(s.escAt||1e15,now()+k*SHEEP_GAP);k++}}
     if(N.pen!=='open')N.gateRun=false;
@@ -1908,7 +1911,7 @@ function update(dt){
   if(!NET.client)tickProp();renderProp();
   // đồng hồ đếm ngược cho mọi người: đuốc tắt / cầu sập
   let dh='';if(G.phase==='night'&&N&&!G.practice){const sp=(lbl,since)=>{const r=Math.max(0,Math.ceil((DOOM_MS-(now()-since))/1000));return `<span class="${r<=20?'hot':''}">${lbl}: ${r}s</span>`};
-    if(!N.torch&&N.darkSince)dh+=sp('Đuốc tắt',N.darkSince);if(N.bridgeDown)dh+=sp('Cầu sập',N.bridgeSince);if(!N.penLocked&&N.gateOpenAt&&!N.gateRun&&G.sheep.some(s=>s.alive&&!s.sheared&&!s.escaped)){const r=Math.max(0,Math.ceil((GATE_MS-(now()-N.gateOpenAt))/1000));dh+=`<span class="${r<=10?'hot':''}">Chuồng mở: cừu chạy ra sau ${r}s</span>`}{const old=G.sheep.filter(s=>s.alive&&s.escaped).sort((a,b)=>a.escapedAt-b.escapedAt)[0];if(old){const r=Math.max(0,Math.ceil((SHEEP_MS-(now()-old.escapedAt))/1000));dh+=`<span class="${r<=10?'hot':''}">Cừu sổng: ${r}s</span>`}}if(N.fire)dh+=sp(`Kho cháy (dập ${N.fire.hits}/${FIRE_HITS})`,N.fire.since)}
+    if(!N.torch&&N.darkSince)dh+=sp('Đuốc tắt',N.darkSince);if(N.bridgeDown)dh+=sp('Cầu sập',N.bridgeSince);if(!N.penLocked&&N.gateOpenAt&&!N.gateRun&&G.sheep.some(s=>s.alive&&!s.sheared&&!s.escaped)){const r=Math.max(0,Math.ceil((GATE_MS-(now()-N.gateOpenAt))/1000));dh+=`<span class="${r<=10?'hot':''}">Chuồng mở: cừu chạy ra sau ${r}s</span>`}{const old=G.sheep.filter(s=>s.alive&&s.escaped).sort((a,b)=>a.escapedAt-b.escapedAt)[0];if(old){const r=Math.max(0,Math.ceil((SHEEP_MS-(now()-old.escapedAt))/1000));dh+=`<span class="${r<=10?'hot':''}">Cừu sổng: ${r}s</span>`}}if(N.fire)dh+=sp(`Kho cháy (dập ${N.fire.hits}/${fireHits()})`,N.fire.since)}
   const dm=$('doom');if(dm.dataset.h!==dh){dm.innerHTML=dh;dm.dataset.h=dh;dm.hidden=!dh}
 }
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -1952,7 +1955,7 @@ function drawCow(g,c){g.save();g.translate(c.x,c.y);const f=c.face||1,dead=c.sta
   g.beginPath();g.ellipse(f*3,3,5,3.6,0,0,7);g.fillStyle='#f2a7b5';g.fill();g.fillStyle='#7a3a48';g.beginPath();g.arc(f*1.5,3,.9,0,7);g.arc(f*4.5,3,.9,0,7);g.fill();
   if(!dead){g.fillStyle='#1c1a22';g.beginPath();g.arc(f*1,-2,1.2,0,7);g.fill()}
   g.restore()}
-function drawFire(g,t,hits){const X=BARN.x*T,Y=BARN.y*T,W=BARN.w*T,H=BARN.h*T,k=1-hits/(FIRE_HITS+1);
+function drawFire(g,t,hits){const X=BARN.x*T,Y=BARN.y*T,W=BARN.w*T,H=BARN.h*T,k=1-hits/(fireHits()+1);
   const gr=g.createRadialGradient(X+W/2,Y+H/2,20,X+W/2,Y+H/2,W*.9);gr.addColorStop(0,`rgba(255,120,30,${.35*k})`);gr.addColorStop(1,'rgba(255,120,30,0)');g.fillStyle=gr;g.beginPath();g.arc(X+W/2,Y+H/2,W*.9,0,7);g.fill();
   for(let i=0;i<9;i++){const fx=X+30+i*(W-60)/8,fy=Y+H*.35+Math.sin(i*2.3)*H*.25,s=(14+8*Math.sin(t/120+i))*k+6,fl=1+.2*Math.sin(t/70+i*1.7);
     g.fillStyle='#ff5a1a';g.beginPath();g.moveTo(fx-s,fy);g.quadraticCurveTo(fx-s*.9,fy-s*1.8*fl,fx,fy-s*2.8*fl);g.quadraticCurveTo(fx+s*.9,fy-s*1.8*fl,fx+s,fy);g.fill();
@@ -1989,7 +1992,7 @@ function render(){
   ctx.setTransform(DPR*Z,0,0,DPR*Z,-cam.x*DPR*Z,-cam.y*DPR*Z);
   ctx.drawImage(mapC,0,0);
   const night=G.phase==='night'||G.phase==='setup'||G.phase==='witch',iWolf=isWolf(me)&&me.alive;
-  if(N){drawGate(ctx,N.penLocked,N.pen==='padlock');for(const c of N.chests||[])if(!c.taken)drawChest(ctx,c,t);drawGroundItems(ctx,t)}
+  if(N){drawGate(ctx,N.penLocked,N.pen==='padlock');for(const c of N.chests||[])if(!c.taken)drawChest(ctx,c,t);drawGroundItems(ctx,t);drawTaskSpots(ctx,t)}
   drawBridge(ctx,!!(N&&N.bridgeDown),t);drawTorch(ctx,N&&N.torch&&night,t);
   // xác người, xác cừu, xác cha sứ
   for(const p of G.players.filter(p=>p.down&&(p.body||p.alive))){ctx.save();ctx.translate(p.x,p.y);drawAvatar(ctx,p.avatar,colorFor(p),{dead:true,face:p.face});ctx.restore()}
@@ -2000,6 +2003,7 @@ function render(){
     ctx.save();ctx.translate(p.x,p.y);
     if(e.k==='npc'){drawAvatar(ctx,p.kind,p.kind==='priest'?'#2b2b33':'#2f6b5a',{dead:p.state==='dead',moving:p.moving,walk:p.walk,face:p.face})}
     else drawAvatar(ctx,p.avatar,colorFor(p),{wolf:night&&iWolf&&isWolf(p),moving:p.moving,walk:p.walk,face:p.face});
+    if(e.k==='p'&&!p.down&&p.alive&&(p.busy||(p.chan&&String(p.chan.id).startsWith('task_')))){ctx.fillStyle='#ffd84a';ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText('⚙',0,-58-Math.abs(Math.sin(t/200))*3)}
     if(e.k==='p'&&p.chan&&p.human){const k=Math.min(1,(t-p.chan.t0)/p.chan.dur);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-17,-64,34,7);ctx.fillStyle='#7be3a8';ctx.fillRect(-16,-63,32*k,5)}
     ctx.restore();if(e.k==='npc'&&p.state==='sleep')drawZzz(ctx,p,t);if(e.k==='p'&&N&&me&&isWolf(me)&&N.perk&&N.perk.priest&&N.guard===p.id&&p.alive){const pl=1+.12*Math.sin(t/220);ctx.save();ctx.shadowColor='#3ce66e';ctx.shadowBlur=16;ctx.strokeStyle='rgba(60,230,110,.95)';ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(p.x,p.y-15,19*pl,24*pl,0,0,7);ctx.stroke();ctx.restore()}
     if(e.k==='p'&&p.bucket)drawBucket(ctx,p)}
@@ -2170,7 +2174,7 @@ function npcEaten(k,p){const N=G.night;if(N.npcEat[k])return;N.npcEat[k]=true;
   const n=['sheep',...NPC_KINDS].filter(x=>N.npcEat[x]).length;
   if(n>=3&&!G.practice)checkEnd({win:'wolf',why:'Bầy sói đã ăn thịt 3 trong 4 loài (cừu, cha sứ, bò, thương nhân) chỉ trong một đêm.'})}
 function npcSaved(){const N=G.night;if(!N)return 0;return NPC_KINDS.filter(k=>N.npcFed[k]).length+(N.pen==='padlock'?1:0)}
-function checkNpcWin(){if(G.practice||G.phase!=='night')return;if(npcSaved()>=4)checkEnd({win:'village',why:'Trong một đêm, dân làng đã cho cha sứ, bò và thương nhân ăn no, lại khóa chuồng cừu bằng ổ khóa rèn — cả 4 đều an toàn.'})}
+function checkNpcWin(){return;if(G.practice||G.phase!=='night')return;if(npcSaved()>=4)checkEnd({win:'village',why:'Trong một đêm, dân làng đã cho cha sứ, bò và thương nhân ăn no, lại khóa chuồng cừu bằng ổ khóa rèn — cả 4 đều an toàn.'})}
 // ----- ăn cừu: cả bầy bỏ phiếu chọn thêm 1 mục tiêu phụ (vẫn chỉ cắn 1 người/đêm)
 function startT2(){const N=G.night,pack=packOf(),gid=G.id;N.t2={votes:{},until:now()+12000};
   toWolves('Bầy đã ăn cừu: <b>bỏ phiếu chọn thêm 1 mục tiêu</b> — cắn trúng 1 trong 2 người phát sáng vàng (vẫn chỉ 1 lần cắn/đêm).',6000);
@@ -2199,6 +2203,138 @@ function drawGroundItems(g,t){const N=G.night;if(!N||!N.ground)return;g.font='18
 function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be Vietnam Pro",sans-serif';g.textAlign='left';
   for(let i=0;i<3;i++){const k=((t/900)+i/3)%1;g.globalAlpha=1-k;g.fillText('z',n.x+8+k*14,n.y-30-k*22-i*2);}g.globalAlpha=1}
 
+// ===== Nhiệm vụ làng: 10 nhiệm vụ có mini game, tiến độ giữ qua các đêm. Đủ số nhiệm vụ chủ phòng chọn → dân thắng =====
+const TASK_REQ=3;   // mỗi nhiệm vụ cần 3 lượt (mỗi người 1 lượt/nhiệm vụ/đêm)
+const hIdx=n=>HOUSES.findIndex(h=>h.n===n);
+function hSpot(n,dx=0,dy=0){const hi=hIdx(n),H=HOUSES[hi],cx=(H.x+H.w/2+dx)*T,cy=(H.y+H.h/2+dy)*T;let b=null,d=1e9;
+  for(let j=H.y;j<H.y+H.h;j++)for(let i=H.x;i<H.x+H.w;i++){if(solid[I(i,j)]||houseAt[I(i,j)]!==hi)continue;const dd=Math.hypot(i*T+16-cx,j*T+16-cy);if(dd<d){d=dd;b={x:i*T+16,y:j*T+16}}}return b}
+const TASKS=[
+ {k:'cinema',n:'Sửa rạp phim',loc:'Rạp phim',mg:'wires',rw:'vào Rạp phim xem bản đồ chấm tròn (thấy mọi người di chuyển nhưng không biết ai)',spot:()=>hSpot('Rạp phim',0,1.5)},
+ {k:'orb',n:'Lau quả cầu tiên tri',loc:'Nhà văn hóa',mg:'orb',spot:()=>hSpot('Nhà văn hóa',0,0)},
+ {k:'gen',n:'Khởi động máy phát',loc:'Nhà máy',mg:'gauge',rw:'đuốc lớn tự thắp lại sau 20 giây khi bị tắt',spot:()=>hSpot('Nhà máy',2,1)},
+ {k:'bridge',n:'Gia cố cây cầu',loc:'đầu cầu phía tây',mg:'nails',rw:'sửa cầu nhanh gấp đôi (4 giây thay vì 8)',spot:()=>spotNear(BR_W.x-40,BR_W.y)},
+ {k:'barn',n:'Lắp hệ thống chữa cháy',loc:'Nhà kho',mg:'pipes',rw:'dập cháy nhà kho chỉ cần 2 xô',spot:()=>hSpot('Nhà kho',0,1)},
+ {k:'candle',n:'Thắp nến cầu nguyện',loc:'Nhà thờ',mg:'simon',spot:()=>hSpot('Nhà thờ',-2,1)},
+ {k:'files',n:'Sắp xếp hồ sơ',loc:'Sở cảnh sát',mg:'order',spot:()=>hSpot('Sở cảnh sát',2,0)},
+ {k:'scale',n:'Cân hàng',loc:'Chợ',mg:'scale',spot:()=>hSpot('Chợ',0,1)},
+ {k:'dough',n:'Nhào bột',loc:'Lò bánh mì',mg:'dough',spot:()=>hSpot('Lò bánh mì',1,1)},
+ {k:'well',n:'Sửa giếng',loc:'giếng làng',mg:'rope',rw:'lấy được nước ở 2 giếng (chưa sửa thì chỉ lấy được ở bờ sông)',spot:()=>WELL_SPOTS[0]}];
+const TASKSPOT={};TASKS.forEach(t=>TASKSPOT[t.k]=t.spot());
+function newTasks(goal){G.tasks={};for(const t of TASKS)G.tasks[t.k]={n:0,last:{}};G.taskGoal=Math.max(3,Math.min(10,goal||7))}
+const taskOk=k=>!!(G.tasks&&G.tasks[k]&&G.tasks[k].n>=TASK_REQ);
+const tasksDone=()=>TASKS.filter(t=>taskOk(t.k)).length;
+const didTonight=(p,k)=>!!(G.tasks&&G.tasks[k]&&G.tasks[k].last[p.id]===G.day);
+const fireHits=()=>taskOk('barn')?2:3;
+function taskDone(p,k){const S=G.tasks&&G.tasks[k],t=TASKS.find(x=>x.k===k);if(!S||!t||!p.alive||p.down)return;
+  if(isWolf(p)){if(p.human)tell(p,`Bạn giả vờ làm "${t.n}" — không tính vào tiến độ của làng.`,2500);return}
+  if(S.n>=TASK_REQ||S.last[p.id]===G.day)return;S.n++;S.last[p.id]=G.day;(p.ev=p.ev||[]).push(`Tôi đã làm nhiệm vụ ${t.n.toLowerCase()}.`);
+  if(S.n>=TASK_REQ)toAll(`Nhiệm vụ <b>${t.n}</b> đã hoàn thành! (${tasksDone()}/${G.taskGoal})${t.rw?` Từ giờ: ${t.rw}.`:''}`,5000);
+  else if(p.human)tell(p,`Xong 1 lượt "${t.n}" (${S.n}/${TASK_REQ}).`,2500);
+  renderPanel();
+  if(!G.practice&&tasksDone()>=G.taskGoal)checkEnd({win:'village',why:`Dân làng đã hoàn thành ${G.taskGoal} nhiệm vụ của làng.`})}
+function taskActions(p,out,d,hs){if(!G.tasks)return;
+  for(const t of TASKS){const s=TASKSPOT[t.k];if(!s||d(s.x,s.y)>48||houseOf(s.x,s.y)!==hs)continue;
+    if(taskOk(t.k)){if(t.k==='cinema'&&p.human)out.push({id:'cinema',label:'XEM<br>BẢN ĐỒ',ui:()=>openCinema(),run:()=>{}});continue}
+    if(!isWolf(p)&&didTonight(p,t.k))continue;
+    out.push({id:'task_'+t.k,label:'LÀM<br>NHIỆM VỤ',ui:()=>openMini(t,()=>{if(NET.client)NET.send({t:'task',k:t.k});else taskDone(human(),t.k)}),dur:9000,run:()=>taskDone(p,t.k)})}}
+function taskTick(){const N=G.night;if(!N||G.phase!=='night')return;
+  if(taskOk('gen')&&!N.torch&&N.darkSince&&now()-N.darkSince>=20000){setTorch(true);toAll('Máy phát điện đã <b>tự thắp lại đuốc lớn</b>!',4000)}}
+function botTask(p,dt){if(!G.tasks)return false;const a=p.ai;
+  if(!a.task||taskOk(a.task)||didTonight(p,a.task)){const c=TASKS.filter(t=>!taskOk(t.k)&&!didTonight(p,t.k)&&reachable(p,TASKSPOT[t.k])).sort((x,y)=>{const X=TASKSPOT[x.k],Y=TASKSPOT[y.k];return Math.hypot(X.x-p.x,X.y-p.y)-Math.hypot(Y.x-p.x,Y.y-p.y)});
+    a.task=c.length?(Math.random()<.7?c[0]:pick(c)).k:null}
+  if(!a.task)return false;const s=TASKSPOT[a.task];if(goTo(p,s.x,s.y,dt))tryAct(p,'task_'+a.task);return true}
+function drawTaskSpots(g,t){if(!G.tasks)return;const me=human();g.textAlign='center';
+  for(const k in TASKSPOT){if(taskOk(k)&&k!=='cinema')continue;const s=TASKSPOT[k];const mine=me&&!isWolf(me)&&didTonight(me,k);
+    const b=Math.sin(t/260+s.x)*2;g.fillStyle=taskOk(k)?'rgba(123,227,168,.9)':mine?'rgba(160,170,190,.55)':'rgba(255,216,74,.95)';
+    g.beginPath();g.arc(s.x,s.y-6+b,9,0,7);g.fill();g.fillStyle='#1c1a22';g.font='900 12px "Be Vietnam Pro",sans-serif';g.fillText(taskOk(k)?'✓':'!',s.x,s.y-2+b)}}
+function taskPanel(me){if(!G.tasks)return'';const li=(done,t)=>`<li class="${done?'done':''}"><i></i><span>${t}</span></li>`;
+  return `<h3 style="font-size:17px;margin-top:10px">Nhiệm vụ làng: ${tasksDone()}/${G.taskGoal} hoàn thành ${isWolf(me)?'<span class="mut">(sói chỉ giả vờ làm được)</span>':'→ đủ thì dân thắng'}</h3><ul>`+
+    TASKS.map(t=>{const S=G.tasks[t.k];return li(taskOk(t.k),`<b>${t.n}</b> — ${t.loc} (${Math.min(S.n,TASK_REQ)}/${TASK_REQ})${!isWolf(me)&&didTonight(me,t.k)&&!taskOk(t.k)?' · <span class="mut">bạn đã làm đêm nay</span>':''}${t.rw?` <span class="mut">· xong thì ${t.rw}</span>`:''}`)}).join('')+'</ul>'}
+
+// ----- Rạp phim: bản đồ chấm tròn
+function openCinema(){const tok={cinema:1};curTask=tok;$('taskOv').hidden=false;
+  $('tbox').innerHTML=`<h2>Màn hình rạp phim</h2><p class="mut">Các chấm là người còn đứng được — không biết ai là ai.</p><canvas id="cine" width="456" height="132" style="width:100%;border-radius:10px;background:#0b1020"></canvas><button data-x style="margin-top:10px">Đóng</button>`;
+  const cv2=$('cine'),g=cv2.getContext('2d'),sx=456/(MW*T),sy=132/(MH*T);
+  const loop=()=>{if(curTask!==tok)return;g.fillStyle='#132a1a';g.fillRect(0,0,456,132);g.fillStyle='#2b5a8a';g.fillRect(RIVER.x*T*sx,0,RIVER.w*T*sx,132);
+    g.fillStyle='rgba(200,170,120,.35)';for(const H of HOUSES)g.fillRect(H.x*T*sx,H.y*T*sy,H.w*T*sx,H.h*T*sy);
+    g.fillStyle='#ffe27a';for(const p of G.players)if(p.alive&&!p.down){g.beginPath();g.arc(p.x*sx,p.y*sy,3.2,0,7);g.fill()}
+    requestAnimationFrame(loop)};loop()}
+
+// ----- Mini game
+function openMini(t,onWin){const me=human();const tok={mini:t.k};curTask=tok;$('taskOv').hidden=false;setBusy(true);
+  const live=()=>curTask===tok;let won=false;
+  const win=()=>{if(won||!live())return;won=true;$('mgMsg').innerHTML='<span style="color:var(--good)">Xong!</span>';setTimeout(()=>{if(live()){closeTask();onWin()}},650)};
+  const msg=h=>{const e=$('mgMsg');if(e)e.innerHTML=h};
+  const INS={wires:'Kéo nối dây bên trái với dây <b>cùng màu</b> bên phải.',orb:'Rê chuột (hoặc ngón tay) để <b>lau sạch</b> vết bẩn trên quả cầu.',gauge:'Bấm <b>KHỞI ĐỘNG</b> khi kim nằm trong vùng xanh — 3 lần.',
+    nails:'Bấm <b>ĐÓNG ĐINH</b> khi búa ở vùng xanh — đóng 5 cây đinh.',pipes:'Bấm vào ống để <b>xoay</b>, nối nước từ trái sang phải.',simon:'Nhớ thứ tự nến sáng rồi <b>thắp lại đúng thứ tự</b>.',
+    order:'Bấm hồ sơ theo thứ tự <b>1 → 6</b>.',scale:'Thêm quả cân cho <b>đúng bằng</b> số cân của hàng.',dough:'Rê chuột <b>vòng tròn</b> quanh khối bột cho tới khi mịn.',rope:'Bấm <b>KÉO</b> khi vòng tròn trùng vòng vàng — kéo 4 lần.'};
+  $('tbox').innerHTML=`<h2>${t.n}</h2><p class="mut">${INS[t.mg]}</p><div id="mgArea"></div><p id="mgMsg" style="min-height:1.4em;font-weight:600;margin:6px 0"></p><button data-x>Đóng</button>`;
+  const A=$('mgArea');const mkCv=(w=320,h=240)=>{A.innerHTML=`<canvas id="mgc" width="${w}" height="${h}" style="width:100%;max-width:${w}px;touch-action:none;border-radius:12px;background:#121a33"></canvas>`;const c=$('mgc');return[c,c.getContext('2d')]};
+  const pos=(c,e)=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+  const loop=f=>{const s=()=>{if(!live())return;f(performance.now());requestAnimationFrame(s)};s()};
+  const btn=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className='ok';b.style.cssText='display:block;margin:8px auto 0;padding:10px 22px;font-weight:800';b.onclick=fn;A.appendChild(b);return b};
+  const M={
+  wires(){const[c,g]=mkCv();const C=['#e5484d','#3e8ef7','#f5cf63','#46c47a'],R=shuffle([0,1,2,3]),ly=i=>40+i*52,done=[false,false,false,false];let drag=null;
+    c.onpointerdown=e=>{const p=pos(c,e);for(let i=0;i<4;i++)if(!done[i]&&Math.hypot(p.x-30,p.y-ly(i))<22){drag={i,x:p.x,y:p.y};c.setPointerCapture(e.pointerId)}};
+    c.onpointermove=e=>{if(drag)Object.assign(drag,pos(c,e))};
+    c.onpointerup=e=>{if(!drag)return;const p=pos(c,e);const j=[0,1,2,3].find(j=>Math.hypot(p.x-290,p.y-ly(j))<26);if(j!=null&&R[j]===drag.i){done[drag.i]=true;if(done.every(Boolean))win()}drag=null};
+    loop(()=>{g.clearRect(0,0,320,240);g.lineCap='round';
+      for(let i=0;i<4;i++){g.fillStyle=C[i];g.fillRect(6,ly(i)-8,24,16);g.fillStyle=C[R[i]];g.fillRect(290,ly(i)-8,24,16);
+        if(done[i]){const j=R.indexOf(i);g.strokeStyle=C[i];g.lineWidth=9;g.beginPath();g.moveTo(30,ly(i));g.bezierCurveTo(160,ly(i),160,ly(j),290,ly(j));g.stroke()}}
+      if(drag){g.strokeStyle=C[drag.i];g.lineWidth=9;g.beginPath();g.moveTo(30,ly(drag.i));g.lineTo(drag.x,drag.y);g.stroke()}})},
+  orb(){const[c,g]=mkCv();const cells=[];for(let y=0;y<14;y++)for(let x=0;x<14;x++){const px=90+x*10+5,py=50+y*10+5;if(Math.hypot(px-160,py-120)<66)cells.push({x:px,y:py,a:.6+Math.random()*.4})}
+    const rub=e=>{const p=pos(c,e);for(const k of cells)if(Math.hypot(k.x-p.x,k.y-p.y)<20)k.a=Math.max(0,k.a-.18);if(cells.filter(k=>k.a<.15).length>=cells.length*.92)win()};
+    c.onpointermove=e=>{if(e.buttons||e.pointerType!=='mouse')rub(e)};c.onpointerdown=rub;
+    loop(t=>{g.clearRect(0,0,320,240);g.fillStyle='#5a3b22';g.fillRect(110,190,100,20);const gr=g.createRadialGradient(140,95,10,160,120,72);gr.addColorStop(0,'#e9dcff');gr.addColorStop(.5,'#8a6ae0');gr.addColorStop(1,'#3b2a7a');
+      g.fillStyle=gr;g.beginPath();g.arc(160,120,72,0,7);g.fill();for(const k of cells)if(k.a>0){g.fillStyle=`rgba(96,72,44,${k.a})`;g.beginPath();g.arc(k.x,k.y,7.5,0,7);g.fill()}
+      const cl=cells.filter(k=>k.a<.15).length/cells.length;g.fillStyle='#fff';g.font='600 13px sans-serif';g.textAlign='left';g.fillText(`Sạch: ${Math.round(cl*100)}%`,10,20)})},
+  gauge(){const[c,g]=mkCv(320,200);let hits=0,z=.2+Math.random()*.5,t0=performance.now();const ang=t=>(Math.sin((t-t0)/380)+1)/2;
+    btn('KHỞI ĐỘNG',()=>{const v=ang(performance.now());if(v>=z&&v<=z+.16){hits++;z=.1+Math.random()*.7;msg(`Tốt! ${hits}/3`);if(hits>=3)win()}else{hits=Math.max(0,hits-1);msg(`<span style="color:var(--blood)">Trượt! ${hits}/3</span>`)}});
+    loop(t=>{g.clearRect(0,0,320,200);const cx=160,cy=170,R=130,a=v=>Math.PI+v*Math.PI;g.lineWidth=18;g.strokeStyle='#2a3352';g.beginPath();g.arc(cx,cy,R,Math.PI,0);g.stroke();
+      g.strokeStyle='#46c47a';g.beginPath();g.arc(cx,cy,R,a(z),a(z+.16));g.stroke();const v=ang(t);g.strokeStyle='#ff6b5e';g.lineWidth=5;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a(v))*(R-6),cy+Math.sin(a(v))*(R-6));g.stroke();
+      g.fillStyle='#ddd';g.beginPath();g.arc(cx,cy,10,0,7);g.fill();for(let i=0;i<3;i++){g.fillStyle=i<hits?'#7be3a8':'#3a4466';g.beginPath();g.arc(130+i*30,30,9,0,7);g.fill()}})},
+  nails(){const[c,g]=mkCv(320,200);let n=0,t0=performance.now(),sp=1;const pos_=t=>(Math.sin((t-t0)/320*sp)+1)/2;
+    btn('ĐÓNG ĐINH',()=>{const v=pos_(performance.now());if(Math.abs(v-.5)<.09){n++;sp+=.2;msg(`Cốp! ${n}/5`);if(n>=5)win()}else msg('<span style="color:var(--blood)">Lệch rồi!</span>')});
+    loop(t=>{g.clearRect(0,0,320,200);g.fillStyle='#8a5a32';g.fillRect(20,120,280,26);for(let i=0;i<5;i++){const x=50+i*55,h=i<n?4:22;g.fillStyle='#c7ccd6';g.fillRect(x-2,120-h,4,h);g.fillRect(x-6,118-h,12,4)}
+      g.fillStyle='#2a3352';g.fillRect(20,40,280,14);g.fillStyle='#46c47a';g.fillRect(20+280*.41,40,280*.18,14);const v=pos_(t);g.fillStyle='#ffd84a';g.fillRect(20+280*v-4,32,8,30)})},
+  pipes(){const[c,g]=mkCv(320,240);const CW=4,CH=3,S=70,ox=20,oy=15,U=1,Rr=2,D=4,L=8,rot=b=>((b<<1)|(b>>3))&15;
+    const cell=[...Array(CW*CH)].map(()=>({b:0,path:false}));let r=Math.floor(Math.random()*CH);const r0=r;
+    for(let cx=0;cx<CW;cx++){const tgt=Math.floor(Math.random()*CH);let ent=L;while(true){const k=cell[r*CW+cx];k.path=true;if(r===tgt){k.b=ent|Rr;break}const dir=tgt>r?D:U;k.b=ent|dir;r+=tgt>r?1:-1;ent=dir===D?U:D}}
+    const r1=r;for(const k of cell){if(!k.path)k.b=Math.random()<.5?(U|D):(U|Rr);const n=Math.floor(Math.random()*4);for(let i=0;i<n;i++)k.b=rot(k.b);if(k.path&&Math.random()<.3)k.b=rot(k.b)}
+    const flow=()=>{const wet=new Set;let x=0,y=r0,inc=L;for(let s=0;s<20;s++){if(x<0||y<0||x>=CW||y>=CH)return[wet,false];const k=cell[y*CW+x];if(!(k.b&inc))return[wet,false];wet.add(y*CW+x);const out=k.b&~inc;
+      if(out===Rr&&x===CW-1)return[wet,y===r1];if(out===Rr)x++;else if(out===L)x--;else if(out===U)y--;else if(out===D)y++;else return[wet,false];inc=out===Rr?L:out===L?Rr:out===U?D:U}return[wet,false]};
+    c.onpointerdown=e=>{const p=pos(c,e);const x=Math.floor((p.x-ox)/S),y=Math.floor((p.y-oy)/S);if(x<0||y<0||x>=CW||y>=CH)return;cell[y*CW+x].b=rot(cell[y*CW+x].b);if(flow()[1])win()};
+    loop(()=>{g.clearRect(0,0,320,240);const[wet]=flow();g.fillStyle='#3e8ef7';g.fillRect(0,oy+r0*S+S/2-7,ox,14);g.fillStyle='#46c47a';g.fillRect(ox+CW*S,oy+r1*S+S/2-7,20,14);
+      cell.forEach((k,i)=>{const x=ox+(i%CW)*S,y=oy+Math.floor(i/CW)*S,cx=x+S/2,cy=y+S/2;g.strokeStyle='#2a3352';g.lineWidth=2;g.strokeRect(x+2,y+2,S-4,S-4);
+        g.strokeStyle=wet.has(i)?'#3e8ef7':'#9aa6b8';g.lineWidth=14;g.lineCap='butt';for(const[bit,dx,dy]of[[U,0,-1],[Rr,1,0],[D,0,1],[L,-1,0]])if(k.b&bit){g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+dx*S/2,cy+dy*S/2);g.stroke()}
+        g.fillStyle=wet.has(i)?'#3e8ef7':'#9aa6b8';g.beginPath();g.arc(cx,cy,7,0,7);g.fill()})})},
+  simon(){const[c,g]=mkCv(320,200);let seq=[],inp=[],show=0,lit=-1,t0=0;const X=i=>55+i*70;
+    const start=()=>{seq=[...Array(4)].map(()=>Math.floor(Math.random()*4));inp=[];show=1;t0=performance.now();msg('Nhìn kỹ…')};start();
+    c.onpointerdown=e=>{if(show)return;const p=pos(c,e);const i=[0,1,2,3].find(i=>Math.abs(p.x-X(i))<28&&p.y>60&&p.y<180);if(i==null)return;lit=i;setTimeout(()=>{if(lit===i)lit=-1},250);
+      if(seq[inp.length]!==i){msg('<span style="color:var(--blood)">Sai thứ tự — xem lại nhé.</span>');setTimeout(()=>{if(live())start()},700);return}inp.push(i);if(inp.length===seq.length)win()};
+    loop(t=>{g.clearRect(0,0,320,200);let on=lit;if(show){const k=Math.floor((t-t0-500)/650);if(k>=seq.length){show=0;msg('Đến lượt bạn!')}else if(k>=0&&(t-t0-500)%650<430)on=seq[k]}
+      for(let i=0;i<4;i++){g.fillStyle='#efe6cf';g.fillRect(X(i)-14,90,28,80);g.fillStyle='#333';g.fillRect(X(i)-1,80,2,10);
+        if(i===on){g.fillStyle='rgba(255,200,80,.35)';g.beginPath();g.arc(X(i),70,30,0,7);g.fill();g.fillStyle='#ffb43a';g.beginPath();g.ellipse(X(i),68,8,14,0,0,7);g.fill()}}})},
+  order(){let nx=1;const draw=()=>{const nums=shuffle([1,2,3,4,5,6]);A.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:auto">${nums.map(n=>`<button data-f="${n}" style="height:70px;font-size:26px;font-weight:800;background:#e8dcc0;color:#3a2a1a;border-radius:8px">${n}</button>`).join('')}</div>`};
+    draw();A.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;if(+b.dataset.f===nx){b.disabled=true;b.style.opacity=.35;nx++;if(nx>6)win()}else{nx=1;msg('<span style="color:var(--blood)">Sai thứ tự — xáo lại.</span>');draw()}}},
+  scale(){const[c,g]=mkCv(320,170);const tg=7+Math.floor(Math.random()*12);let w=0;const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;justify-content:center;margin-top:8px';
+    for(const v of[1,2,5])row.innerHTML+=`<button data-w="${v}" style="padding:8px 14px;font-weight:800">+${v} kg</button>`;row.innerHTML+=`<button data-w="0" style="padding:8px 14px">Bỏ hết</button>`;A.appendChild(row);
+    row.onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const v=+b.dataset.w;w=v?w+v:0;if(w===tg)win();else if(w>tg)msg('<span style="color:var(--blood)">Nặng quá — bỏ bớt!</span>');else msg('')};
+    loop(()=>{g.clearRect(0,0,320,170);const tilt=Math.max(-.3,Math.min(.3,(w-tg)*.04));g.save();g.translate(160,60);g.fillStyle='#8a6a3a';g.fillRect(-4,0,8,90);g.rotate(tilt);g.fillStyle='#c9a24a';g.fillRect(-120,-4,240,8);
+      for(const[s,txt]of[[-1,`Hàng ${tg} kg`],[1,`${w} kg`]]){g.strokeStyle='#c9a24a';g.beginPath();g.moveTo(s*110,0);g.lineTo(s*110,40);g.stroke();g.fillStyle='#e8dcc0';g.fillRect(s*110-36,40,72,10);g.fillStyle='#fff';g.font='700 14px sans-serif';g.textAlign='center';g.fillText(txt,s*110,70)}g.restore()})},
+  dough(){const[c,g]=mkCv();let acc=0,last=null;const need=Math.PI*2*3;
+    c.onpointermove=e=>{if(!(e.buttons||e.pointerType!=='mouse'))return;const p=pos(c,e),dd=Math.hypot(p.x-160,p.y-120);if(dd<30||dd>115){last=null;return}const a=Math.atan2(p.y-120,p.x-160);
+      if(last!=null){let da=a-last;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;acc+=Math.abs(da);if(acc>=need)win()}last=a};
+    loop(t=>{g.clearRect(0,0,320,240);const k=Math.min(1,acc/need);g.fillStyle='#6b4426';g.beginPath();g.ellipse(160,130,120,90,0,0,7);g.fill();
+      g.fillStyle='#f3e3bf';g.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,r=60+(1-k)*Math.sin(a*5+t/400)*14;g.lineTo(160+Math.cos(a)*r,120+Math.sin(a)*r*.8)}g.fill();
+      g.fillStyle='#fff';g.font='600 13px sans-serif';g.textAlign='left';g.fillText(`Độ mịn: ${Math.round(k*100)}%`,10,20)})},
+  rope(){const[c,g]=mkCv(320,220);let n=0,t0=performance.now();const rr=t=>20+((t-t0)/14)%110;
+    btn('KÉO',()=>{const r=rr(performance.now());if(Math.abs(r-70)<9){n++;msg(`Kéo được! ${n}/4`);if(n>=4)win()}else{msg('<span style="color:var(--blood)">Lệch nhịp!</span>')}});
+    loop(t=>{g.clearRect(0,0,320,220);g.fillStyle='#6d6a73';g.fillRect(110,150,100,60);g.fillStyle='#22304f';g.fillRect(120,150,80,14);g.strokeStyle='#d9b77a';g.lineWidth=3;g.beginPath();g.moveTo(160,0);g.lineTo(160,150-n*30);g.stroke();
+      g.fillStyle='#8a5a32';g.fillRect(148,150-n*30,24,20);g.strokeStyle='#ffd84a';g.lineWidth=4;g.beginPath();g.arc(160,85,70,0,7);g.stroke();g.strokeStyle='#7cc4ff';g.lineWidth=3;g.beginPath();g.arc(160,85,rr(t),0,7);g.stroke()})}};
+  M[t.mg]()}
+function setBusy(v){const me=human();if(!me)return;if(NET.client)NET.send({t:'busy',v:v?1:0});else me.busy=!!v}
+
 // ===================================================================
 // CHƠI QUA MẠNG — chủ phòng (host) giữ toàn bộ luật chơi; máy khách gửi thao tác và nhận ảnh chụp trạng thái
 // ===================================================================
@@ -2219,7 +2355,7 @@ function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be 
   $('joinf').onsubmit=e=>{e.preventDefault();join($('rc').value)};
   $('roomList').onclick=e=>{const c=e.target.closest('button[data-code]');if(c)join(c.dataset.code)};
   $('readyBtn').onclick=()=>sock.emit('ready',!(room&&room.meReady));
-  $('netStart').onclick=()=>sock.emit('start',{reveal:$('rRv').checked,wolves:+$('rWolves').value},r=>err(r&&r.err));
+  $('netStart').onclick=()=>sock.emit('start',{reveal:$('rRv').checked,wolves:+$('rWolves').value,tasks:+$('rTasks').value},r=>err(r&&r.err));
   $('leaveRoom').onclick=()=>{sock.emit('leave');room=null;showRooms()};
   $('copyInv').onclick=()=>{$('invite').select();try{navigator.clipboard.writeText($('invite').value)}catch(e){document.execCommand('copy')}$('copyInv').textContent='Đã chép!';setTimeout(()=>$('copyInv').textContent='Sao chép link',1500)};
   function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;try{history.replaceState(null,'','/')}catch(e){}}
@@ -2245,7 +2381,7 @@ function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be 
   NET.gameOver=()=>{if(NET.host)setTimeout(()=>sock.emit('over'),300)};
 
   sock.on('start',d=>{   // ván mới bắt đầu
-    closeModal();$('lobby').hidden=true;NET.me=d.me;NET.reveal=!!d.reveal;NET.wolves=+d.wolves||0;NET.gid=d.gid;
+    closeModal();$('lobby').hidden=true;NET.me=d.me;NET.reveal=!!d.reveal;NET.wolves=+d.wolves||0;NET.taskGoal=+d.tasks||7;NET.gid=d.gid;
     if(d.me===0){NET.mode='host';NET.off=0;newGameOnline(d.seats);for(const p of G.players)if(p.remote&&d.gone&&d.gone.includes(p.id))dropRemote(p)}
     else{NET.mode='client';clientReset()}});
   sock.on('msg',d=>{if(NET.host&&d.from!=null)onClientMsg(d.from,d.m);else if(NET.client)onHostMsg(d.m)});
@@ -2261,6 +2397,8 @@ function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be 
       case 'act':if(live){const a=actionsFor(p).find(a=>a.id===m.id);if(a&&!a.ui)doAction(p,a)}break;
       case 'chest':if(live&&!invHas(p,'key')){const c=N.chests&&N.chests[m.i];if(c&&!c.taken&&Math.hypot(c.x-p.x,c.y-p.y)<70)takeKey(p,c)}break;
       case 'kill':if(live&&isWolf(p)){const t=nearTarget(p);if(t)tryKill(p,t)}else if(live&&p.milkBite){const t=nearAny(p);if(t)milkKill(p,t)}break;
+      case 'task':if(live&&TASKSPOT[m.k]&&Math.hypot(TASKSPOT[m.k].x-p.x,TASKSPOT[m.k].y-p.y)<60)taskDone(p,m.k);p.busy=false;break;
+      case 'busy':p.busy=!!(m.v&&live);break;
       case 'inv':if(live)invOp(p,m.i|0,m.op==='drop'?'drop':'use');break;
       case 't2':t2Vote(p,m.v);break;
       case 'rep':if(live&&!N.reported&&!N.bell){const b=bodiesNear(p,80)[0];if(b)report(p,b)}break;
@@ -2278,10 +2416,10 @@ function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be 
     const pl=G.players.map(p=>{const mine=p===me,team=W&&isWolf(p);
       return{id:p.id,name:p.name,color:p.color,avatar:p.avatar,role:(mine||end||team||(G.reveal&&!p.alive&&!p.hanged))?p.role:'villager',
         alive:p.alive,down:p.down,body:p.body,hanged:p.hanged,x:Math.round(p.x),y:Math.round(p.y),face:p.face,walk:Math.round((p.walk||0)*100)/100,moving:p.moving,
-        chan:p.chan?{id:p.chan.id,t0:p.chan.t0,dur:p.chan.dur}:null,bucket:p.bucket,fast:p.fast,deathPos:p.deathPos,inv:mine?p.inv:undefined,milkBite:mine?p.milkBite:undefined,milkUsed:mine?p.milkUsed:undefined,bomb:mine?p.bomb:undefined,blessed:mine?p.blessed:undefined,
+        chan:p.chan?{id:p.chan.id,t0:p.chan.t0,dur:p.chan.dur}:null,bucket:p.bucket,busy:p.busy,fast:p.fast,deathPos:p.deathPos,inv:mine?p.inv:undefined,milkBite:mine?p.milkBite:undefined,milkUsed:mine?p.milkUsed:undefined,bomb:mine?p.bomb:undefined,blessed:mine?p.blessed:undefined,
         known:mine?p.known:undefined,hunterT:mine?p.hunterT:undefined,cd:mine||team?p.cd:undefined,seenSheep:mine?p.seenSheep:undefined}});
     const o={t:'snap',now:now(),gid:NET.gid,phase:G.phase,phaseEnd:G.phaseEnd,phaseLabel:G.phaseLabel,day:G.day,reveal:G.reveal,meetOpen:!!G.meetOpen,lastGuard:G.lastGuard,
-      potSave:G.potSave,potPoison:G.potPoison,players:pl,sheep:G.sheep,priest:G.priest,cow:G.cow,merchant:G.merchant,fx:(G.fx||[]).filter(f=>now()-f.t<2500)};
+      potSave:G.potSave,potPoison:G.potPoison,players:pl,sheep:G.sheep,priest:G.priest,cow:G.cow,merchant:G.merchant,tasks:G.tasks,taskGoal:G.taskGoal,fx:(G.fx||[]).filter(f=>now()-f.t<2500)};
     let ns=null;if(N){const n=Object.assign({},N);
       if(!W){for(const k of['votes','wolfChat','target','target2','t2','targetDone','prop','perk'])delete n[k]}
       if(!(me.role==='guard'||(W&&N.perk&&N.perk.priest)))n.guard=null;delete n.extraDead;delete n.npcPlan;
@@ -2317,7 +2455,7 @@ function drawZzz(g,n,t){g.fillStyle='rgba(220,230,255,.9)';g.font='700 12px "Be 
     const old=G.players;G.players=s.players.map(sp=>{const o=old[sp.id];const p=smoothAssign(o,sp);p.human=sp.id===NET.me;p.remote=false;p.path=[];p.sus=p.sus||{};p.known=sp.known||p.known||{};p.ai=p.ai||{};return p});
     G.sheep=(s.sheep||[]).map((sh,i)=>smoothAssign(G.sheep[i],revive(sh)));
     G.priest=s.priest?smoothAssign(G.priest,revive(s.priest)):null;G.cow=s.cow?smoothAssign(G.cow,revive(s.cow)):null;G.merchant=s.merchant?smoothAssign(G.merchant,revive(s.merchant)):null;
-    G.fx=revive(s.fx||[]);
+    G.fx=revive(s.fx||[]);if(s.tasks)G.tasks=s.tasks;if(s.taskGoal)G.taskGoal=s.taskGoal;
     Object.assign(G,{phaseEnd:s.phaseEnd,day:s.day,reveal:s.reveal,lastGuard:s.lastGuard,potSave:s.potSave,potPoison:s.potPoison,meetOpen:s.meetOpen});
     if(s.night!==undefined){const N=s.night?revive(JSON.parse(s.night)):null;
       if(N&&G.night){if(G.night.bridgeDown!==N.bridgeDown)setBridge(!!N.bridgeDown);if(G.night.penLocked!==N.penLocked)setGate(!!N.penLocked)}else if(N){setBridge(!!N.bridgeDown);setGate(!!N.penLocked)}

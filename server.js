@@ -69,7 +69,7 @@ io.on('connection', sock => {
     const why = blocked(r); if (why) return cb && cb({ err: why });
     const host = r.members.find(m => m.sid === r.host), others = r.members.filter(m => m !== host);
     const seats = [host, ...others]; r.seats = seats.map(m => m.sid); r.gone = []; r.playing = true; r.gid++;
-    seats.forEach((m, i) => io.to(m.sid).emit('start', { me: i, gid: r.code + r.gid, reveal: !!d.reveal, wolves: Math.max(1, Math.min(3, +d.wolves || 2)), seats: seats.map(x => ({ name: x.name, avatar: x.avatar })) }));
+    seats.forEach((m, i) => io.to(m.sid).emit('start', { me: i, gid: r.code + r.gid, reveal: !!d.reveal, wolves: Math.max(1, Math.min(3, +d.wolves || 2)), tasks: Math.max(3, Math.min(10, +d.tasks || 7)), seats: seats.map(x => ({ name: x.name, avatar: x.avatar })) }));
     sendRoom(r); cb && cb({});
   });
   // chuyển tin trong ván: máy khách → chủ phòng, chủ phòng → máy khách
