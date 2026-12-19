@@ -93,6 +93,7 @@ header h1{font-size:26px;color:var(--moon)}
 .cpa span{font-size:78px;filter:drop-shadow(0 5px 3px rgba(0,0,0,.35))}
 .cpx{flex:1;align-self:stretch;background:linear-gradient(#2f6b3c,#1f4d2a);color:#fff;border-radius:10px;border:2px solid #c9b26b;padding:8px;font-size:13.5px;line-height:1.35;text-align:center;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;min-height:0}
 .cpx.long{font-size:12px;line-height:1.28;padding:6px}.cpx.xl{font-size:11px;line-height:1.22;padding:5px}
+.cpgo{animation:pk .7s infinite alternate}#cardPop.mine{cursor:pointer}#cardPop.mine .cpi{filter:drop-shadow(0 0 14px #ffd34a)}.cpw{font-size:13px;color:#3a3a55;font-weight:600}
 .cpx b{display:block;margin-top:4px;color:#ffe08a}
 .cpf button{min-height:34px;padding:4px 26px;background:linear-gradient(#ffd25a,#e89b1c);color:#4a2a00;font-weight:800}
 #cardPop.chance{--c1:#3d7bf0;--c2:#e8553e;--c3:#79a8ff}#cardPop.chest{--c1:#8a5bd6;--c2:#2a7d4a;--c3:#b993f0}
@@ -314,7 +315,7 @@ const side=i=>i%10===0?-1:Math.floor(i/10);
 // ===================================================================
 
 const d6=()=>1+Math.floor(Math.random()*6);
-const r10=x=>Math.round(x/10)*10;
+const r10=x=>Math.round(x/10)*10,CARD_MS=10000;   // thẻ tự kích hoạt sau 10 giây
 // ---- tiền thưởng / phạt động: hạng% × TB × H (TB = trung bình bàn, H = hệ số vòng)
 const T_NHE=.10,T_VUA=.25,T_NANG=.40,T_CUC=.60,TIER_N={.1:'nhẹ',.25:'vừa',.4:'nặng',.6:'cực nặng'};
 const roundH=()=>S.round<=3?.5:S.round<=7?1:S.round<=11?1.5:2;
@@ -339,7 +340,7 @@ const CARDS={
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
     {x:'Nghỉ hè đi tắm biển: tới Nha Trang.',f:p=>moveTo(p,cellByName('Nha Trang'))},
     {x:'Vào Nam lập nghiệp: tới TP. Hồ Chí Minh.',f:p=>moveTo(p,cellByName('TP. Hồ Chí Minh'))},
-    {x:'Đánh rơi ví ở chợ Bến Thành: mất tiền vào Bank (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Mất ${fm(v)}.`);payTo(p,null,v)}},
+    {x:'Đánh rơi ví ở chợ Bến Thành: mất {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Đi phượt cao nguyên đá: tới Hà Giang.',f:p=>moveTo(p,cellByName('Hà Giang'))},
     {n:'Kẻ chỉ điểm',x:'Chỉ định một người chơi khác vào tù.',
       f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai để tố giác.');
@@ -367,17 +368,17 @@ const CARDS={
           resolveOther(q)})}},
   ],
   chest:[
-    {x:'Trúng mùa cà phê Tây Nguyên (thưởng nhẹ).',f:p=>{const v=bonus(T_NHE);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
-    {x:'Thắng giải thi nấu phở (thưởng vừa).',f:p=>{const v=bonus(T_VUA);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
-    {x:'Phạt nguội vì vượt đèn đỏ: nộp vào Bank (phạt vừa).',f:p=>{const v=fine(p,T_VUA);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
-    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn một khoản quà (nhẹ, chia đều).',f:p=>{const v=share(T_NHE);note(`Mỗi người tặng ${fm(v)}.`);for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
-    {x:'Mời cả nhóm đi ăn lẩu: trả tiền cho mỗi người (nhẹ, chia đều).',f:p=>{const v=share(T_NHE);note(`Trả mỗi người ${fm(v)}.`);for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
-    {x:'Bão đổ bộ miền Trung: sửa 250 mỗi tầng nhà, 1.000 mỗi khách sạn (nhân hệ số vòng).',f:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?1000:o.lv*250;if(t){t=dynAmt(0,p,t);note(`Tổng ${fm(t)}.`);payTo(p,null,t)}else log(`${p.name} không có nhà nào để sửa.`)}},
-    {x:'Trúng vé số kiến thiết (thưởng nhẹ).',f:p=>{const v=bonus(T_NHE);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
-    {x:'Ủng hộ đồng bào vùng lũ: nộp vào Bank (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
-    {x:'Được thưởng Tết cuối năm (thưởng nặng).',f:p=>{const v=bonus(T_NANG);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
+    {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:p=>bonus(T_NHE),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Thắng giải thi nấu phở: nhận {v}.',amt:p=>bonus(T_VUA),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:p=>fine(p,T_VUA),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>share(T_NHE),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
+    {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>share(T_NHE),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
+    {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?1000:o.lv*250;return t?dynAmt(0,p,t):0},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
+    {x:'Trúng vé số kiến thiết: nhận {v}.',amt:p=>bonus(T_NHE),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:p=>bonus(T_NANG),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
-    {x:'Đóng học phí cho con: nộp vào Bank (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
+    {x:'Đóng học phí cho con: nộp {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {n:'Đen như chị Dậu',hold:1,x:'2 lần tới bạn được nhận tiền (từ bất kỳ nguồn nào) thì tiền đó mất trắng vào Bank. Người trả vẫn phải trả đủ.',
       f:(p,k,t)=>{p.fx.dau={k,t,n:2}}},
     {n:'Dao 2 lưỡi',x:'Gieo 1 xúc xắc. Chẵn: phá 1 tầng nhà của một người khác do bạn chọn. Lẻ: tự phá 1 tầng nhà của bạn. Không có nhà để phá thì thẻ không có tác dụng.',
@@ -388,8 +389,8 @@ const CARDS={
           v=>{const ow=S.players[S.own[v].o];S.own[v].lv--;log(`🔪 ${p.name} phá 1 tầng nhà ${ow===p?'của chính mình':'của '+ow.name} ở ${CELLS[v].n}.`)})}},
     {n:'Free Trip',hold:1,x:'Lượt tới của bạn: dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
       f:(p,k,t)=>hold(p,'trip',k,t)},
-    {n:'Vua cá độ',x:`Cả bàn cùng gieo 1 xúc xắc. Ai ra số nhỏ hơn bạn phải nộp cho bạn một khoản (vừa, chia 3).`,
-      f:p=>{const VUA_CA_DO=share(T_VUA),me=d6(),res=[`${p.name} ${me}`];for(const q of alive())if(q!==p){const r=d6();res.push(`${q.name} ${r}`);if(r<me){log(`🎲 ${q.name} ra ${r} < ${me}, nộp ${fm(VUA_CA_DO)} cho ${p.name}.`);payTo(q,p,VUA_CA_DO,'cá độ')}}
+    {n:'Vua cá độ',x:`Cả bàn cùng gieo 1 xúc xắc. Ai ra số nhỏ hơn bạn phải nộp cho bạn {v}.`,amt:()=>share(T_VUA),
+      f:(p,k,t,VUA_CA_DO)=>{const me=d6(),res=[`${p.name} ${me}`];for(const q of alive())if(q!==p){const r=d6();res.push(`${q.name} ${r}`);if(r<me){log(`🎲 ${q.name} ra ${r} < ${me}, nộp ${fm(VUA_CA_DO)} cho ${p.name}.`);payTo(q,p,VUA_CA_DO,'cá độ')}}
         note('Kết quả: '+res.join(' · '))}},
   ],
 };
@@ -542,13 +543,19 @@ function land(p){
   else if(c.t==='fest')festival(p);
   else if(c.t==='chance'||c.t==='chest'){
     const d=DECK[c.t],k=d.shift(),card=CARDS[c.t][k];if(!card.hold)d.push(k);
-    S.cseq=(S.cseq||0)+1;S.card={id:S.cseq,t:c.t,n:card.n||'',x:card.x,r:'',ic:CARD_IC[c.t][k]||c.ic};log(`${c.ic} ${p.name}${card.n?` rút "${card.n}"`:''}: ${card.x}`);
-    const r=card.f(p,k,c.t);
-    if(r===true)return;                  // đang di chuyển → land() lần nữa
-    if(r==='pick'){sync();return}        // chờ chọn
+    const v=card.amt?card.amt(p):null,x=v===0&&card.x0?card.x0:card.x.replace('{v}',fm(v||0));
+    S.cseq=(S.cseq||0)+1;S.card={id:S.cseq,t:c.t,n:card.n||'',x,r:'',ic:CARD_IC[c.t][k]||c.ic,wait:true,k,v};
+    S.phase='card';return sync();        // chờ người chơi bấm vào thẻ
   }
   finish(p);
 }
+// người chơi bấm vào thẻ → thẻ mới có hiệu lực
+function useCard(p){const C=S.card,cell=CELLS[p.pos];if(!C||!C.wait)return;C.wait=false;S.phase='landing';
+  const card=CARDS[C.t][C.k];log(`${cell.ic} ${p.name}${card.n?` rút "${card.n}"`:''}: ${C.x}`);
+  const r=card.f(p,C.k,C.t,C.v);
+  if(r===true)return;                    // đang di chuyển → land() lần nữa
+  if(r==='pick'){sync();return}          // chờ chọn
+  finish(p)}
 function finish(p){
   if(S.phase==='over')return;
   if(p.out){S.phase='end';sync();return endTurn()}
@@ -573,6 +580,7 @@ function gameOver(w){
 
 // mọi thao tác của người chơi đi qua đây (máy khách gửi lên chủ phòng)
 function act(pid,a,arg){
+  if(a==='flip'&&S&&S.phase==='card'&&pid===S.turn)return useCard(S.players[pid]);
   if(!S||S.phase==='over')return;
   const p=S.players[pid];if(!p||p.out)return;
   if(a==='rps')return rpsPick(pid,arg);
@@ -614,6 +622,7 @@ function act(pid,a,arg){
 function botAct(p){
   if(!S||S.phase==='over'||cur()!==p)return;
   const id=p.id;
+  if(S.phase==='card')return act(id,'flip');
   if(S.phase==='pick'&&PICK){const sc=PICK.score||(()=>0);const best=S.pick.opts.reduce((a,b)=>sc(b.v)>sc(a.v)?b:a);return act(id,'pick',best.v)}
   if(S.phase==='roll'){
     if(p.jail&&p.free)return act(id,'pass');
@@ -653,13 +662,14 @@ function pump(){
   if(S.phase==='rps'){const R=S.rps;if(R.wait)return;const bot=R.alive.some(id=>!(id in RPS)&&S.players[id].bot);
     T=setTimeout(rpsTick,bot?Math.min(700,Math.max(0,deadline-Date.now())):Math.max(0,deadline-Date.now()));return}
   const p=cur(),gid=GID;
-  if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?450:S.phase==='pick'?1100:650);
+  if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?4000:Math.max(0,deadline-Date.now()));return}
+  if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?450:S.phase==='pick'?1100:S.phase==='card'?2200:650);
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
 }
 
 // đồng bộ: vẽ lại + gửi trạng thái cho máy khách + hẹn giờ
 function sync(){
-  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0);if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:TURN_MS)}
+  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0);if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:TURN_MS)}
   render(deadline-Date.now());
   if(NET.mode==='host')NET.all({t:'st',s:S,left:deadline-Date.now()});
   pump();
@@ -807,8 +817,10 @@ function renderCard(){const el=$('cardPop'),c=S&&S.card;
   if(c.id!==cardShown){cardShown=c.id;el.hidden=false;el.className=isC?'chance':'chest';
     el.querySelector('.cpb').innerHTML=`<div class="cpq">?</div><div class="cpl">${isC?'CƠ HỘI':'KHÍ VẬN'}</div>`;
     const inner=el.querySelector('.cpi');inner.classList.remove('go');void inner.offsetWidth;inner.classList.add('go');
-    clearTimeout(cardT);const id=c.id;cardT=setTimeout(()=>{if(cardShown===id)el.hidden=true},5200)}
-  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>130?'xl':(c.x+(c.r||'')).length>105?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div><button class="pri" data-a="cardClose">Đóng</button>`}
+    clearTimeout(cardT);cardT=null}
+  el.classList.toggle('wait',!!c.wait);el.classList.toggle('mine',!!c.wait&&S.turn===NET.me);
+  if(!c.wait&&!cardT){const id=c.id;cardT=setTimeout(()=>{cardT=null;if(cardShown===id)el.hidden=true},4500)}
+  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>130?'xl':(c.x+(c.r||'')).length>105?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${c.wait?(S.turn===NET.me?`<button class="pri cpgo" data-a="flip">👆 Kích hoạt (<span class="cpt2"></span>)</button>`:`<div class="cpw">Chờ ${esc(cur().name)} kích hoạt thẻ… <span class="cpt2"></span></div>`):'<button class="pri" data-a="cardClose">Đóng</button>'}`}
 function fitBoard(){const st=$('stage'),b=$('board');const W=st.clientWidth-16,H=st.clientHeight-16;
   const sz=Math.max(240,Math.min(W/(W<600?1.3:1.36),H/0.95,1100));b.style.width=sz+'px';b.style.setProperty('--fs',(sz*0.0175).toFixed(2)+'px')}
 fitBoard();showDice([1,1],false);
@@ -850,9 +862,11 @@ function render(left){
       if(S.phase==='roll'){ac+=`<button class="pri" data-a="roll">${p.jail?'Gieo tìm đôi':'Gieo xúc xắc'}</button>`;
         if(p.jail)ac+=`<button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>Nộp ${fm(bailOf(me))} ra tù</button>`+(me.free?`<button data-a="pass">Dùng thẻ ân xá</button>`:'')}
       else if(S.phase==='buy')h+=buyPanel(me);
+      else if(S.phase==='card')h+=`<div><b style="color:var(--moon)">Bấm vào thẻ để kích hoạt</b></div>`;
       else if(S.phase==='end')ac+=`<button class="pri" data-a="end">Kết thúc lượt</button>`;
       else if(picking)h+=`<div><b style="color:var(--moon)">${esc(S.pick.prompt)}</b>${S.pick.kind==='cell'?'<br><span class="mut">Bấm ô sáng xanh trên bàn cờ hoặc chọn bên dưới.</span>':''}</div><div id="pickBox">${S.pick.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
     }else if(S.phase==='buy')h+=`<div class="mut">${esc(p.name)} đang ${S.own[p.pos]?'xây nhà':'cân nhắc mua'} ở ${esc(CELLS[p.pos].n)}…</div>`;
+    else if(S.phase==='card')h+=`<div class="mut">${esc(p.name)} đang mở thẻ…</div>`;
     else if(S.phase==='pick')h+=`<div class="mut">${esc(p.name)} đang chọn: ${esc(S.pick.prompt)}…</div>`;
     h+=`<div id="acts">${ac}</div><div id="tmr"></div>`;
   }
@@ -880,7 +894,8 @@ function render(left){
   if(S.phase==='over'&&!render.shownOver){render.shownOver=true;showRank()}
   if(S.phase!=='over')render.shownOver=false;
 }
-setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
+setInterval(()=>{if(!S||S.phase!=='card')return;const t=Math.max(0,Math.ceil((localDeadline-performance.now())/1000))+'s';document.querySelectorAll('.cpt2').forEach(e=>e.textContent=t)},250);
+setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps'&&S.phase!=='card')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
 addEventListener('resize',()=>{fitBoard();S&&render(localDeadline-performance.now())});
 
 $('stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('stabs').children)x.classList.toggle('on',x===b);for(const k of ['pl','log'])$('pane-'+k).hidden=k!==b.dataset.tab};
@@ -894,6 +909,7 @@ document.addEventListener('click',e=>{
     if(a==='cardClose'){$('cardPop').hidden=true;return}
     if(a==='toLobby'){closeModal();return toLobby()}
     doAct(a,b.dataset.i);if(b.closest('#mbox')&&b.dataset.i)cellInfo(+b.dataset.i);return}
+  if(e.target.closest('#cardPop.mine')){doAct('flip');return}
   const c=e.target.closest('.cell');if(!c)return;if(c.classList.contains('pk'))return doAct('pick',c.dataset.i);cellInfo(+c.dataset.i);
 });
 
