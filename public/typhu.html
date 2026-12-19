@@ -307,7 +307,7 @@ const CO_PRICE=1100,CO_FEE=200,CO_EVERY=5;
 const COMPANIES=[
   {slot:2,co:'tima',n:'Ti MA',ic:'🎬',d:'Khách dừng chân: chủ chọn thu ngay 300, hoặc cho khách gieo 2 xúc xắc và trả tổng × 60.'},
   {slot:12,co:'fbt',n:'FBT',ic:'👍',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 500, thắng vẫn trả 200.'},
-  {slot:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.'},
+  {slot:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 300, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.'},
   {slot:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 5 ô đất trở lên phải trả 200, thêm 40 cho mỗi ô từ ô thứ 6 (6 ô = 240).'},
 ];
 const ORIG_CELLS=COMPANIES.map(x=>({...CELLS[x.slot]}));
@@ -523,7 +523,7 @@ function netWorth(p){let w=p.money;for(const[i,o]of Object.entries(S.own))if(o.o
 function ownsGroup(pid,g){return groupCells(g).every(i=>S.own[i]&&S.own[i].o===pid)}
 function rentOf(i){const c=CELLS[i],o=S.own[i];if(!o)return 0;
   if(c.t==='dock'){const n=DOCKS.filter(d=>S.own[d]&&S.own[d].o===o.o).length;return DOCK_RENT[n-1]}
-  if(c.t==='co')return {tima:300,fbt:350,vngi:400,vietteo:200}[c.co]||300;
+  if(c.t==='co')return {tima:300,fbt:350,vngi:300,vietteo:200}[c.co]||300;
   if(o.lv)return c.rent[o.lv];return ownsGroup(o.o,c.g)?c.rent[0]*2:c.rent[0]}
 function canBuild(pid,i){const c=CELLS[i],o=S.own[i];if(!o||o.o!==pid||c.t!=='prop'||o.lv>=4||S.built)return false;
   if(S.cfx[i]&&S.cfx[i].lock)return false;
@@ -568,8 +568,8 @@ function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
     if(!v){log(`🎬 ${ow.name} thu ngay 300 của ${p.name} ở ${c.n}.`);payTo(p,ow,300,c.n);return}
     const a=d6(),b=d6();S.dice=[a,b];S.dseq++;S.one=false;const amt=(a+b)*60;log(`🎬 ${p.name} gieo ${a}-${b} = ${a+b} → trả ${ow.name} ${fm(amt)}.`);payTo(p,ow,amt,c.n)});
   if(c.co==='fbt'){const r=duel(p,p.id,ow.id);S.rps.fbt={v:p.id,o:ow.id,i};S.rps.title=`${c.n}: ${p.name} ⚔ ${ow.name}`;return r}
-  if(c.co==='vngi')return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:'Thu 400'},{v:1,l:'Khách chỉ được 1 xúc xắc lượt tiếp theo'}],'list',v=>v?(p.money>3000?350:450):400,v=>{
-    if(!v){log(`🎮 ${ow.name} thu 400 của ${p.name} ở ${c.n}.`);payTo(p,ow,400,c.n);return}
+  if(c.co==='vngi')return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:'Thu 300'},{v:1,l:'Khách chỉ được 1 xúc xắc lượt tiếp theo'}],'list',v=>v?(p.money>3000?250:350):300,v=>{
+    if(!v){log(`🎮 ${ow.name} thu 300 của ${p.name} ở ${c.n}.`);payTo(p,ow,300,c.n);return}
     p.oneDie=p.turns+1;log(`🎮 ${ow.name} gắn hiệu ứng: ${p.name} chỉ được dùng 1 xúc xắc ở lượt tiếp theo.`)});
   if(c.co==='vietteo'){const n=Object.values(S.own).filter(o=>o.o===p.id).length;
     if(n<5){log(`📡 ${p.name} có ${n} ô đất (dưới 5), không phải trả gì ở ${c.n}.`);return}
@@ -933,7 +933,7 @@ function buyPanel(me){const c=CELLS[me.pos],o=S.own[c.i],base=o?o.lv:-1,G=c.t===
   const tiles=names.map((n,k)=>{const own=k<=base,ok=!own&&k<=afford,lock=!own&&k>mx,poor=!own&&!lock&&k>afford,on=k<=buySel&&!own;
     const pic=c.t==='dock'?'<span style="font-size:26px">🚆</span>':c.t==='co'?`<span style="font-size:26px">${c.ic}</span>`:houseSVG(k,me.color,50);
     return`<button class="bt ${own?'own':''} ${on?'on':''}" ${ok?`data-a="bsel" data-i="${k}"`:'disabled'}><span class="bn">${n}</span><span class="bp" style="--hc:${me.color}">${pic}</span><span class="bc">${own?'Đã có':lock?esc(why):poor?'Thiếu tiền':fm(k===0?c.price:c.house)}</span></button>`}).join('');
-  const rent=c.t==='co'?rentOf(c.i)||({tima:300,fbt:350,vngi:400,vietteo:200}[c.co]):c.t==='dock'?DOCK_RENT[Math.min(3,DOCKS.filter(d=>S.own[d]&&S.own[d].o===NET.me).length+(o?0:1))-1]:(buySel===0&&ownsGroupAfter(NET.me,c.i)?c.rent[0]*2:c.rent[buySel]);
+  const rent=c.t==='co'?rentOf(c.i)||({tima:300,fbt:350,vngi:300,vietteo:200}[c.co]):c.t==='dock'?DOCK_RENT[Math.min(3,DOCKS.filter(d=>S.own[d]&&S.own[d].o===NET.me).length+(o?0:1))-1]:(buySel===0&&ownsGroupAfter(NET.me,c.i)?c.rent[0]*2:c.rent[buySel]);
   return`<div class="buyP"><div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}</div><div class="btiles">${tiles}</div>
     <div class="bsum"><div><span>${base<0?'Giá mua + xây':'Phí xây dựng'}</span><b>${fm(cost(buySel))}</b></div><div><span>Tiền thuê thu được</span><b>${fm(rent)}</b></div><div><span>Tiền của bạn sau đó</span><b>${fm(me.money-cost(buySel))}</b></div></div>
     <div class="row" style="margin:6px 0 0;justify-content:center"><button class="pri bbuy" data-a="buy" data-i="${buySel}" ${cost(buySel)>me.money||(base>=0&&buySel<=base)?'disabled':''}>${base<0?'Mua':'Xây'}</button><button data-a="skip">Bỏ qua</button></div></div>`}
