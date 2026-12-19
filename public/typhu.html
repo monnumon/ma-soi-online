@@ -44,7 +44,7 @@ header h1{font-size:26px;color:var(--moon)}
 .cell.hot{box-shadow:inset 0 0 0 3px var(--moon)}
 .cell .fx{position:absolute;top:1px;left:1px;font-size:1.15em;line-height:1;background:rgba(255,255,255,.85);border-radius:4px;padding:0 1px}.cell .fx:empty{display:none}
 .cell.pk{outline:3px solid var(--good);outline-offset:-3px;z-index:2;animation:pk .8s infinite alternate}@keyframes pk{to{filter:brightness(1.25)}}
-#pickBox{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px}#pickBox button{min-height:32px;padding:4px 10px;font-size:13px}
+#pickBox{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px}#pickBox button{min-height:32px;padding:4px 10px;font-size:13px}#pickBox.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));width:min(440px,100%)}#pickBox.pp button{display:flex;align-items:center;gap:6px;min-height:42px;font-size:14px;text-align:left}#pickBox.pp img{width:28px;height:28px;border-radius:50%;flex:none}#pickBox.pp i{width:8px;height:8px;border-radius:50%;flex:none}
 #cardBox .r{display:block;margin-top:4px;font-weight:600;color:#7a3b00}
 #center{grid-row:2/11;grid-column:2/11;border-radius:10px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#56679f 0,#3e4d82 55%,#36447a 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.08)}
 #center span{font-family:"Baloo 2";font-weight:800;font-size:calc(var(--fs,9px)*5.5);color:rgba(255,255,255,.13);transform:rotate(-45deg);white-space:nowrap;letter-spacing:.05em}
@@ -344,15 +344,15 @@ const CARDS={
     {x:'Đi phượt cao nguyên đá: tới Hà Giang.',f:p=>moveTo(p,cellByName('Hà Giang'))},
     {n:'Kẻ chỉ điểm',x:'Chỉ định một người chơi khác vào tù.',
       f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai để tố giác.');
-        return ask(p,'Chọn người để tố giác vào tù',o.map(q=>({v:q.id,l:q.name})),'list',v=>netWorth(S.players[v]),v=>{const q=S.players[v];log(`🕵️ ${p.name} tố giác ${q.name}!`);toJail(q)})}},
+        return ask(p,'Chọn người để tố giác vào tù',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>{const q=S.players[v];log(`🕵️ ${p.name} tố giác ${q.name}!`);toJail(q)})}},
     {n:'Ném mắm tôm',x:'Chọn 1 mảnh đất của người khác: 3 lần tới có người dừng ở đó, tiền thuê chỉ còn 50%.',
       f:p=>{const o=othersCells(p);if(!o.length)return note('Chưa có mảnh đất nào của người khác.');
         return ask(p,'Chọn mảnh đất để ném mắm tôm',o.map(cellOpt),'cell',rentOf,v=>{cfx(v).mam=3;log(`🦐 ${p.name} ném mắm tôm vào ${CELLS[v].n}: 3 lần thuê tới chỉ còn 50%.`)})}},
-    {n:'Đánh bom liều chết',hold:1,x:'Lượt tới của bạn: nếu dừng ở ô thuộc dãy đất có nhà, toàn bộ nhà trong dãy đó bị phá hủy (kể cả nhà của bạn). Không trúng thì thẻ trả về bộ bài.',
+    {n:'Đánh bom liều chết',hold:1,x:'Lượt tiếp theo của bạn: nếu dừng ở ô đất có nhà, nhà trên ô đó bị giảm 2 cấp. Không trúng thì thẻ trả về bộ bài.',
       f:(p,k,t)=>hold(p,'bomb',k,t)},
-    {n:'Chí Phèo',hold:1,x:'Lượt tới của bạn: dừng ở ô phải trả tiền (thuê đất, thuế) thì không phải trả, còn được nhận 10% số tiền đó.',
+    {n:'Chí Phèo',hold:1,x:'Lượt tiếp theo của bạn: dừng ở ô phải trả tiền thì không phải trả, còn được nhận 10% số tiền đó.',
       f:(p,k,t)=>hold(p,'pheo',k,t)},
-    {n:'Cò bất động sản',hold:1,x:'Chọn 1 ô đất trống hoặc đất của người khác. Tới hết lượt sau của bạn, người đầu tiên mua hoặc trả thuê ở ô đó thì bạn được 30% (lấy từ phần của chủ đất / ngân hàng).',
+    {n:'Cò bất động sản',hold:1,x:'Chọn 1 ô đất trống hoặc đất của người khác. Tới hết lượt sau của bạn, người đầu tiên mua hoặc trả thuê ở ô đó thì bạn được 30%.',
       f:(p,k,t)=>{const o=CELLS.filter(c=>c.price&&(!S.own[c.i]||S.own[c.i].o!==p.id)).map(c=>c.i);if(!o.length){back({k,t});return note('Không còn ô nào để làm cò.')}
         return ask(p,'Chọn ô để làm cò',o.map(cellOpt),'cell',v=>S.own[v]?rentOf(v):CELLS[v].price*.3,v=>{const f=cfx(v);if(f.broker)back(f.broker);f.broker={by:p.id,until:p.turns+1,k,t};log(`🤝 ${p.name} làm cò ở ${CELLS[v].n}.`)})}},
     {n:'Phong tỏa hiện trường',hold:1,x:'Chọn 1 mảnh đất của người khác. Tới hết 2 lượt sau của bạn: không ai được xây thêm ở đó, tiền thuê thu được bị tạm giữ, hết hạn mới trả cho chủ đất.',
@@ -360,12 +360,14 @@ const CARDS={
         return ask(p,'Chọn mảnh đất để phong tỏa',o.map(cellOpt),'cell',rentOf,v=>{const f=cfx(v);if(f.lock)releaseLock(v);f.lock={by:p.id,until:p.turns+2,hold:0,k,t};log(`🚧 ${p.name} phong tỏa ${CELLS[v].n}.`)})}},
     {n:'Đâm sau lưng',hold:1,x:'Giữ thẻ này. Bấm "Rút dao" lúc nào cũng được; lần tới có người nhận tiền từ một người chơi khác, bạn cướp một nửa số tiền đó.',
       f:(p,k,t)=>{p.fx.stab={k,t,armed:!!p.bot}}},
-    {n:'Bỏ bùa',x:'Chỉ định 1 người bất kỳ (kể cả bạn) tiến hoặc lùi 3 bước.',
-      f:p=>{const o=[];for(const q of alive()){o.push({v:q.id*2,l:`${q.name} tiến 3`},{v:q.id*2+1,l:`${q.name} lùi 3`})}
-        return ask(p,'Chọn người bị bỏ bùa',o,'list',()=>Math.random(),v=>{const q=S.players[v>>1],bk=v&1;log(`🪄 ${p.name} bỏ bùa ${q===p?'chính mình':q.name}: ${bk?'lùi':'tiến'} 3 bước.`);
+    {n:'Bỏ bùa',x:'Chỉ định 1 người bất kỳ tiến hoặc lùi 3 bước.',
+      f:p=>ask(p,'Chọn người bị bỏ bùa',alive().map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),w=>ask(p,`${S.players[w].name} tiến hay lùi 3 bước?`,[{v:w*2,l:'Tiến 3 bước'},{v:w*2+1,l:'Lùi 3 bước'}],'list',()=>Math.random(),v=>{const q=S.players[v>>1],bk=v&1;log(`🪄 ${p.name} bỏ bùa ${q===p?'chính mình':q.name}: ${bk?'lùi':'tiến'} 3 bước.`);
           if(q===p)return bk?stepBack(p):moveBy(p,3);
           if(bk)q.pos=(q.pos+N-3)%N;else{q.pos=(q.pos+3)%N;if(q.pos<3)gain(q,GO_PAY,'qua Xuất phát')}
-          resolveOther(q)})}},
+          resolveOther(q)}))},
+    {n:'Bạn sợ à',x:'Chỉ định 2 người bất kỳ chơi kéo búa bao. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
+      f:p=>{const al=alive();if(al.length<2)return note('Không đủ người.');
+        return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',alive().filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b)))}},
   ],
   chest:[
     {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:p=>bonus(T_NHE),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
@@ -379,7 +381,7 @@ const CARDS={
     {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:p=>bonus(T_NANG),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
     {x:'Đóng học phí cho con: nộp {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {n:'Đen như chị Dậu',hold:1,x:'2 lần tới bạn được nhận tiền (từ bất kỳ nguồn nào) thì tiền đó mất trắng vào Bank. Người trả vẫn phải trả đủ.',
+    {n:'Đen như chị Dậu',hold:1,x:'2 lần tiếp theo bạn được nhận tiền thì tiền đó mất trắng vào Bank. Người trả vẫn phải trả đủ.',
       f:(p,k,t)=>{p.fx.dau={k,t,n:2}}},
     {n:'Dao 2 lưỡi',x:'Gieo 1 xúc xắc. Chẵn: phá 1 tầng nhà của một người khác do bạn chọn. Lẻ: tự phá 1 tầng nhà của bạn. Không có nhà để phá thì thẻ không có tác dụng.',
       f:p=>{const r=d6(),even=r%2===0,o=Object.keys(S.own).map(Number).filter(i=>S.own[i].lv>0&&(S.own[i].o!==p.id)===even);
@@ -387,15 +389,27 @@ const CARDS={
         note(`Gieo ra ${r} (${even?'chẵn':'lẻ'}).`);
         return ask(p,even?`Ra ${r} (chẵn)! Chọn nhà của người khác để phá 1 tầng`:`Ra ${r} (lẻ)! Chọn nhà của bạn để tự phá 1 tầng`,o.map(cellOpt),'cell',v=>even?rentOf(v):-rentOf(v),
           v=>{const ow=S.players[S.own[v].o];S.own[v].lv--;log(`🔪 ${p.name} phá 1 tầng nhà ${ow===p?'của chính mình':'của '+ow.name} ở ${CELLS[v].n}.`)})}},
-    {n:'Free Trip',hold:1,x:'Lượt tới của bạn: dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
+    {n:'Free Trip',hold:1,x:'Lượt tiếp theo của bạn: dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
       f:(p,k,t)=>hold(p,'trip',k,t)},
     {n:'Vua cá độ',x:`Lần lượt từng người gieo 1 xúc xắc, bắt đầu từ bạn, theo chiều kim đồng hồ. Ai ra số nhỏ hơn số của bạn phải nộp ngay cho bạn {v}.`,amt:()=>share(T_VUA),
       f:(p,k,t,VUA_CA_DO)=>{const n=S.players.length,order=[];for(let j=0;j<n;j++){const q=S.players[(p.id+j)%n];if(!q.out)order.push(q.id)}
         S.bet={pid:p.id,v:VUA_CA_DO,order,i:0,base:null,res:[],wait:false};S.phase='bet';return 'pick'}},
+    {n:'Động đất',x:'Chỉ định 1 ô đất bất kỳ: công trình trên ô đó bị giảm 1 cấp.',
+      f:p=>{const o=Object.keys(S.own).map(Number).filter(i=>S.own[i].lv>0);if(!o.length)return note('Chưa có ô nào có nhà, không có gì xảy ra.');
+        return ask(p,'Chọn ô đất bị động đất',o.map(cellOpt),'cell',v=>S.own[v].o===p.id?-rentOf(v):rentOf(v),v=>{S.own[v].lv--;log(`🏚️ ${p.name} gây động đất ở ${CELLS[v].n}: công trình giảm 1 cấp.`)})}},
+    {n:'Ngã gãy giò',x:'Lượt tiếp theo bạn chỉ được dùng 1 xúc xắc.',
+      f:p=>{p.oneDie=p.turns+1}},
+    {n:'Chan tao đi',x:'Chỉ định một người chơi kéo búa bao với bạn. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
+      f:p=>{const o=alive().filter(q=>q!==p);if(!o.length)return note('Không có ai để thách.');
+        return ask(p,'Chọn người để thách kéo búa bao',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>duel(p,p.id,v))}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🧧','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄'],
-  chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲']};
+const CARD_IC={chance:['🏁','🚆','🧧','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨'],
+  chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏚️','🦵','👊']};
+// kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
+function duel(p,a,b){const A=S.players[a],B=S.players[b];RPS={};
+  S.rps={alive:[a,b],pair:[a,b],done:[],round:((S.rps&&S.rps.round)||0)+1,wait:false,duel:p.id,title:`Kéo búa bao: ${A.name} ⚔ ${B.name}`};
+  log(`👊 ${A.name} và ${B.name} phải kéo búa bao!`);S.phase='rps';return 'pick'}
 const FX_NAME={bomb:'Đánh bom liều chết',pheo:'Chí Phèo',trip:'Free Trip',dau:'Đen như chị Dậu',stab:'Đâm sau lưng'};
 
 // ===================================================================
@@ -532,8 +546,8 @@ function moveTo(p,i){return moveBy(p,((i-p.pos)+N)%N||N)}
 
 function land(p){
   const c=CELLS[p.pos];S.phase='landing';
-  if(c.t==='prop'&&active(p,'bomb')){const g=groupCells(c.g).filter(j=>S.own[j]&&S.own[j].lv);
-    if(g.length){for(const j of g)S.own[j].lv=0;useFx(p,'bomb');log(`💣 ${p.name} đánh bom liều chết: san phẳng toàn bộ nhà dãy ${GROUPS[c.g].n} (${g.map(j=>CELLS[j].n).join(', ')})!`)}}
+  if(c.t==='prop'&&active(p,'bomb')){const o=S.own[c.i];
+    if(o&&o.lv){o.lv=Math.max(0,o.lv-2);useFx(p,'bomb');log(`💣 ${p.name} đánh bom liều chết ở ${c.n}: nhà bị giảm 2 cấp!`)}}
   if(c.price){const o=S.own[c.i];
     if(!o){if(p.money>=c.price){S.phase='buy';sync();return}log(`${p.name} không đủ tiền mua ${c.n}.`)}
     else if(o.o===p.id){if(canBuild(p.id,c.i)){S.phase='buy';sync();return}}
@@ -590,19 +604,20 @@ function act(pid,a,arg){
   if(S.turn!==pid)return;
   if(a==='pick'&&S.phase==='pick'&&S.pick&&S.pick.pid===pid&&S.pick.opts.some(o=>o.v===+arg)){
     const fn=PICK.fn;PICK=null;S.pick=null;S.phase='landing';
-    if(fn(+arg)===true)return sync();
+    const r=fn(+arg);if(r===true||r==='pick')return sync();
     return finish(p);
   }
   if(a==='roll'&&S.phase==='roll'){
-    const d1=d6(),d2=d6(),dbl=d1===d2;
-    S.dice=[d1,d2];S.dseq++;S.one=false;S.card=null;S.built=false;
+    const one=p.oneDie===p.turns;if(one)delete p.oneDie;
+    const d1=d6(),d2=one?d1:d6(),dbl=!one&&d1===d2,sum=one?d1:d1+d2,ds=one?`${d1} (1 xúc xắc)`:`${d1}-${d2}`;
+    S.dice=[d1,d2];S.dseq++;S.one=one;S.card=null;S.built=false;
     if(p.jail){
-      if(dbl){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${d1}-${d2}: đôi, được ra tù!`);return moveBy(p,d1+d2,DICE_MS),sync()}
-      if(p.jail>=3){log(`🎲 ${p.name} gieo ${d1}-${d2}: hết 3 lượt, nộp phạt ${fm(bailOf(p))} để ra tù.`);payTo(p,null,bailOf(p));if(p.out)return finish(p);p.jail=0;S.again=false;return moveBy(p,d1+d2,DICE_MS),sync()}
-      p.jail++;log(`🎲 ${p.name} gieo ${d1}-${d2}: chưa ra được tù.`);S.phase='end';return sync();
+      if(dbl){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${ds}: đôi, được ra tù!`);return moveBy(p,sum,DICE_MS),sync()}
+      if(p.jail>=3){log(`🎲 ${p.name} gieo ${ds}: hết 3 lượt, nộp phạt ${fm(bailOf(p))} để ra tù.`);payTo(p,null,bailOf(p));if(p.out)return finish(p);p.jail=0;S.again=false;return moveBy(p,sum,DICE_MS),sync()}
+      p.jail++;log(`🎲 ${p.name} gieo ${ds}: chưa ra được tù.`);S.phase='end';return sync();
     }
     if(dbl){S.dbl++;if(S.dbl>=3){log(`🎲 ${p.name} gieo đôi 3 lần liền — bị nghi gian lận!`);toJail(p);S.phase='end';return sync()}}
-    S.again=dbl;log(`🎲 ${p.name} gieo ${d1}-${d2} = ${d1+d2}.`);moveBy(p,d1+d2,DICE_MS);return sync();
+    S.again=dbl;log(`🎲 ${p.name} gieo ${ds} = ${sum}.`);moveBy(p,sum,DICE_MS);return sync();
   }
   if(a==='bail'&&S.phase==='roll'&&p.jail&&p.money>=bailOf(p)){const v=bailOf(p);payTo(p,null,v);p.jail=0;log(`${p.name} nộp ${fm(v)} để ra tù.`);return sync()}
   if(a==='pass'&&S.phase==='roll'&&p.jail&&p.free){p.free--;p.jail=0;log(`${p.name} dùng thẻ ân xá để ra tù.`);return sync()}
@@ -667,6 +682,8 @@ function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||R.wait||!RPS_K.include
     log(`✊ Oẳn tù tì: ${show} → ${RPS_NAME[w]} thắng.`)}
   sync();const gid=GID;
   setTimeout(()=>{if(gid!==GID||S.phase!=='rps')return;R.wait=false;R.round++;
+    if(R.duel!=null&&R.alive.length===1){const lo=S.players[R.pair.find(id=>id!==R.alive[0])];lo.oneDie=lo.turns+1;
+      log(`🦵 ${lo.name} thua, lượt tiếp theo chỉ được dùng 1 xúc xắc.`);const h=S.players[R.duel];S.rps=null;S.phase='landing';return finish(h)}
     if(R.alive.length===1){const w=R.alive[0],n=S.players.length,order=Array.from({length:n},(_,k)=>S.players[(w+k)%n].name);
       S.turn=w;S.players[w].turns=1;S.phase='roll';log(`${S.players[w].name} đi trước. Thứ tự: ${order.join(' → ')}.`)}
     sync()},2200)}
@@ -702,7 +719,8 @@ function doAct(a,arg){if(!S)return;if(NET.mode==='client')NET.send({t:'act',a,ar
 
 function fxTags(q){const f=q.fx||{},t=[];
   if(f.dau)t.push(`🥀 chị Dậu ×${f.dau.n}`);
-  for(const n of ['bomb','pheo','trip'])if(f[n])t.push((n==='bomb'?'💣 ':n==='pheo'?'🍶 ':'🧳 ')+FX_NAME[n]+(f[n].on===q.turns?' (đang dùng)':' (lượt tới)'));
+  if(q.oneDie>=q.turns)t.push(q.oneDie===q.turns?'🦵 1 xúc xắc (đang dùng)':'🦵 1 xúc xắc (lượt tiếp theo)');
+  for(const n of ['bomb','pheo','trip'])if(f[n])t.push((n==='bomb'?'💣 ':n==='pheo'?'🍶 ':'🧳 ')+FX_NAME[n]+(f[n].on===q.turns?' (đang dùng)':' (lượt tiếp theo)'));
   return t.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}
 // ---------- 3D: xúc xắc, nhà, kích thước bàn ----------
 const DICE_MS=1100;
@@ -836,8 +854,9 @@ function renderCard(){const el=$('cardPop'),c=S&&S.card;
     const inner=el.querySelector('.cpi');inner.classList.remove('go');void inner.offsetWidth;inner.classList.add('go');
     clearTimeout(cardT);cardT=null}
   el.classList.toggle('wait',!!c.wait);el.classList.toggle('mine',!!c.wait&&S.turn===NET.me);
+  if(!c.wait&&(S.phase==='pick'||S.phase==='bet')){el.hidden=true;return}   // đang chọn/gieo: cất thẻ để không che bảng
   if(!c.wait&&!cardT){const id=c.id;cardT=setTimeout(()=>{cardT=null;if(cardShown===id)el.hidden=true},4500)}
-  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>130?'xl':(c.x+(c.r||'')).length>105?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${c.wait?'':'<button class="pri" data-a="cardClose">Đóng</button>'}`}
+  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>120?'xl':(c.x+(c.r||'')).length>88?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${c.wait?'':'<button class="pri" data-a="cardClose">Đóng</button>'}`}
 function fitBoard(){const st=$('stage'),b=$('board');const W=st.clientWidth-16,H=st.clientHeight-16;
   const sz=Math.max(240,Math.min(W/(W<600?1.3:1.36),H/0.95,1100));b.style.width=sz+'px';b.style.setProperty('--fs',(sz*0.0175).toFixed(2)+'px')}
 fitBoard();showDice([1,1],false);
@@ -863,12 +882,12 @@ function render(left){
     t.style.left=(cx-tw/2+ox)+'px';t.style.top=(cy-tw*1.125+(k%2)*4)+'px'});
   // khu giữa
   let h='';
-  if(S.phase==='rps'){const R=S.rps,inIt=R.alive.includes(NET.me),picked=R.done.includes(NET.me);
-    h+=`<div style="font-family:'Baloo 2';font-size:20px;color:var(--moon)">Oẳn tù tì chọn người đi trước</div>`;
+  if(S.phase==='rps'){if(S.card&&!S.card.wait)$('cardPop').hidden=true;const R=S.rps,inIt=R.alive.includes(NET.me),picked=R.done.includes(NET.me);
+    h+=`<div style="font-family:'Baloo 2';font-size:20px;color:var(--moon)">${esc(R.title||'Oẳn tù tì chọn người đi trước')}</div>`;
     if(R.last&&R.wait)h+=`<div class="rpsRow">${Object.entries(R.last.picks).map(([id,c])=>`<span><img alt="" src="${avOf(S.players[id])}">${RPS_ICON[c]}</span>`).join('')}</div><div><b>${esc(R.last.text)}</b></div>`;
     else{h+=`<div class="rpsRow">${R.alive.map(id=>`<span class="${R.done.includes(id)?'ok':''}"><img alt="" src="${avOf(S.players[id])}">${R.done.includes(id)?'✔':'…'}</span>`).join('')}</div>`;
       if(inIt&&!picked)h+=`<div id="acts">${RPS_K.map(k=>`<button class="pri rpsBtn" data-a="rps" data-i="${k}">${RPS_ICON[k]} ${RPS_NAME[k][0].toUpperCase()+RPS_NAME[k].slice(1)}</button>`).join('')}</div>`;
-      else h+=`<div class="mut">${inIt?'Đã chọn, chờ mọi người…':'Bạn đã bị loại vòng này, chờ những người còn lại…'}</div>`}
+      else h+=`<div class="mut">${inIt?'Đã chọn, chờ mọi người…':(R.duel!=null&&!R.pair.includes(NET.me)?'Đang xem hai người kéo búa bao…':'Bạn đã bị loại vòng này, chờ những người còn lại…')}</div>`}
     h+=`<div id="tmr"></div>`}
   else if(S.phase==='over'){const w=S.players[S.winner];h+=`<div id="turnInfo"><img alt="" src="${avOf(w)}">🏆 ${esc(w.name)} thắng!</div><div id="acts">${NET.mode==='client'?'':'<button class="pri" data-a="again">Chơi ván mới</button>'}<button data-a="rank">Xem bảng xếp hạng</button></div>`}
   else{
@@ -886,7 +905,7 @@ function render(left){
       else if(S.phase==='buy')h+=buyPanel(me);
       else if(S.phase==='card')h+=`<div><b style="color:var(--moon)">Bấm vào thẻ để kích hoạt</b></div>`;
       else if(S.phase==='end')ac+=`<button class="pri" data-a="end">Kết thúc lượt</button>`;
-      else if(picking)h+=`<div><b style="color:var(--moon)">${esc(S.pick.prompt)}</b>${S.pick.kind==='cell'?'<br><span class="mut">Bấm ô sáng xanh trên bàn cờ hoặc chọn bên dưới.</span>':''}</div><div id="pickBox">${S.pick.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
+      else if(picking)h+=`<div><b style="color:var(--moon)">${esc(S.pick.prompt)}</b>${S.pick.kind==='cell'?'<br><span class="mut">Bấm ô sáng xanh trên bàn cờ hoặc chọn bên dưới.</span>':''}</div><div id="pickBox" class="${S.pick.kind==='player'?'pp':''}">${S.pick.opts.map(o=>S.pick.kind==='player'?`<button data-a="pick" data-i="${o.v}"><img alt="" src="${avOf(S.players[o.v])}"><i style="background:${S.players[o.v].color}"></i>${esc(o.l)}${o.v===NET.me?' (bạn)':''}</button>`:`<button data-a="pick" data-i="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
     }else if(S.phase==='buy')h+=`<div class="mut">${esc(p.name)} đang ${S.own[p.pos]?'xây nhà':'cân nhắc mua'} ở ${esc(CELLS[p.pos].n)}…</div>`;
     else if(S.phase==='card')h+=`<div class="mut">${esc(p.name)} đang mở thẻ…</div>`;
     else if(S.phase==='pick')h+=`<div class="mut">${esc(p.name)} đang chọn: ${esc(S.pick.prompt)}…</div>`;
@@ -900,7 +919,7 @@ function render(left){
     return`<div class="pl ${q===p&&S.phase!=='over'?'cur':''} ${q.out?'out':''}"><img alt="" src="${avOf(q)}"><span class="nm"><i style="background:${q.color}"></i>${esc(q.name)}${q.id===NET.me?'<span class="tg">bạn</span>':q.bot?'<span class="tg">bot</span>':''}${q.jail?'<span class="tg">🔒 tù</span>':''}${q.free?`<span class="tg">ân xá ×${q.free}</span>`:''}${fxTags(q)}</span><span class="mut" style="font-size:12px">${props} ô</span><span class="m">${q.out?'phá sản':fm(q.money)}</span></div>`}).join('');
   // đất của tôi
   const my=Object.entries(S.own).filter(([i,o])=>o.o===NET.me).map(([i])=>+i).sort((a,b)=>a-b);
-  const stab=me.fx.stab&&!me.out?`<div class="mp" style="background:#3a1830"><span class="nm">🗡️ <b>Đâm sau lưng</b><br><span class="mut" style="font-size:12px">${me.fx.stab.armed?'Đã rút dao — sẽ cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao lúc nào cũng được, kể cả ngoài lượt.'}</span></span>${me.fx.stab.armed?'':'<button class="red" data-a="arm">Rút dao</button>'}</div>`:'';
+  const stab=me.fx.stab&&!me.out?`<div class="mp" style="background:#3a1830"><span class="nm">🗡️ <b>Đâm sau lưng</b><br><span class="mut" style="font-size:12px">${me.fx.stab.armed?'Đã rút dao — sẽ cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao lúc nào cũng được.'}</span></span>${me.fx.stab.armed?'':'<button class="red" data-a="arm">Rút dao</button>'}</div>`:'';
   $('mine').innerHTML=stab+(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
     const cs=mine&&canSell(NET.me,i);
     return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):'<span style="font-size:22px">🚆</span>'}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t!=='prop'?'nhà ga':o.lv===4?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<4?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
