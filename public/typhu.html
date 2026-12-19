@@ -303,7 +303,7 @@ CELLS.forEach((c,i)=>{c.i=i;
 });
 const DOCKS=CELLS.filter(c=>c.t==='dock').map(c=>c.i);
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
-const CO_PRICE=2500,CO_FEE=200,CO_EVERY=5;
+const CO_PRICE=2000,CO_FEE=200,CO_EVERY=5;
 const COMPANIES=[
   {slot:2,co:'tima',n:'Ti MA',ic:'💻',d:'Khách dừng chân: chủ chọn thu ngay 300, hoặc cho khách gieo 2 xúc xắc và trả tổng × 60.'},
   {slot:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 500, thắng vẫn trả 200.'},
@@ -1087,7 +1087,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ 3 ô cùng màu: tiền thuê đất trống ×2.</li><li>Mua đất xong có thể xây ngay từng ô (1–3 tầng rồi lên <b>khách sạn</b>), không cần đủ dãy. Mỗi lượt chỉ được thêm 1 bậc (mua đất hoặc xây 1 tầng).</li><li>Tiền phạt và tiền thưởng thay đổi theo ván: hạng thẻ (nhẹ 10%, vừa 25%, nặng 40%) × trung bình tiền của bàn × hệ số vòng (vòng 1–3: 0,5; 4–7: 1; 8–11: 1,5 và tính thêm 50% nhà đất; từ vòng 12: 2). Trước vòng 12, tiền phạt không vượt trung bình bàn. Người chưa có đất chỉ bị phạt tối đa 25% tiền mặt.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 2.500, mỗi 5 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty thắng ngay</b>. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 2.000, mỗi 5 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty thắng ngay</b>. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Thuế và tiền phạt vào <b>Bank</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
