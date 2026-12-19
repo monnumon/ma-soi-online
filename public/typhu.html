@@ -36,6 +36,7 @@ header h1{font-size:26px;color:var(--moon)}
 .cell.s1 .band{top:0;bottom:0;right:0;width:20%}.cell.s1{padding-right:22%}
 .cell.s2 .band{left:0;right:0;bottom:0;height:20%}.cell.s2{padding-bottom:22%}
 .cell.s3 .band{top:0;bottom:0;left:0;width:20%}.cell.s3{padding-left:22%}
+.cell.t-chance{background:#e5484d;color:#fff}.cell.t-chest{background:#2f9e5b;color:#fff}
 .cell.corner{background:#d8c9a0;font-size:clamp(8px,1.3vmin,13px)}.cell.corner .ic{font-size:2.6em}
 .cell .own{position:absolute;inset:0;border:3px solid var(--oc);border-radius:4px;pointer-events:none}
 .cell .hs{display:none}
@@ -297,7 +298,7 @@ const BASE=[
   P(6,'Đà Nẵng','🌉',0),P(6,'Hạ Long','⛰️',1),{...CH},P(6,'Phú Quốc','🏝️',2),{t:'dock',n:'Ga Hà Nội',ic:'🚆'},P(7,'Hải Phòng','🚢',0),{t:'tax',n:'Thuế xa xỉ',ic:'💎',rt:.40},P(7,'Hà Nội','🏛️',1),P(7,'TP. Hồ Chí Minh','🌆',2),
 ];
 // map rộng (tick "Map 8 người"): mỗi dãy thêm 1 ô đất → 48 ô
-const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm Đồng','🌸',3),P(3,'Bến Tre','🥥',3),P(4,'Hà Tĩnh','🌾',3),P(5,'Quy Nhơn','🐚',3),P(6,'Côn Đảo','🐢',3),P(7,'Bình Dương','🏭',3)];
+const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm Đồng','🌸',3),P(3,'Bến Tre','🥥',3),P(4,'Hà Tĩnh','🌾',3),P(5,'Quy Nhơn','🐚',3),P(6,'Côn Đảo','🐢',3),{...KV}];
 const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,40,55];
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
 const CO_PRICE=1000,CO_FEE=200,CO_EVERY=5;
@@ -341,7 +342,7 @@ const side=i=>i%L===0?-1:Math.floor(i/L);
 function paintCell(c){const d=$('c'+c.i);if(!d)return;
   const band=c.t==='prop'?`<span class="band" style="--c:${GROUPS[c.g].c}"></span>`:c.t==='co'?'<span class="band" style="--c:#c9a227"></span>':'';
   d.classList.toggle('co',c.t==='co');
-  const showIc=['co','dock','start','jail','fest','gojail'].includes(c.t);d.classList.toggle('noic',!showIc);
+  const showIc=['co','dock','start','jail','fest','gojail'].includes(c.t);d.classList.toggle('noic',!showIc);d.classList.toggle('t-chance',c.t==='chance');d.classList.toggle('t-chest',c.t==='chest');
   d.innerHTML=`${band}${showIc?`<span class="ic">${c.ic}</span>`:''}<span>${esc(c.n)}</span>${c.price?`<span class="pr">${fm(c.price)}</span>`:c.rt?`<span class="pr">-${c.rt*100}% TB</span>`:''}<span class="own" hidden></span><span class="hs"></span><span class="fx"></span>`}
 
 // ===================================================================
