@@ -243,6 +243,12 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 <script>if(typeof AVATARS==='undefined')document.write('<script src="avatars.js"><\/script>')</script>
 <script>
 'use strict';
+// Hẹn giờ chạy trong Web Worker: tab chủ phòng bị ẩn / thu nhỏ thì trình duyệt làm chậm setTimeout của trang
+// (tối đa 1 lần/giây, có khi 1 lần/phút) khiến cả phòng đi chậm. Hẹn giờ trong Worker không bị làm chậm như vậy.
+const WTIMER=(()=>{try{const w=new Worker(URL.createObjectURL(new Blob(['const t={};onmessage=e=>{const[k,id,ms]=e.data;if(k==="s")t[id]=setTimeout(()=>{delete t[id];postMessage(id)},ms);else{clearTimeout(t[id]);delete t[id]}}'],{type:'text/javascript'})));
+  let n=0;const cb=new Map();w.onmessage=e=>{const f=cb.get(e.data);cb.delete(e.data);if(f)f()};
+  return{set:(f,ms,...a)=>{const id=++n;cb.set(id,()=>f(...a));w.postMessage(['s',id,+ms||0]);return id},clr:id=>{if(cb.has(id)){cb.delete(id);w.postMessage(['c',id])}}}}catch(e){return null}})();
+const setTimeout=WTIMER?WTIMER.set:window.setTimeout.bind(window),clearTimeout=WTIMER?WTIMER.clr:window.clearTimeout.bind(window);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
