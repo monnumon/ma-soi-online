@@ -341,7 +341,8 @@ const side=i=>i%L===0?-1:Math.floor(i/L);
 function paintCell(c){const d=$('c'+c.i);if(!d)return;
   const band=c.t==='prop'?`<span class="band" style="--c:${GROUPS[c.g].c}"></span>`:c.t==='co'?'<span class="band" style="--c:#c9a227"></span>':'';
   d.classList.toggle('co',c.t==='co');
-  d.innerHTML=`${band}<span class="ic">${c.ic}</span><span>${esc(c.n)}</span>${c.price?`<span class="pr">${fm(c.price)}</span>`:c.rt?`<span class="pr">-${c.rt*100}% TB</span>`:''}<span class="own" hidden></span><span class="hs"></span><span class="fx"></span>`}
+  const showIc=['co','dock','start','jail','fest','gojail'].includes(c.t);d.classList.toggle('noic',!showIc);
+  d.innerHTML=`${band}${showIc?`<span class="ic">${c.ic}</span>`:''}<span>${esc(c.n)}</span>${c.price?`<span class="pr">${fm(c.price)}</span>`:c.rt?`<span class="pr">-${c.rt*100}% TB</span>`:''}<span class="own" hidden></span><span class="hs"></span><span class="fx"></span>`}
 
 // ===================================================================
 // THẺ BÀI
