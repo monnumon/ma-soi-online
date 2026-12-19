@@ -74,8 +74,17 @@ io.on('connection', sock => {
     cb && cb({ err: enter(r, d) });
   });
   sock.on('leave', () => leave(sock));
+  // khán giả: xem ván Cờ Tỷ Phú đang chơi (không có ghế, chỉ nhận trạng thái chủ phòng phát ra)
+  const unwatch = () => { const c = sock.data.watch; if (!c) return; sock.data.watch = null; sock.leave(c); sock.join('browse'); sock.emit('rooms', [...rooms.values()].map(info)); };
+  sock.on('watch', (d = {}, cb) => {
+    const r = rooms.get(clean(d.code, 4).toUpperCase());
+    if (!r || r.game !== 'typhu' || !r.playing) return cb && cb({ err: 'Phòng này không có ván đang chơi để xem.' });
+    if (sock.data.room) leave(sock); unwatch();
+    sock.data.watch = r.code; sock.leave('browse'); sock.join(r.code); io.to(r.host).emit('watcher'); cb && cb({});
+  });
+  sock.on('unwatch', unwatch);
   // chủ phòng đổi tùy chọn (vd. chế độ chơi) → mọi người trong phòng thấy
-  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong', cash: Math.max(1000, Math.min(1e7, Math.round(+d.cash) || 15000)), rounds: [0, 20, 30, 50].includes(+d.rounds) ? +d.rounds : 30, bots: Math.max(0, Math.min(7, Math.round(+d.bots) || 0)) }; sendRoom(r); });
+  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong', cash: Math.max(1000, Math.min(1e7, Math.round(+d.cash) || 15000)), rounds: [0, 20, 30, 50].includes(+d.rounds) ? +d.rounds : 30, bots: Math.max(0, Math.min(7, Math.round(+d.bots) || 0)), big: !!d.big }; sendRoom(r); });
   sock.on('ready', v => { const r = sock.data.room; if (!r || r.playing) return; const m = r.members.find(m => m.sid === sock.id); if (m) { m.ready = !!v; sendRoom(r); } });
   sock.on('start', (d = {}, cb) => {
     const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return cb && cb({ err: 'Chỉ chủ phòng được bắt đầu.' });
@@ -98,7 +107,7 @@ io.on('connection', sock => {
     for (const d of batch) { const sid = r.seats[d.to]; if (sid && d.raw) io.to(sid).volatile.emit('msg', { m: { raw: d.raw } }); }
   });
   sock.on('over', () => { const r = sock.data.room; if (!r || sock.id !== r.host) return; r.playing = false; r.members.forEach(m => m.ready = false); sendRoom(r); });
-  sock.on('disconnect', () => leave(sock));
+  sock.on('disconnect', () => { leave(sock); });
 });
 
 const PORT = process.env.PORT || 3000;
