@@ -281,7 +281,7 @@ const CELLS=[
   P(0,'Điện Biên','🏞️',0),{...KV},P(0,'Sơn La','🌄',1),P(0,'Hà Giang','🏔️',2),{t:'dock',n:'Ga Sài Gòn',ic:'🚆'},P(1,'Cao Bằng','💧',0),{...CH},P(1,'Lạng Sơn','🍑',1),P(1,'Thái Nguyên','🍵',2),
   {t:'jail',n:'Nhà giam',ic:'🔒',d:'Chỉ ghé thăm thì không sao.'},
   P(2,'Kon Tum','🌲',0),{t:'tax',n:'Thuế thu nhập',ic:'💸',rt:.25},P(2,'Gia Lai','🐘',1),P(2,'Đắk Lắk','☕',2),{t:'dock',n:'Ga Nha Trang',ic:'🚆'},P(3,'Cà Mau','🦀',0),{...KV},P(3,'An Giang','🌾',1),P(3,'Cần Thơ','🛶',2),
-  {t:'fest',n:'Lễ hội Tết',ic:'🧧',d:'Dừng ở đây nhận toàn bộ quỹ chung (tiền thuế và tiền phạt) làm lì xì.'},
+  {t:'fest',n:'Lễ hội Tết',ic:'🧧',d:'Dừng ở đây nhận toàn bộ tiền trong ngân hàng nhà nước (tiền thuế và tiền phạt) làm lì xì.'},
   P(4,'Thanh Hóa','🌊',0),{...CH},P(4,'Nghệ An','🌿',1),P(4,'Quảng Bình','🦇',2),{t:'dock',n:'Ga Vinh',ic:'🚆'},P(5,'Huế','🏯',0),P(5,'Hội An','🏮',1),{...KV},P(5,'Nha Trang','🏖️',2),
   {t:'gojail',n:'Bị bắt!',ic:'🚨',d:'Dừng ở đây là vào thẳng Nhà giam, không nhận tiền Xuất phát.'},
   P(6,'Đà Nẵng','🌉',0),P(6,'Hạ Long','⛰️',1),{...CH},P(6,'Phú Quốc','🏝️',2),{t:'dock',n:'Ga Hà Nội',ic:'🚆'},P(7,'Hải Phòng','🚢',0),{t:'tax',n:'Thuế xa xỉ',ic:'💎',rt:.40},P(7,'Hà Nội','🏛️',1),P(7,'TP. Hồ Chí Minh','🌆',2),
@@ -339,7 +339,7 @@ const CARDS={
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
     {x:'Nghỉ hè đi tắm biển: tới Nha Trang.',f:p=>moveTo(p,cellByName('Nha Trang'))},
     {x:'Vào Nam lập nghiệp: tới TP. Hồ Chí Minh.',f:p=>moveTo(p,cellByName('TP. Hồ Chí Minh'))},
-    {x:'Đánh rơi ví ở chợ Bến Thành: mất tiền vào quỹ chung (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Mất ${fm(v)}.`);payTo(p,null,v)}},
+    {x:'Đánh rơi ví ở chợ Bến Thành: mất tiền vào ngân hàng nhà nước (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Mất ${fm(v)}.`);payTo(p,null,v)}},
     {x:'Đi phượt cao nguyên đá: tới Hà Giang.',f:p=>moveTo(p,cellByName('Hà Giang'))},
     {n:'Kẻ chỉ điểm',x:'Chỉ định một người chơi khác vào tù.',
       f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai để tố giác.');
@@ -369,16 +369,16 @@ const CARDS={
   chest:[
     {x:'Trúng mùa cà phê Tây Nguyên (thưởng nhẹ).',f:p=>{const v=bonus(T_NHE);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
     {x:'Thắng giải thi nấu phở (thưởng vừa).',f:p=>{const v=bonus(T_VUA);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
-    {x:'Phạt nguội vì vượt đèn đỏ: nộp vào quỹ chung (phạt vừa).',f:p=>{const v=fine(p,T_VUA);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
+    {x:'Phạt nguội vì vượt đèn đỏ: nộp vào ngân hàng nhà nước (phạt vừa).',f:p=>{const v=fine(p,T_VUA);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
     {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn một khoản quà (nhẹ, chia đều).',f:p=>{const v=share(T_NHE);note(`Mỗi người tặng ${fm(v)}.`);for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
     {x:'Mời cả nhóm đi ăn lẩu: trả tiền cho mỗi người (nhẹ, chia đều).',f:p=>{const v=share(T_NHE);note(`Trả mỗi người ${fm(v)}.`);for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
     {x:'Bão đổ bộ miền Trung: sửa 250 mỗi tầng nhà, 1.000 mỗi khách sạn (nhân hệ số vòng).',f:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?1000:o.lv*250;if(t){t=dynAmt(0,p,t);note(`Tổng ${fm(t)}.`);payTo(p,null,t)}else log(`${p.name} không có nhà nào để sửa.`)}},
     {x:'Trúng vé số kiến thiết (thưởng nhẹ).',f:p=>{const v=bonus(T_NHE);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
-    {x:'Ủng hộ đồng bào vùng lũ: nộp vào quỹ chung (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
+    {x:'Ủng hộ đồng bào vùng lũ: nộp vào ngân hàng nhà nước (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
     {x:'Được thưởng Tết cuối năm (thưởng nặng).',f:p=>{const v=bonus(T_NANG);note(`Nhận ${fm(v)}.`);gain(p,v,'thẻ')}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
-    {x:'Đóng học phí cho con: nộp vào quỹ chung (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
-    {n:'Đen như chị Dậu',hold:1,x:'2 lần tới bạn được nhận tiền (từ bất kỳ nguồn nào) thì tiền đó mất trắng vào quỹ chung. Người trả vẫn phải trả đủ.',
+    {x:'Đóng học phí cho con: nộp vào ngân hàng nhà nước (phạt nhẹ).',f:p=>{const v=fine(p,T_NHE);note(`Nộp ${fm(v)}.`);payTo(p,null,v)}},
+    {n:'Đen như chị Dậu',hold:1,x:'2 lần tới bạn được nhận tiền (từ bất kỳ nguồn nào) thì tiền đó mất trắng vào ngân hàng nhà nước. Người trả vẫn phải trả đủ.',
       f:(p,k,t)=>{p.fx.dau={k,t,n:2}}},
     {n:'Dao 2 lưỡi',x:'Gieo 1 xúc xắc. Chẵn: phá 1 tầng nhà của một người khác do bạn chọn. Lẻ: tự phá 1 tầng nhà của bạn. Không có nhà để phá thì thẻ không có tác dụng.',
       f:p=>{const r=d6(),even=r%2===0,o=Object.keys(S.own).map(Number).filter(i=>S.own[i].lv>0&&(S.own[i].o!==p.id)===even);
@@ -438,10 +438,10 @@ function stepBack(p){const gid=GID;p.pos=(p.pos+N-3)%N;S.phase='moving';sync();M
 function gain(p,amt,why,src='bank'){
   if(p.out||amt<=0)return 0;
   const d=p.fx.dau;
-  if(d){S.pot+=amt;d.n--;if(src!=='bank')flow(src,'bank',amt);log(`🥀 ${p.name} đen như chị Dậu: mất trắng ${fm(amt)} (${why}) vào quỹ chung${d.n?`, còn ${d.n} lần`:''}.`);if(!d.n){useFx(p,'dau');log(`${p.name} đã hết vận đen.`)}return 0}
+  if(d){S.pot+=amt;d.n--;if(src!=='bank')flow(src,'bank',amt);log(`🥀 ${p.name} đen như chị Dậu: mất trắng ${fm(amt)} (${why}) vào ngân hàng nhà nước${d.n?`, còn ${d.n} lần`:''}.`);if(!d.n){useFx(p,'dau');log(`${p.name} đã hết vận đen.`)}return 0}
   p.money+=amt;flow(src,p.id,amt);return amt;
 }
-// trả tiền: to = người nhận | null (quỹ chung) | hàm nhận số tiền đã trả. Thiếu tiền thì tự bán nhà / đất; vẫn thiếu thì phá sản
+// trả tiền: to = người nhận | null (ngân hàng nhà nước) | hàm nhận số tiền đã trả. Thiếu tiền thì tự bán nhà / đất; vẫn thiếu thì phá sản
 function payTo(p,to,amt,why='tiền'){
   if(p.out||amt<=0)return 0;
   if(p.money<amt)liquidate(p,amt);
@@ -490,7 +490,7 @@ function toJail(p){p.pos=JAIL;p.jail=1;p.jailN=(p.jailN||0)+1;if(p===cur())S.aga
 
 // ---------- hiệu ứng trên ô đất (mắm tôm, phong tỏa, cò) ----------
 function releaseLock(i){const f=S.cfx[i],L=f.lock;delete f.lock;back(L);const o=S.own[i];
-  if(L.hold){if(o){log(`🚧 Hết phong tỏa ${CELLS[i].n}: trả ${fm(L.hold)} tiền tạm giữ cho ${S.players[o.o].name}.`);gain(S.players[o.o],L.hold,'tiền tạm giữ')}else{S.pot+=L.hold;log(`🚧 Hết phong tỏa ${CELLS[i].n}: ${fm(L.hold)} tiền tạm giữ vào quỹ chung.`)}}
+  if(L.hold){if(o){log(`🚧 Hết phong tỏa ${CELLS[i].n}: trả ${fm(L.hold)} tiền tạm giữ cho ${S.players[o.o].name}.`);gain(S.players[o.o],L.hold,'tiền tạm giữ')}else{S.pot+=L.hold;log(`🚧 Hết phong tỏa ${CELLS[i].n}: ${fm(L.hold)} tiền tạm giữ vào ngân hàng nhà nước.`)}}
   else log(`🚧 Hết phong tỏa ${CELLS[i].n}.`)}
 function endBroker(i){const f=S.cfx[i];back(f.broker);delete f.broker}
 function expireCells(p,all){for(const i in S.cfx){const f=S.cfx[i];
@@ -514,9 +514,9 @@ function payRent(p,i){
 }
 function payTax(p,c){
   const amt=fine(p,c.rt);if(active(p,'pheo')){const b=r10(amt*.1);log(`🍶 ${p.name} (Chí Phèo) không nộp ${c.n}, còn được ngân hàng đền ${fm(b)}.`);gain(p,b,'Chí Phèo');return}
-  log(`${p.name} nộp ${c.n} ${fm(amt)} vào quỹ chung.`);payTo(p,null,amt);
+  log(`${p.name} nộp ${c.n} ${fm(amt)} vào ngân hàng nhà nước.`);payTo(p,null,amt);
 }
-function festival(p){if(S.pot>0){const v=S.pot;S.pot=0;log(`🧧 ${p.name} nhận quỹ chung ${fm(v)}!`);gain(p,v,'quỹ chung')}else log(`${p.name} dự Lễ hội Tết, quỹ chung đang trống.`)}
+function festival(p){if(S.pot>0){const v=S.pot;S.pot=0;log(`🧧 ${p.name} nhận toàn bộ ${fm(v)} trong ngân hàng nhà nước!`);gain(p,v,'tiền ngân hàng nhà nước')}else log(`${p.name} dự Lễ hội Tết, ngân hàng nhà nước đang trống.`)}
 // người khác bị dời chỗ (Bỏ bùa): chỉ xử lý thuê, thuế, tù, Lễ hội
 function resolveOther(q){const c=CELLS[q.pos];
   if(c.price)payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q);else if(c.t==='fest')festival(q)}
@@ -729,7 +729,7 @@ function bankSVG(W){
 function placeBank(){const b=$('board');let k=$('bank');
   if(!k){k=document.createElement('div');k.id='bank';k.innerHTML='<div class="bs"></div><div class="bl"></div>';b.appendChild(k)}
   const bw=b.clientWidth,w=Math.round(bw*.16);if(k.dataset.w!=w){k.dataset.w=w;k.querySelector('.bs').innerHTML=bankSVG(w)}
-  k.querySelector('.bl').textContent='Quỹ chung '+fm(S?S.pot:0);
+  k.querySelector('.bl').textContent='Ngân hàng nhà nước '+fm(S?S.pot:0);
   k.style.left=(bw*.745-k.offsetWidth/2)+'px';k.style.top=(bw*.335-k.offsetHeight*.95)+'px'}
 function moneyPt(x){const sr=$('stage').getBoundingClientRect();let el=x==='bank'?$('bank').querySelector('svg'):$('tok'+x);
   if(!el||el.closest('[hidden]')||!el.getBoundingClientRect().width)return{x:sr.width/2,y:sr.height/2};
@@ -911,7 +911,7 @@ function cellInfo(i){
   else if(c.t==='dock')h+=`<p class="mut">Giá ${fm(c.price)}. Tiền thuê theo số nhà ga cùng chủ: ${DOCK_RENT.map(fm).join(' / ')}.</p>`;
   else if(c.t==='chance')h+='<p class="mut">Rút một thẻ Cơ hội: đi tới đâu đó, hoặc thẻ đặc biệt để chơi khăm người khác (xem Luật chơi).</p>';
   else if(c.t==='chest')h+='<p class="mut">Rút một Khí vận: được, mất tiền, hoặc thẻ đặc biệt (xem Luật chơi).</p>';
-  else if(c.t==='tax')h+=`<p class="mut">Phạt ${TIER_N[c.rt]}: ${c.rt*100}% trung bình bàn × hệ số vòng (hiện khoảng ${fm(fine(null,c.rt))}). Tiền vào quỹ chung. Ai dừng ở Lễ hội Tết sẽ nhận cả quỹ.</p>`;
+  else if(c.t==='tax')h+=`<p class="mut">Phạt ${TIER_N[c.rt]}: ${c.rt*100}% trung bình bàn × hệ số vòng (hiện khoảng ${fm(fine(null,c.rt))}). Tiền vào ngân hàng nhà nước. Ai dừng ở Lễ hội Tết sẽ nhận cả quỹ.</p>`;
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt (tăng dần theo số lần vào tù), dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
   if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
@@ -930,7 +930,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ 3 ô cùng màu: tiền thuê đất trống ×2.</li><li>Mua đất xong có thể xây ngay từng ô (1–3 tầng rồi lên <b>khách sạn</b>), không cần đủ dãy. Mỗi lượt chỉ được thêm 1 bậc (mua đất hoặc xây 1 tầng).</li><li>Tiền phạt và tiền thưởng thay đổi theo ván: hạng thẻ (nhẹ 10%, vừa 25%, nặng 40%) × trung bình tiền của bàn × hệ số vòng (vòng 1–3: 0,5; 4–7: 1; 8–11: 1,5 và tính thêm 50% nhà đất; từ vòng 12: 2). Trước vòng 12, tiền phạt không vượt trung bình bàn. Người chưa có đất chỉ bị phạt tối đa 25% tiền mặt.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Thuế và tiền phạt vào <b>quỹ chung</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
+<li>Thuế và tiền phạt vào <b>ngân hàng nhà nước</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
 <li>Gieo đôi được gieo tiếp; đôi 3 lần liền thì vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt).</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
