@@ -389,9 +389,9 @@ const CARDS={
           v=>{const ow=S.players[S.own[v].o];S.own[v].lv--;log(`🔪 ${p.name} phá 1 tầng nhà ${ow===p?'của chính mình':'của '+ow.name} ở ${CELLS[v].n}.`)})}},
     {n:'Free Trip',hold:1,x:'Lượt tới của bạn: dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
       f:(p,k,t)=>hold(p,'trip',k,t)},
-    {n:'Vua cá độ',x:`Cả bàn cùng gieo 1 xúc xắc. Ai ra số nhỏ hơn bạn phải nộp cho bạn {v}.`,amt:()=>share(T_VUA),
-      f:(p,k,t,VUA_CA_DO)=>{const me=d6(),res=[`${p.name} ${me}`];for(const q of alive())if(q!==p){const r=d6();res.push(`${q.name} ${r}`);if(r<me){log(`🎲 ${q.name} ra ${r} < ${me}, nộp ${fm(VUA_CA_DO)} cho ${p.name}.`);payTo(q,p,VUA_CA_DO,'cá độ')}}
-        note('Kết quả: '+res.join(' · '))}},
+    {n:'Vua cá độ',x:`Lần lượt từng người gieo 1 xúc xắc, bắt đầu từ bạn, theo chiều kim đồng hồ. Ai ra số nhỏ hơn số của bạn phải nộp ngay cho bạn {v}.`,amt:()=>share(T_VUA),
+      f:(p,k,t,VUA_CA_DO)=>{const n=S.players.length,order=[];for(let j=0;j<n;j++){const q=S.players[(p.id+j)%n];if(!q.out)order.push(q.id)}
+        S.bet={pid:p.id,v:VUA_CA_DO,order,i:0,base:null,res:[],wait:false};S.phase='bet';return 'pick'}},
   ],
 };
 const CARD_IC={chance:['🏁','🚆','🧧','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄'],
@@ -586,6 +586,7 @@ function act(pid,a,arg){
   const p=S.players[pid];if(!p||p.out)return;
   if(a==='rps')return rpsPick(pid,arg);
   if(a==='arm'){if(p.fx.stab&&!p.fx.stab.armed){p.fx.stab.armed=true;sync()}return}   // rút dao: làm được cả ngoài lượt
+  if(a==='bet')return betRoll(pid);
   if(S.turn!==pid)return;
   if(a==='pick'&&S.phase==='pick'&&S.pick&&S.pick.pid===pid&&S.pick.opts.some(o=>o.v===+arg)){
     const fn=PICK.fn;PICK=null;S.pick=null;S.phase='landing';
@@ -594,7 +595,7 @@ function act(pid,a,arg){
   }
   if(a==='roll'&&S.phase==='roll'){
     const d1=d6(),d2=d6(),dbl=d1===d2;
-    S.dice=[d1,d2];S.dseq++;S.card=null;S.built=false;
+    S.dice=[d1,d2];S.dseq++;S.one=false;S.card=null;S.built=false;
     if(p.jail){
       if(dbl){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${d1}-${d2}: đôi, được ra tù!`);return moveBy(p,d1+d2,DICE_MS),sync()}
       if(p.jail>=3){log(`🎲 ${p.name} gieo ${d1}-${d2}: hết 3 lượt, nộp phạt ${fm(bailOf(p))} để ra tù.`);payTo(p,null,bailOf(p));if(p.out)return finish(p);p.jail=0;S.again=false;return moveBy(p,d1+d2,DICE_MS),sync()}
@@ -619,6 +620,19 @@ function act(pid,a,arg){
   if(a==='end'&&S.phase==='end')return endTurn();
 }
 
+// ---------- Vua cá độ: gieo lần lượt ----------
+const BET_MS=10000;
+function betRoll(pid){const B=S.bet;if(S.phase!=='bet'||!B||B.wait||B.order[B.i]!==pid)return;
+  const q=S.players[pid],h=S.players[B.pid],r=d6();S.dice=[r,r];S.dseq++;S.one=true;B.wait=true;B.last=r;sync();
+  const gid=GID;setTimeout(()=>{if(gid!==GID||S.phase!=='bet')return;
+    if(B.i===0){B.base=r;log(`🎲 ${h.name} (Vua cá độ) gieo được ${r}.`)}
+    else if(r<B.base){log(`🎲 ${q.name} ra ${r} < ${B.base}, nộp ${fm(B.v)} cho ${h.name}.`);payTo(q,h,B.v,'cá độ')}
+    else log(`🎲 ${q.name} ra ${r} ≥ ${B.base}, thoát.`);
+    B.res.push(`${q.name} ${r}`);B.i++;
+    while(B.i<B.order.length&&S.players[B.order[B.i]].out)B.i++;
+    if(S.phase==='over')return;
+    if(B.i>=B.order.length){note('Kết quả: '+B.res.join(' · '));S.bet=null;S.phase='landing';return finish(h)}
+    B.wait=false;sync()},DICE_MS+500)}
 // ---------- bot (và người chơi online hết giờ) ----------
 function botAct(p){
   if(!S||S.phase==='over'||cur()!==p)return;
@@ -663,6 +677,8 @@ function pump(){
   if(S.phase==='rps'){const R=S.rps;if(R.wait)return;const bot=R.alive.some(id=>!(id in RPS)&&S.players[id].bot);
     T=setTimeout(rpsTick,bot?Math.min(700,Math.max(0,deadline-Date.now())):Math.max(0,deadline-Date.now()));return}
   const p=cur(),gid=GID;
+  if(S.phase==='bet'){const B=S.bet;if(!B||B.wait)return;const id=B.order[B.i],q=S.players[id];
+    T=setTimeout(()=>{if(gid===GID)betRoll(id)},q.bot?900:Math.max(0,deadline-Date.now()));return}
   if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?4000:Math.max(0,deadline-Date.now()));return}
   if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?450:S.phase==='pick'?1100:S.phase==='card'?2200:650);
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
@@ -670,7 +686,7 @@ function pump(){
 
 // đồng bộ: vẽ lại + gửi trạng thái cho máy khách + hẹn giờ
 function sync(){
-  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0);if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:TURN_MS)}
+  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0)+'|'+(S.bet?S.bet.i:'');if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:S.phase==='bet'?BET_MS:TURN_MS)}
   render(deadline-Date.now());
   if(NET.mode==='host')NET.all({t:'st',s:S,left:deadline-Date.now()});
   pump();
@@ -859,7 +875,12 @@ function render(left){
     h+=`<div id="turnInfo"><img alt="" src="${avOf(p)}">Lượt của ${mine?'<b style="color:var(--moon)">bạn</b>':esc(p.name)}${p.jail?' · đang ở tù':''}</div>`;
     renderCard();
     let ac='';
-    if(mine){
+    if(S.phase==='bet'){const B=S.bet,hd=S.players[B.pid],rid=B.order[B.i],rq=S.players[rid];
+      h+=`<div><b style="color:var(--moon)">🎲 Vua cá độ · ${fm(B.v)}</b><br><span class="mut">${B.base==null?`${esc(hd.name)} gieo trước`:`Số của ${esc(hd.name)}: <b>${B.base}</b> · ai ra nhỏ hơn phải nộp`}</span>${B.res.length?`<br><span class="mut">${esc(B.res.join(' · '))}</span>`:''}</div>`;
+      if(B.wait)h+=`<div class="mut">${esc(rq.name)} ra <b>${B.last}</b>…</div>`;
+      else if(rid===NET.me)ac+=`<button class="pri" data-a="bet">Gieo xúc xắc</button>`;
+      else h+=`<div class="mut">Chờ ${esc(rq.name)} gieo…</div>`}
+    else if(mine){
       if(S.phase==='roll'){ac+=`<button class="pri" data-a="roll">${p.jail?'Gieo tìm đôi':'Gieo xúc xắc'}</button>`;
         if(p.jail)ac+=`<button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>Nộp ${fm(bailOf(me))} ra tù</button>`+(me.free?`<button data-a="pass">Dùng thẻ ân xá</button>`:'')}
       else if(S.phase==='buy')h+=buyPanel(me);
@@ -873,6 +894,7 @@ function render(left){
   }
   $('hudInfo').innerHTML=h;
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
+  $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
   $('plist').innerHTML=S.players.filter(q=>q.id!==NET.me).map(q=>{const props=Object.values(S.own).filter(o=>o.o===q.id).length;
     return`<div class="pl ${q===p&&S.phase!=='over'?'cur':''} ${q.out?'out':''}"><img alt="" src="${avOf(q)}"><span class="nm"><i style="background:${q.color}"></i>${esc(q.name)}${q.id===NET.me?'<span class="tg">bạn</span>':q.bot?'<span class="tg">bot</span>':''}${q.jail?'<span class="tg">🔒 tù</span>':''}${q.free?`<span class="tg">ân xá ×${q.free}</span>`:''}${fxTags(q)}</span><span class="mut" style="font-size:12px">${props} ô</span><span class="m">${q.out?'phá sản':fm(q.money)}</span></div>`}).join('');
@@ -896,7 +918,7 @@ function render(left){
   if(S.phase!=='over')render.shownOver=false;
 }
 setInterval(()=>{if(!S||S.phase!=='card')return;const t=Math.max(0,Math.ceil((localDeadline-performance.now())/1000))+'s';document.querySelectorAll('.cpt2').forEach(e=>e.textContent=t)},250);
-setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps'&&S.phase!=='card')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
+setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps'&&S.phase!=='card'&&S.phase!=='bet')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
 addEventListener('resize',()=>{fitBoard();S&&render(localDeadline-performance.now())});
 
 $('stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('stabs').children)x.classList.toggle('on',x===b);for(const k of ['pl','log'])$('pane-'+k).hidden=k!==b.dataset.tab};
