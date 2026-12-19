@@ -711,7 +711,7 @@ function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||R.wait||!RPS_K.include
   const show=R.alive.map(id=>`${S.players[id].name} ${RPS_ICON[picks[id]]}`).join(' · ');
   if(kinds.length!==2){R.last={picks,text:'Hòa! Ra lại nào.'};log(`✊ Oẳn tù tì: ${show} → hòa.`)}
   else{const w=RPS_BEAT[kinds[0]]===kinds[1]?kinds[0]:kinds[1];R.alive=R.alive.filter(id=>picks[id]===w);
-    R.last={picks,text:R.alive.length>1?`${RPS_NAME[w]} thắng! ${R.alive.map(id=>S.players[id].name).join(', ')} ra tiếp.`:`${S.players[R.alive[0]].name} thắng, được đi trước!`};
+    R.last={picks,text:R.alive.length>1?`${RPS_NAME[w]} thắng! ${R.alive.map(id=>S.players[id].name).join(', ')} ra tiếp.`:R.duel!=null?`${S.players[R.alive[0]].name} thắng! 🦵 ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua: lượt tiếp theo chỉ được dùng 1 xúc xắc.`:`${S.players[R.alive[0]].name} thắng, được đi trước!`};
     log(`✊ Oẳn tù tì: ${show} → ${RPS_NAME[w]} thắng.`)}
   sync();const gid=GID;
   setTimeout(()=>{if(gid!==GID||S.phase!=='rps')return;R.wait=false;R.round++;
