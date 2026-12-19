@@ -584,13 +584,12 @@ function land(p){
 function testDraw(t,k){const p=S.players[NET.me];if(NET.mode!=='local'||S.turn!==NET.me||!['roll','end'].includes(S.phase))return false;
   const card=CARDS[t][k];DECK[t]=DECK[t].filter(x=>x!==k);if(!card.hold)DECK[t].push(k);
   for(const q of S.players)if(q.fx){for(const n in q.fx)if(q.fx[n]&&q.fx[n].k===k&&q.fx[n].t===t)return false}
-  S.testRoll=S.phase==='roll';
   const v=card.amt?card.amt(p):null,x=v===0&&card.x0?card.x0:card.x.replace('{v}',fm(v||0));
   S.cseq=(S.cseq||0)+1;S.card={id:S.cseq,t,n:card.n||'',x,r:'',ic:CARD_IC[t][k]||'🎴',wait:true,k,v};S.phase='card';sync();return true}
 function testMenu(){const ok=S&&S.turn===NET.me&&['roll','end'].includes(S.phase);
   const one=(t,c,k)=>`<button class="tcb ${c.n?'sp':''}" data-tc="${t}:${k}"><span>${CARD_IC[t][k]||'🎴'}</span>${esc(c.n||c.x.replace('{v}','…').slice(0,40))}</button>`;
   const list=t=>CARDS[t].map((c,k)=>c.n?one(t,c,k):'').join('')+CARDS[t].map((c,k)=>c.n?'':one(t,c,k)).join('');
-  modal(`<h2>🧪 Test thẻ</h2><p class="mut">${ok?'Bấm một thẻ để rút ngay thẻ đó (không di chuyển quân). Viền vàng là thẻ Hỗn loạn.':'Chờ tới lượt bạn (lúc gieo xúc xắc hoặc kết thúc lượt) rồi mở lại.'}</p>
+  modal(`<h2>🧪 Test thẻ</h2><p class="mut">${ok?'Bấm một thẻ để rút ngay thẻ đó (không di chuyển quân). Rút xong coi như đã đi lượt này. Viền vàng là thẻ Hỗn loạn.':'Chờ tới lượt bạn (lúc gieo xúc xắc hoặc kết thúc lượt) rồi mở lại.'}</p>
   <h3>Cơ hội</h3><div class="tcl">${list('chance')}</div><h3>Khí vận</h3><div class="tcl">${list('chest')}</div><div class="row"><button data-a="close" style="flex:1">Đóng</button></div>`)}
 $('testBtn').onclick=testMenu;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b)return;const [t,k]=b.dataset.tc.split(':');
@@ -606,7 +605,7 @@ function finish(p){
   if(S.phase==='over')return;
   if(p.out){S.phase='end';sync();return endTurn()}
   if(S.jail3){S.jail3=false;if(!p.jail){log(`🎲 ${p.name} đi liên tiếp 3 lần — vào tù!`);toJail(p)}}
-  S.phase=(S.again||S.testRoll)&&!p.jail?'roll':'end';S.testRoll=false;
+  S.phase=S.again&&!p.jail?'roll':'end';
   if(S.phase==='roll'&&S.again)log(`${p.name} gieo được ${S.dice[0]===S.dice[1]?'đôi':'cặp 1-6'} — gieo tiếp!`);
   sync();
 }
@@ -762,7 +761,7 @@ function heldCards(me){const f=me.fx||{},L=[],myRoll=S.turn===me.id&&S.phase==='
   return L}
 function renderOrder(){const el=$('order');if(!S||S.first==null){el.hidden=true;return}el.hidden=false;
   const n=S.players.length,f=S.first||0,ids=Array.from({length:n},(_,k)=>(f+k)%n);
-  el.innerHTML=`<div class="oh">Thứ tự lượt</div><div class="or">${ids.map((id,k)=>{const q=S.players[id];return`${k?'<span class="oa">›</span>':''}<div class="ob ${id===S.turn&&S.phase!=='over'?'on':''} ${q.out?'out':''}" style="--pc:${q.color}"><img alt="" src="${avOf(q)}"><span>${esc(id===NET.me?'Bạn':q.name)}</span></div>`}).join('')}</div>`}
+  el.innerHTML=`<div class="or">${ids.map((id,k)=>{const q=S.players[id];return`${k?'<span class="oa">›</span>':''}<div class="ob ${id===S.turn&&S.phase!=='over'?'on':''} ${q.out?'out':''}" style="--pc:${q.color}"><img alt="" src="${avOf(q)}"><span>${esc(id===NET.me?'Bạn':q.name)}</span></div>`}).join('')}</div>`}
 function renderMyCards(me){const L=me&&!me.out?heldCards(me):[];
   $('stabs').querySelector('[data-tab="cards"]').innerHTML='🃏 Thẻ của tôi'+(L.length?` <span class="cnt">${L.length}</span>`:'');
   $('mycards').innerHTML=L.length?L.map(c=>`<div class="hc ${c[4]?'ok':''}" data-hc="${c[0]}"><span class="hi">${c[1]}</span><span><div class="hn">${esc(c[2])}</div><div class="hs2">${esc(c[3])}</div></span></div>`).join(''):'<p class="mut" style="margin:10px">Bạn chưa giữ thẻ nào.</p>'}
