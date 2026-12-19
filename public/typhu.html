@@ -137,6 +137,7 @@ header h1{font-size:26px;color:var(--moon)}
 #mePanel.bump .mm{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18)}}
 /* ngân hàng 3D */
 #bank{position:absolute;pointer-events:none;transform-origin:50% 100%;transform:rotateZ(-45deg) rotateX(-50deg);z-index:4;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.5))}
+#bank .bq{margin-top:2px;background:#5a1420;color:#ffe2a8;border-radius:999px;padding:0 8px;font-weight:700;font-size:calc(var(--fs,9px)*.95);white-space:nowrap}
 #bank .bl{margin-top:-4px;background:#1b2350;color:#ffd34a;border:2px solid #ffd34a;border-radius:999px;padding:1px 10px;font-weight:800;font-size:calc(var(--fs,9px)*1.25);white-space:nowrap}
 #bank.pulse svg{animation:bump .5s}
 /* tiền bay */
@@ -820,9 +821,9 @@ function bankSVG(W){
   for(let j=0;j<3;j++)g+=`<ellipse cx="${(cxp+W*.08).toFixed(1)}" cy="${(cyp+W*.03-j*W*.018).toFixed(1)}" rx="${(W*.045).toFixed(1)}" ry="${(W*.02).toFixed(1)}" fill="${j===2?'#ffe27a':'#e8b21e'}" stroke="#9a6a00" stroke-width="1"/>`;
   return`<svg viewBox="0 0 ${W} ${H.toFixed(1)}" width="${W}" height="${H.toFixed(0)}">${g}</svg>`}
 function placeBank(){const b=$('board');let k=$('bank');
-  if(!k){k=document.createElement('div');k.id='bank';k.innerHTML='<div class="bs"></div><div class="bl"></div>';b.appendChild(k)}
+  if(!k){k=document.createElement('div');k.id='bank';k.innerHTML='<div class="bs"></div><div class="bl"></div><div class="bq"></div>';b.appendChild(k)}
   const bw=b.clientWidth,w=Math.round(bw*.16);if(k.dataset.w!=w){k.dataset.w=w;k.querySelector('.bs').innerHTML=bankSVG(w)}
-  k.querySelector('.bl').textContent='Bank '+fm(S?S.pot:0);
+  k.querySelector('.bl').textContent='Bank '+fm(S?S.bankIn||0:0);k.querySelector('.bq').textContent='🧧 Quỹ Tết '+fm(S?S.pot:0);
   k.style.left=(bw*.745-k.offsetWidth/2)+'px';k.style.top=(bw*.335-k.offsetHeight*.95)+'px'}
 function moneyPt(x){const sr=$('stage').getBoundingClientRect();let el=x==='bank'?$('bank').querySelector('svg'):$('tok'+x);
   if(!el||el.closest('[hidden]')||!el.getBoundingClientRect().width)return{x:sr.width/2,y:sr.height/2};
