@@ -25,7 +25,8 @@ let listT = null;
 function pushList() { if (listT) return; listT = setTimeout(() => { listT = null; io.to('browse').emit('rooms', [...rooms.values()].map(info)); }, 100); }
 function blocked(r) {
   const min = GAMES[r.game].min;
-  if (r.members.length < min) return `Cần ít nhất ${min} người (đang có ${r.members.length}).`;
+  const bots = r.game === 'typhu' && r.opt ? Math.min(r.opt.bots || 0, GAMES[r.game].max - r.members.length) : 0;
+  if (r.members.length + bots < min) return `Cần ít nhất ${min} người (đang có ${r.members.length}${bots ? ` + ${bots} bot` : ''}).${r.game === 'typhu' ? ' Có thể tick Thêm bot.' : ''}`;
   const nr = r.members.filter(m => m.sid !== r.host && !m.ready).length;
   return nr ? `Đang chờ ${nr} người sẵn sàng.` : null;
 }
@@ -74,7 +75,7 @@ io.on('connection', sock => {
   });
   sock.on('leave', () => leave(sock));
   // chủ phòng đổi tùy chọn (vd. chế độ chơi) → mọi người trong phòng thấy
-  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong' }; sendRoom(r); });
+  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong', cash: Math.max(1000, Math.min(1e7, Math.round(+d.cash) || 15000)), rounds: [0, 20, 30, 50].includes(+d.rounds) ? +d.rounds : 30, bots: Math.max(0, Math.min(7, Math.round(+d.bots) || 0)) }; sendRoom(r); });
   sock.on('ready', v => { const r = sock.data.room; if (!r || r.playing) return; const m = r.members.find(m => m.sid === sock.id); if (m) { m.ready = !!v; sendRoom(r); } });
   sock.on('start', (d = {}, cb) => {
     const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return cb && cb({ err: 'Chỉ chủ phòng được bắt đầu.' });

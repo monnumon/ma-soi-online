@@ -176,6 +176,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .avpick button.on{outline:3px solid var(--moon);background:#2d3870}
 .avpick img{width:56px;height:62px}
 .sec{font-size:17px;margin:12px 0 6px}
+.setup{background:rgba(255,255,255,.04);border-radius:12px;padding:2px 10px;margin:6px 0}.setup .row{margin:8px 0}.ck[hidden]{display:none}.ck{display:flex;align-items:center;gap:6px;cursor:pointer}.ck input{width:18px;height:18px}.setup :disabled{opacity:.7}
 #roomList{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto;margin-bottom:6px}
 .rm{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:10px;padding:7px 10px}
 .rm .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
@@ -222,17 +223,17 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
         <div class="row"><input id="invite" readonly style="flex:1;font-size:13px" aria-label="Link mời"><button type="button" id="copyInv">Sao chép link</button></div>
-        <div class="row" style="margin:6px 0"><label for="rmode">Chế độ</label><select id="rmode" style="flex:1"><option value="thuong">Thường (luật cơ bản)</option><option value="honloan">Hỗn loạn (thêm thẻ đặc biệt)</option></select></div>
+        <div id="setupSlot"></div>
         <p id="rInfo" class="mut" style="margin:4px 0"></p>
         <div class="row"><button class="pri" id="readyBtn" style="flex:1">Sẵn sàng</button><button class="pri" id="netStart" style="flex:1">Bắt đầu ván online</button><button id="leaveRoom">Rời phòng</button></div></div>
       <p id="netErr" style="color:var(--blood);margin:2px 0;min-height:1.2em"></p>
-      <h3 class="sec">Chơi với bot</h3>
+      <h3 class="sec" id="offHead">Chơi với bot (không cần mạng)</h3>
     </div>
-    <div class="row"><label for="nb">Số bot</label><select id="nb"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select>
-      <label for="cash">Vốn</label><input id="cash" type="number" inputmode="numeric" min="1000" max="10000000" step="500" value="15000" style="width:130px">
-      <label for="mode">Chế độ</label><select id="mode"><option value="thuong">Thường</option><option value="honloan">Hỗn loạn</option></select>
-      <label for="rounds">Số vòng</label><select id="rounds"><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option><option value="0">Không giới hạn</option></select></div>
-    <div class="row"><button class="pri" id="start" style="flex:1">Bắt đầu</button></div>
+    <div id="setup" class="setup">
+      <div class="row"><label for="mode">Chế độ</label><select id="mode"><option value="thuong">Thường (luật cơ bản)</option><option value="honloan">Hỗn loạn (thẻ đặc biệt)</option></select><label for="cash">Vốn</label><input id="cash" type="number" inputmode="numeric" min="1000" max="10000000" step="500" value="15000" style="width:130px"><label for="rounds">Số vòng</label><select id="rounds"><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option><option value="0">Không giới hạn</option></select></div>
+      <div class="row"><label class="ck" hidden><input type="checkbox" id="useBot"> Thêm bot</label><label for="nb">Số bot</label><select id="nb"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select><span class="mut" id="botNote"></span></div>
+    </div>
+    <div class="row" id="offRow"><button class="pri" id="start" style="flex:1">Chơi với bot</button></div>
   </div>
 </div>
 <div class="ov" id="modal" hidden><div class="box" id="mbox"></div></div>
@@ -938,15 +939,18 @@ const saveName=()=>{try{localStorage.setItem('game-nm',myName())}catch(e){}};$('
 const cashUI=()=>{const v=Math.round(+$('cash').value||15000);return Math.min(10000000,Math.max(1000,v))};
 try{const c=localStorage.getItem('typhu-cash');if(c)$('cash').value=c}catch(e){}
 $('cash').onchange=()=>{$('cash').value=cashUI();try{localStorage.setItem('typhu-cash',cashUI())}catch(e){}};
-const optsFromUI=()=>({cash:cashUI(),rounds:+$('rounds').value,mode:$('mode').value});
+const optsFromUI=()=>({cash:cashUI(),rounds:+$('rounds').value,mode:$('mode').value,bots:$('useBot').checked?+$('nb').value:0});
+$('useBot').onchange=()=>{if(!$('useBot').closest('#netRoom'))return;$('nb').disabled=!$('useBot').checked||$('useBot').disabled;window.onSetup&&onSetup()};
+for(const k of ['mode','cash','rounds','nb'])$(k).addEventListener('change',()=>window.onSetup&&onSetup());
+const botSeats=(n,taken)=>{const ns=shuffle(NAMES.filter(x=>!taken.some(t=>t.name===x))),avs=shuffle(AVATARS.map(a=>a.id).filter(a=>!taken.some(t=>t.avatar===a)));
+  return Array.from({length:n},(_,i)=>({name:ns[i%ns.length],avatar:avs[i%avs.length]||'shiba',bot:true}))};
 try{const m=localStorage.getItem('typhu-mode');if(m)$('mode').value=m}catch(e){}
 $('mode').onchange=()=>{try{localStorage.setItem('typhu-mode',$('mode').value)}catch(e){}};
 
 function startLocal(){
   NET.mode='local';NET.me=0;$('lobby').hidden=true;$('lobbyBtn').hidden=false;closeModal();
-  const ns=shuffle(NAMES.filter(n=>n!==myName())),avs=shuffle(AVATARS.map(a=>a.id).filter(a=>a!==myAvatar));
-  const seats=[{name:myName(),avatar:myAvatar}];for(let i=0;i<+$('nb').value;i++)seats.push({name:ns[i],avatar:avs[i%avs.length],bot:true});
-  newGame(seats,optsFromUI());
+  const me=[{name:myName(),avatar:myAvatar}];
+  newGame(me.concat(botSeats(Math.max(1,+$('nb').value),me)),optsFromUI());
 }
 let lastSeats=null;
 function startLocalOrHost(){if(NET.mode==='local')startLocal();else if(NET.mode==='host'){toLobby()}}
@@ -978,11 +982,15 @@ $('lobbyBtn').onclick=()=>{if(NET.mode==='local'&&S&&S.phase!=='over'&&!confirm(
   $('joinf').onsubmit=e=>{e.preventDefault();join($('rc').value)};
   $('roomList').onclick=e=>{const c=e.target.closest('button[data-code]');if(!c)return;if(c.dataset.game==='masoi'){saveName();location.href='/room/'+c.dataset.code;return}join(c.dataset.code)};
   $('readyBtn').onclick=()=>sock.emit('ready',!(room&&room.meReady));
-  $('rmode').onchange=()=>sock.emit('opt',{mode:$('rmode').value});
-  $('netStart').onclick=()=>sock.emit('start',{opt:{...optsFromUI(),mode:$('rmode').value}},r=>err(r&&r.err));
+  window.onSetup=()=>{if(room&&room.amHost&&!room.playing)sock.emit('opt',optsFromUI())};
+  // khối thiết lập: trong phòng thì nằm trong phòng (chủ phòng chỉnh, người khác chỉ xem), ngoài phòng thì dùng cho chơi với bot
+  const placeSetup=inRoom=>{const st=$('setup');$('useBot').parentNode.hidden=!inRoom;
+    if(inRoom)$('setupSlot').appendChild(st);else $('offRow').before(st);$('offHead').hidden=$('offRow').hidden=inRoom};
+  $('netStart').onclick=()=>sock.emit('start',{opt:optsFromUI()},r=>err(r&&r.err));
+  const setLock=v=>{for(const k of ['mode','cash','rounds','useBot'])$(k).disabled=v;$('nb').disabled=v||!$('useBot').checked};
   $('leaveRoom').onclick=()=>{sock.emit('leave');room=null;showRooms()};
   $('copyInv').onclick=()=>{$('invite').select();try{navigator.clipboard.writeText($('invite').value)}catch(e){document.execCommand('copy')}$('copyInv').textContent='Đã chép!';setTimeout(()=>$('copyInv').textContent='Sao chép link',1500)};
-  function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;try{history.replaceState(null,'','/typhu')}catch(e){}}
+  function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;placeSetup(false);setLock(false);try{history.replaceState(null,'','/typhu')}catch(e){}}
   sock.on('rooms',list=>{const el=$('roomList');
     el.innerHTML=list.length?list.map(r=>{const full=r.count>=r.max;return`<div class="rm"><span class="tag2">${r.game==='typhu'?(r.mode==='honloan'?'🔥 Cờ Tỷ Phú hỗn loạn':'🎲 Cờ Tỷ Phú'):'🐺 Ma Sói'}</span><span class="nm">${esc(r.name)}</span><span style="color:var(--moon)">${r.count}/${r.max}</span>
       <span class="tag2 ${r.playing?'play':'ok'}">${r.playing?'Đang chơi':full?'Đầy':'Đang chờ'}</span><button data-code="${esc(r.code)}" data-game="${r.game||'masoi'}" ${r.playing||full?'disabled':''}>Vào</button></div>`}).join(''):'<p class="mut">Chưa có phòng nào — hãy tạo phòng đầu tiên!</p>'});
@@ -994,15 +1002,21 @@ $('lobbyBtn').onclick=()=>{if(NET.mode==='local'&&S&&S.phase!=='over'&&!confirm(
     $('members').innerHTML=r.members.map(m=>`<div class="mb"><img alt="" src="${avURL(m.avatar,'#3d7bf0')}"><b>${esc(m.name)}</b>${m.host?'<span class="tag2">Chủ phòng</span>':m.ready?'<span class="tag2 ok">Sẵn sàng</span>':'<span class="tag2">Chưa sẵn sàng</span>'}</div>`).join('');
     $('readyBtn').hidden=r.amHost;$('readyBtn').textContent=r.meReady?'Huỷ sẵn sàng':'Sẵn sàng';
     $('netStart').hidden=!r.amHost;$('netStart').disabled=!!r.blocked;
-    const md=(r.opt&&r.opt.mode)||'thuong';$('rmode').value=md;$('rmode').disabled=!r.amHost;
-    $('rInfo').textContent=r.playing?'Ván đang diễn ra…':r.amHost?(r.blocked||'Mọi người đã sẵn sàng — bấm Bắt đầu ván online! (Vốn và số vòng lấy theo mục bên dưới.)'):(r.meReady?'Đang chờ chủ phòng bắt đầu…':'Bấm Sẵn sàng khi bạn đã chuẩn bị xong.')});
+    placeSetup(true);const o=r.opt||{};
+    if(!r.amHost){if(o.mode)$('mode').value=o.mode;if(o.cash)$('cash').value=o.cash;if(o.rounds!=null)$('rounds').value=String(o.rounds);$('useBot').checked=!!o.bots;if(o.bots)$('nb').value=String(o.bots)}
+    else if(!r.opt)onSetup();
+    setLock(!r.amHost||r.playing);
+    const room8=8-r.members.length;[...$('nb').options].forEach(op=>op.disabled=+op.value>room8);if(+$('nb').value>room8&&room8>0)$('nb').value=String(room8);
+    $('botNote').textContent=$('useBot').checked?`Bot vào thay chỗ trống (tối đa ${Math.max(0,room8)})`:'';
+    $('rInfo').textContent=r.playing?'Ván đang diễn ra…':r.amHost?(r.blocked||'Mọi người đã sẵn sàng — bấm Bắt đầu ván online! '):(r.meReady?'Đang chờ chủ phòng bắt đầu…':'Bấm Sẵn sàng khi bạn đã chuẩn bị xong.')});
   sock.on('connect',()=>{const m=location.pathname.match(/\/room\/([A-Za-z]{4})/);if(m&&!room)join(m[1].toUpperCase());
     const c=location.hash.match(/^#create=(.*)$/);if(c&&!room){history.replaceState(null,'',location.pathname);try{const o=JSON.parse(decodeURIComponent(c[1]));create(o.roomName,o.max)}catch(e){}}});
 
   NET.send=m=>sock.emit('c2h',m);
   NET.all=m=>sock.emit('h2c',{to:-1,m});
   sock.on('start',d=>{closeModal();$('lobby').hidden=true;$('lobbyBtn').hidden=false;NET.me=d.me;lastDseq=-1;lastMseq=-1;
-    if(d.me===0){NET.mode='host';newGame(d.seats.map((s,i)=>({name:s.name,avatar:s.avatar,remote:i>0})),{...optsFromUI(),mode:$('rmode').value})}
+    if(d.me===0){NET.mode='host';const o=optsFromUI(),hs=d.seats.map((s,i)=>({name:s.name,avatar:s.avatar,remote:i>0}));
+      newGame(hs.concat(botSeats(Math.max(0,Math.min(o.bots,8-hs.length)),hs)),o)}
     else{NET.mode='client';S=null;$('hudInfo').innerHTML='<h2>Đang chờ chủ phòng…</h2>'}});
   sock.on('msg',d=>{
     if(NET.mode==='host'&&d.from!=null){const m=d.m;if(m&&m.t==='act')act(d.from,String(m.a),m.arg)}
