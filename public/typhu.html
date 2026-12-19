@@ -122,12 +122,12 @@ header h1{font-size:26px;color:var(--moon)}
 #tmr{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;min-height:1.2em}
 #pot{font-size:13px;color:var(--mut)}
 /* bảng của tôi (góc dưới trái) */
-#mePanel{position:absolute;left:12px;bottom:12px;z-index:21;width:min(300px,34%);max-height:42%;display:flex;flex-direction:column;gap:6px;background:rgba(10,14,36,.86);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#mePanel{position:absolute;left:12px;bottom:12px;z-index:21;width:min(300px,34%);display:flex;flex-direction:column;gap:6px;background:rgba(10,14,36,.86);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #mePanel[hidden]{display:none}
 #mePanel .mh{display:flex;align-items:center;gap:8px}#mePanel .mh img{width:46px;height:52px;object-fit:contain}
 #mePanel .mh .nm{flex:1;font-weight:700;font-size:15px;line-height:1.2}#mePanel .mh .nm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 #mePanel .mm{font-family:"Baloo 2";font-weight:800;font-size:26px;color:#ffd34a;line-height:1}#mePanel .ms{font-size:12px;color:var(--mut)}
-#mePanel #mine{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+
 #mePanel.bump .mm{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18)}}
 /* ngân hàng 3D */
 #bank{position:absolute;pointer-events:none;transform-origin:50% 100%;transform:rotateZ(-45deg) rotateX(-50deg);z-index:4;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.5))}
@@ -144,7 +144,10 @@ header h1{font-size:26px;color:var(--moon)}
 @keyframes bob{to{transform:translateY(-14%)}}
 .bld{display:flex;align-items:flex-end;justify-content:center;font-size:calc(var(--fs,9px)*2.1);line-height:1;z-index:4;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45));white-space:nowrap}
 .bld.h5{font-size:calc(var(--fs,9px)*3.2)}
-aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.aTop,.aBot{flex:1 1 50%;min-height:0;overflow:auto}.aBot{border-top:3px solid var(--line);background:rgba(0,0,0,.12)}
+.mineH{margin:0;padding:10px 14px 6px;font-size:15px;position:sticky;top:0;background:var(--panel);z-index:1}.mineH .mut{font-size:12.5px;font-weight:400}
+#mine{padding:4px 12px 12px;display:flex;flex-direction:column;gap:5px}.mp .hi{width:34px;flex:none;display:flex;align-items:flex-end;justify-content:center}
 .card{padding:12px 14px;border-bottom:1px solid var(--line)}
 .card h3{font-size:18px;margin-bottom:6px}
 .pl{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;margin-bottom:4px;background:var(--panel2)}
@@ -161,7 +164,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .mp button{min-height:28px;padding:2px 8px;font-size:12.5px}
 #log{padding:10px 14px;font-size:13px;display:flex;flex-direction:column;gap:3px}
 #log div:first-child{color:var(--ink)}#log div{color:var(--mut)}
-@media(max-width:900px){#mePanel{width:52%;max-height:42%;padding:6px 8px;left:6px;bottom:6px}#mePanel .mm{font-size:20px}#mePanel .mh img{width:32px;height:36px}.wrap{grid-template-columns:1fr;height:auto}#stage{height:78vw;min-height:380px}aside{border-left:0}.die{width:40px;height:40px}.face{padding:5px}.face i{width:7px;height:7px}.face.f1 i{width:10px;height:10px}.f1{transform:translateZ(20px)}.f6{transform:rotateY(180deg) translateZ(20px)}.f3{transform:rotateY(90deg) translateZ(20px)}.f4{transform:rotateY(-90deg) translateZ(20px)}.f2{transform:rotateX(90deg) translateZ(20px)}.f5{transform:rotateX(-90deg) translateZ(20px)}#acts button{min-width:90px;min-height:36px;padding:6px 10px}}
+@media(max-width:900px){aside{overflow:visible}.aTop,.aBot{max-height:55vh}#mePanel{width:52%;max-height:42%;padding:6px 8px;left:6px;bottom:6px}#mePanel .mm{font-size:20px}#mePanel .mh img{width:32px;height:36px}.wrap{grid-template-columns:1fr;height:auto}#stage{height:78vw;min-height:380px}aside{border-left:0}.die{width:40px;height:40px}.face{padding:5px}.face i{width:7px;height:7px}.face.f1 i{width:10px;height:10px}.f1{transform:translateZ(20px)}.f6{transform:rotateY(180deg) translateZ(20px)}.f3{transform:rotateY(90deg) translateZ(20px)}.f4{transform:rotateY(-90deg) translateZ(20px)}.f2{transform:rotateX(90deg) translateZ(20px)}.f5{transform:rotateX(-90deg) translateZ(20px)}#acts button{min-width:90px;min-height:36px;padding:6px 10px}}
 /* ---------- bảng nổi ---------- */
 .ov{position:fixed;inset:0;background:rgba(4,6,16,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .ov[hidden]{display:none}
@@ -198,12 +201,12 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
   <button id="lobbyBtn" hidden style="min-height:34px;padding:4px 12px">Sảnh chờ</button>
 </header>
 <div class="wrap">
-  <div id="stage"><div id="board"><div id="center"><span>CỜ TỶ PHÚ</span></div></div><div id="hud"><div id="dice3d"><div class="die" id="d0"><div class="cube"></div><div class="dshadow"></div></div><div class="die" id="d1"><div class="cube"></div><div class="dshadow"></div></div></div><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="mePanel" hidden><div class="mh" id="meHead"></div><div id="mine"></div></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
+  <div id="stage"><div id="board"><div id="center"><span>CỜ TỶ PHÚ</span></div></div><div id="hud"><div id="dice3d"><div class="die" id="d0"><div class="cube"></div><div class="dshadow"></div></div><div class="die" id="d1"><div class="cube"></div><div class="dshadow"></div></div></div><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="mePanel" hidden><div class="mh" id="meHead"></div></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
   <aside>
-    <nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="log">📜 Lịch sử</button></nav>
+    <div class="aTop"><nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="log">📜 Lịch sử</button></nav>
     <div class="pane card" id="pane-pl"><div id="plist"></div></div>
-    
-    <div class="pane" id="pane-log" hidden><div id="log"></div></div>
+    <div class="pane" id="pane-log" hidden><div id="log"></div></div></div>
+    <div class="aBot"><h3 class="mineH">🏠 Đất của tôi <span class="mut" id="mineSum"></span></h3><div id="mine"></div></div>
   </aside>
 </div>
 
@@ -599,7 +602,7 @@ function act(pid,a,arg){
     if(o&&o.o===pid&&o.lv<t&&canBuild(pid,c.i)){o.lv++;S.built=true;p.money-=c.house;flow(pid,'bank',c.house);log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(c.house)}).`)}
     return finish(p)}
   if(a==='skip'&&S.phase==='buy'){if(!S.own[p.pos])log(`${p.name} không mua ${CELLS[p.pos].n}.`);return finish(p)}
-  if(a==='build'&&myTurnPhase()&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i];o.lv++;S.built=true;p.money-=c.house;flow(pid,'bank',c.house);log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(c.house)}).`);return sync()}
+  if(a==='build'&&myTurnPhase()&&+arg===p.pos&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i];o.lv++;S.built=true;p.money-=c.house;flow(pid,'bank',c.house);log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(c.house)}).`);return sync()}
   if(a==='sell'&&myTurnPhase()&&canSell(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i];
     if(o.lv>0){o.lv--;p.money+=c.house/2;flow('bank',pid,c.house/2);log(`${p.name} bán 1 tầng ở ${c.n} được ${fm(c.house/2)}.`)}
     else{delete S.own[c.i];p.money+=c.price/2;flow('bank',pid,c.price/2);log(`${p.name} bán lại ${c.n} cho ngân hàng được ${fm(c.price/2)}.`)}return sync()}
@@ -861,9 +864,10 @@ function render(left){
   const my=Object.entries(S.own).filter(([i,o])=>o.o===NET.me).map(([i])=>+i).sort((a,b)=>a-b);
   const stab=me.fx.stab&&!me.out?`<div class="mp" style="background:#3a1830"><span class="nm">🗡️ <b>Đâm sau lưng</b><br><span class="mut" style="font-size:12px">${me.fx.stab.armed?'Đã rút dao — sẽ cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao lúc nào cũng được, kể cả ngoài lượt.'}</span></span>${me.fx.stab.armed?'':'<button class="red" data-a="arm">Rút dao</button>'}</div>`:'';
   $('mine').innerHTML=stab+(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
-    const cb=mine&&canBuild(NET.me,i),cs=mine&&canSell(NET.me,i);
-    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="nm">${c.ic} ${esc(c.n)} ${o.lv?`<span class="tg">${o.lv===4?'khách sạn':o.lv+' tầng'}</span>`:''}<br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}</span></span>${c.t==='prop'?`<button data-a="build" data-i="${i}" ${cb?'':'disabled'} title="Xây thêm (${fm(c.house)})">Xây</button>`:''}<button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
-    :'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>');
+    const cs=mine&&canSell(NET.me,i);
+    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):'<span style="font-size:22px">🚆</span>'}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t!=='prop'?'nhà ga':o.lv===4?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<4?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
+    +'<p class="mut" style="margin:4px 0 0;font-size:12px">Muốn xây hoặc nâng cấp nhà, hãy dừng lại đúng ô đất đó.</p>':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>');
+  {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<4?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===4).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   placeBank();
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
   $('meHead').innerHTML=`<img alt="" src="${avOf(me)}"><span class="nm"><i style="background:${me.color}"></i>${esc(me.name)}${me.jail?' <span class="tg">🔒 tù</span>':''}${me.free?` <span class="tg">ân xá ×${me.free}</span>`:''}${fxTags(me)}<br><span class="ms">${mprops} ô đất · tài sản ${fm(worth)}</span></span><span class="mm">${me.out?'Phá sản':fm(me.money)}</span>`;
@@ -910,7 +914,7 @@ function cellInfo(i){
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt (tăng dần theo số lần vào tù), dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
   if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
-    if(o.o===NET.me&&S.turn===NET.me){h+=`<div class="row">${c.t==='prop'?`<button class="pri" data-a="build" data-i="${i}" ${canBuild(NET.me,i)?'':'disabled'}>Xây thêm (${fm(c.house)})</button>`:''}<button data-a="sell" data-i="${i}" ${canSell(NET.me,i)?'':'disabled'}>${o.lv?'Bán 1 tầng':'Bán đất'}</button></div>`}}
+    if(o.o===NET.me&&S.turn===NET.me){h+=`<div class="row"><button data-a="sell" data-i="${i}" ${canSell(NET.me,i)?'':'disabled'}>${o.lv?'Bán 1 tầng':'Bán đất'}</button></div>`}}
   else if(c.price)h+='<p class="mut">Chưa có chủ.</p>';
   h+='<button data-a="close" style="width:100%;margin-top:8px">Đóng</button>';
   modal(h);
