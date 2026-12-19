@@ -123,10 +123,15 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .tag2.ok{background:rgba(95,211,154,.18);color:var(--good)}.tag2.play{background:rgba(229,72,77,.18);color:#ff9a9d}
 #members{display:flex;flex-direction:column;gap:5px;margin:8px 0}#members .mb{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:6px 10px}#members .mb b{flex:1}#members img{width:28px;height:31px}
 button:disabled{opacity:.45;cursor:not-allowed}
+.gtabs{display:flex;gap:6px;margin:-6px 0 14px;padding:4px;background:#0b1024;border-radius:12px}
+.gtabs a{flex:1;text-align:center;padding:8px 10px;border-radius:9px;color:var(--mut);text-decoration:none;font-weight:600}
+.gtabs a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.gtabs a.on{background:var(--panel2);color:var(--moon)}
 [hidden]{display:none!important}
 </style>
 <div class="ov" id="lobby">
   <div class="box">
+    <nav class="gtabs" aria-label="Chọn trò chơi"><a class="on" aria-current="page">🐺 Ma Sói</a><a id="tabTyphu" href="/typhu">🎲 Cờ Tỷ Phú</a></nav>
     <h2>Ma Sói Đêm Làng</h2>
     <p class="mut">Đi lại trong làng như Among Us và sống sót qua các đêm. Giữ đuốc lớn luôn sáng và cây cầu luôn nguyên vẹn (tắt hoặc sập quá 60 giây là sói thắng), cắt lông cừu, dắt cha sứ về nhà thờ và dắt bò lạc vào chuồng bò, nướng bánh mì để chạy nhanh — còn sói săn trong bóng tối. Thấy xác thì báo cáo, có biến thì gõ chuông.</p>
     <div class="row"><label for="nm">Tên bạn</label><input id="nm" value="Bạn" maxlength="12" style="flex:1"></div>
@@ -135,7 +140,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <div id="onlineBox" hidden>
       <h3 class="sec">Chơi qua mạng</h3>
       <div id="netRooms"><div id="roomList"><p class="mut">Đang kết nối…</p></div>
-        <form class="row" id="createf"><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
+        <form class="row" id="createf"><select id="rgame" aria-label="Trò chơi"><option value="masoi">🐺 Ma Sói</option><option value="typhu">🎲 Cờ Tỷ Phú</option></select><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
         <form class="row" id="joinf"><input id="rc" maxlength="4" placeholder="Mã phòng" style="flex:1;text-transform:uppercase" autocomplete="off"><button>Vào phòng</button></form></div>
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
@@ -498,6 +503,7 @@ const COLORS=['#e8553e','#3d7bf0','#33b36b','#ef6fb0','#f39a2b','#e9d44a','#9a5c
 const ACCENT=c=>c==='#f1f1f1'?'#3a3a3a':c;
 const NAMES=['An','Bình','Chi','Dũng','Giang','Hà','Khoa','Lan','Minh','Nga','Phúc','Quân','Thảo','Tú','Vy'];
 const $=id=>document.getElementById(id);
+if(location.protocol==='file:')$('tabTyphu').href='typhu.html';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -514,7 +520,7 @@ const avCache={};
 function avURL(kind,color,dead){const k=kind+color+dead;if(avCache[k])return avCache[k];
   const c=document.createElement('canvas');c.width=96;c.height=108;const g=c.getContext('2d');g.translate(dead?62:48,dead?66:100);g.scale(dead?2.3:2.6,dead?2.3:2.6);
   drawAvatar(g,kind,color,{dead,face:1});return avCache[k]=c.toDataURL()}
-let myAvatar='shiba';try{myAvatar=localStorage.getItem('masoi-av')||'shiba'}catch(e){}
+let myAvatar='shiba';try{myAvatar=localStorage.getItem('masoi-av')||'shiba';const n=localStorage.getItem('game-nm');if(n)$('nm').value=n}catch(e){}
 function renderAvPick(){$('avPick').innerHTML=AVATARS.map(a=>`<button type="button" data-av="${a.id}" class="${a.id===myAvatar?'on':''}"><img alt="" src="${avURL(a.id,a.id==='shiba'||a.id==='horse'||a.id==='lion'?'#f39a2b':'#3d7bf0',false)}">${a.n}</button>`).join('')}
 renderAvPick();
 $('avPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;myAvatar=b.dataset.av;try{localStorage.setItem('masoi-av',myAvatar)}catch(e){}renderAvPick()};
@@ -2354,19 +2360,21 @@ function setBusy(v){const me=human();if(!me)return;if(NET.client)NET.send({t:'bu
   // ---------- phòng & sảnh chờ ----------
   const opts=(a,b,v)=>{let h='';for(let k=a;k<=b;k++)h+=`<option${k===v?' selected':''}>${k}</option>`;return h};
   $('rmax').innerHTML=opts(5,10,8);
+  $('rgame').onchange=()=>{$('rmax').innerHTML=$('rgame').value==='typhu'?opts(2,8,6):opts(5,10,8)};
+  const saveName=()=>{try{localStorage.setItem('game-nm',myName())}catch(e){}};$('nm').addEventListener('change',saveName);
   const err=t=>{$('netErr').textContent=t||''};
-  $('createf').onsubmit=e=>{e.preventDefault();sock.emit('create',{name:myName(),avatar:myAvatar,roomName:$('rname').value,max:+$('rmax').value,tok},r=>err(r&&r.err))};
-  const join=code=>sock.emit('join',{code,name:myName(),avatar:myAvatar,tok},r=>err(r&&r.err));
+  $('createf').onsubmit=e=>{e.preventDefault();if($('rgame').value==='typhu'){saveName();location.href='/typhu#create='+encodeURIComponent(JSON.stringify({roomName:$('rname').value,max:+$('rmax').value}));return}sock.emit('create',{game:'masoi',name:myName(),avatar:myAvatar,roomName:$('rname').value,max:+$('rmax').value,tok},r=>err(r&&r.err))};
+  const join=code=>{saveName();sock.emit('join',{code,name:myName(),avatar:myAvatar,tok,game:'masoi'},r=>{if(r&&r.game==='typhu'){location.href='/typhu/room/'+code.toUpperCase();return}err(r&&r.err)})};
   $('joinf').onsubmit=e=>{e.preventDefault();join($('rc').value)};
-  $('roomList').onclick=e=>{const c=e.target.closest('button[data-code]');if(c)join(c.dataset.code)};
+  $('roomList').onclick=e=>{const c=e.target.closest('button[data-code]');if(!c)return;if(c.dataset.game==='typhu'){saveName();location.href='/typhu/room/'+c.dataset.code;return}join(c.dataset.code)};
   $('readyBtn').onclick=()=>sock.emit('ready',!(room&&room.meReady));
   $('netStart').onclick=()=>sock.emit('start',{reveal:$('rRv').checked,wolves:+$('rWolves').value,tasks:+$('rTasks').value},r=>err(r&&r.err));
   $('leaveRoom').onclick=()=>{sock.emit('leave');room=null;showRooms()};
   $('copyInv').onclick=()=>{$('invite').select();try{navigator.clipboard.writeText($('invite').value)}catch(e){document.execCommand('copy')}$('copyInv').textContent='Đã chép!';setTimeout(()=>$('copyInv').textContent='Sao chép link',1500)};
   function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;try{history.replaceState(null,'','/')}catch(e){}}
   sock.on('rooms',list=>{const el=$('roomList');
-    el.innerHTML=list.length?list.map(r=>{const full=r.count>=r.max;return`<div class="rm"><span class="nm">${esc(r.name)}</span><span style="color:var(--moon)">${r.count}/${r.max}</span>
-      <span class="tag2 ${r.playing?'play':'ok'}">${r.playing?'Đang chơi':full?'Đầy':'Đang chờ'}</span><button data-code="${esc(r.code)}" ${r.playing||full?'disabled':''}>Vào</button></div>`}).join(''):'<p class="mut">Chưa có phòng nào — hãy tạo phòng đầu tiên!</p>'});
+    el.innerHTML=list.length?list.map(r=>{const full=r.count>=r.max;return`<div class="rm"><span class="tag2">${r.game==='typhu'?(r.mode==='honloan'?'🔥 Cờ Tỷ Phú hỗn loạn':'🎲 Cờ Tỷ Phú'):'🐺 Ma Sói'}</span><span class="nm">${esc(r.name)}</span><span style="color:var(--moon)">${r.count}/${r.max}</span>
+      <span class="tag2 ${r.playing?'play':'ok'}">${r.playing?'Đang chơi':full?'Đầy':'Đang chờ'}</span><button data-code="${esc(r.code)}" data-game="${r.game||'masoi'}" ${r.playing||full?'disabled':''}>Vào</button></div>`}).join(''):'<p class="mut">Chưa có phòng nào — hãy tạo phòng đầu tiên!</p>'});
   sock.on('room',r=>{room=r;$('netRooms').hidden=true;$('netRoom').hidden=false;err('');
     $('rTitle').textContent=r.name;$('rCode').textContent=r.code;$('invite').value=location.origin+'/room/'+r.code;
     try{if(!location.pathname.endsWith('/room/'+r.code))history.replaceState(null,'','/room/'+r.code)}catch(e){}
@@ -2376,7 +2384,8 @@ function setBusy(v){const me=human();if(!me)return;if(NET.client)NET.send({t:'bu
     $('readyBtn').hidden=r.amHost;$('readyBtn').textContent=r.meReady?'Huỷ sẵn sàng':'Sẵn sàng';
     $('netStart').hidden=!r.amHost;$('rOpts').hidden=!r.amHost;{const cap=wolfCap(r.members.length);[...$('rWolves').options].forEach(o=>o.disabled=+o.value>cap)}$('netStart').disabled=!!r.blocked;
     $('rInfo').textContent=r.playing?'Ván đang diễn ra…':r.amHost?(r.blocked||'Mọi người đã sẵn sàng — bấm Bắt đầu ván online!'):(r.meReady?'Đang chờ chủ phòng bắt đầu…':'Bấm Sẵn sàng khi bạn đã chuẩn bị xong.')});
-  sock.on('connect',()=>{const m=location.pathname.match(/\/room\/([A-Za-z]{4})/);if(m&&!room)join(m[1].toUpperCase())});
+  sock.on('connect',()=>{const m=location.pathname.match(/\/room\/([A-Za-z]{4})/);if(m&&!room)join(m[1].toUpperCase());
+    const c=location.hash.match(/^#create=(.*)$/);if(c&&!room){history.replaceState(null,'',location.pathname);try{const o=JSON.parse(decodeURIComponent(c[1]));sock.emit('create',{game:'masoi',name:myName(),avatar:myAvatar,roomName:o.roomName,max:o.max,tok},r=>err(r&&r.err))}catch(e){}}});
 
   // ---------- gửi / nhận ----------
   NET.send=m=>sock.emit('c2h',m);                                   // máy khách → chủ phòng

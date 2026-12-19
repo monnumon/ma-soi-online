@@ -6,9 +6,13 @@ const express = require('express');
 const { Server } = require('socket.io');
 
 const MIN_PLAYERS = +process.env.MIN_PLAYERS || 5;
+// mỗi trò có số người tối thiểu / tối đa riêng
+const GAMES = { masoi: { min: MIN_PLAYERS, max: 10 }, typhu: { min: +process.env.MIN_TYPHU || 2, max: 8 } };
+const gameOf = g => GAMES[g] ? g : 'masoi';
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/room/:code', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get(['/typhu', '/typhu/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e6 });
 
@@ -16,17 +20,18 @@ const rooms = new Map();
 const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join(''); } while (rooms.has(c)); return c; };
 const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 
-function info(r) { return { code: r.code, name: r.name, count: r.members.length, max: r.max, playing: r.playing }; }
+function info(r) { return { code: r.code, name: r.name, count: r.members.length, max: r.max, playing: r.playing, game: r.game, mode: r.opt && r.opt.mode }; }
 let listT = null;
 function pushList() { if (listT) return; listT = setTimeout(() => { listT = null; io.to('browse').emit('rooms', [...rooms.values()].map(info)); }, 100); }
 function blocked(r) {
-  if (r.members.length < MIN_PLAYERS) return `Cần ít nhất ${MIN_PLAYERS} người (đang có ${r.members.length}).`;
+  const min = GAMES[r.game].min;
+  if (r.members.length < min) return `Cần ít nhất ${min} người (đang có ${r.members.length}).`;
   const nr = r.members.filter(m => m.sid !== r.host && !m.ready).length;
   return nr ? `Đang chờ ${nr} người sẵn sàng.` : null;
 }
 function sendRoom(r) {
   for (const m of r.members) io.to(m.sid).emit('room', {
-    code: r.code, name: r.name, max: r.max, min: MIN_PLAYERS, playing: r.playing, amHost: m.sid === r.host, meReady: !!m.ready, blocked: blocked(r),
+    code: r.code, name: r.name, max: r.max, min: GAMES[r.game].min, game: r.game, opt: r.opt || null, playing: r.playing, amHost: m.sid === r.host, meReady: !!m.ready, blocked: blocked(r),
     members: r.members.map(x => ({ name: x.name, avatar: x.avatar, ready: !!x.ready, host: x.sid === r.host })),
   });
   pushList();
@@ -58,11 +63,18 @@ io.on('connection', sock => {
     sock.data.room = r; sock.leave('browse'); sock.join(r.code); sendRoom(r); return null;
   };
   sock.on('create', (d = {}, cb) => {
-    const r = { code: newCode(), name: clean(d.roomName, 24) || 'Phòng mới', max: Math.max(MIN_PLAYERS, Math.min(10, +d.max || 8)), members: [], host: sock.id, playing: false, seats: [], gone: [], gid: 0 };
+    const game = gameOf(d.game), G = GAMES[game];
+    const r = { code: newCode(), game, name: clean(d.roomName, 24) || 'Phòng mới', max: Math.max(G.min, Math.min(G.max, +d.max || 8)), members: [], host: sock.id, playing: false, seats: [], gone: [], gid: 0 };
     rooms.set(r.code, r); const err = enter(r, d); if (err) rooms.delete(r.code); else r.host = sock.id; cb && cb({ err });
   });
-  sock.on('join', (d = {}, cb) => { const r = rooms.get(clean(d.code, 4).toUpperCase()); cb && cb({ err: r ? enter(r, d) : 'Không tìm thấy phòng.' }); });
+  sock.on('join', (d = {}, cb) => {
+    const r = rooms.get(clean(d.code, 4).toUpperCase()); if (!r) return cb && cb({ err: 'Không tìm thấy phòng.' });
+    if (r.game !== gameOf(d.game)) return cb && cb({ err: r.game === 'typhu' ? 'Đây là phòng Cờ Tỷ Phú — hãy vào từ tab Cờ Tỷ Phú.' : 'Đây là phòng Ma Sói — hãy vào từ tab Ma Sói.', game: r.game });
+    cb && cb({ err: enter(r, d) });
+  });
   sock.on('leave', () => leave(sock));
+  // chủ phòng đổi tùy chọn (vd. chế độ chơi) → mọi người trong phòng thấy
+  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong' }; sendRoom(r); });
   sock.on('ready', v => { const r = sock.data.room; if (!r || r.playing) return; const m = r.members.find(m => m.sid === sock.id); if (m) { m.ready = !!v; sendRoom(r); } });
   sock.on('start', (d = {}, cb) => {
     const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return cb && cb({ err: 'Chỉ chủ phòng được bắt đầu.' });

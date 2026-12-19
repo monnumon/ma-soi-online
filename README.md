@@ -1,4 +1,8 @@
-# Ma Sói Đêm Làng — bản chơi online
+# Ma Sói Đêm Làng + Cờ Tỷ Phú Làng — bản chơi online
+
+Một máy chủ chạy hai trò. Khi **tạo phòng**, chọn trò (🐺 Ma Sói hoặc 🎲 Cờ Tỷ Phú); danh sách phòng hiện cả hai loại, bấm **Vào** là tự mở đúng trò. Ở sảnh chờ có tab để chuyển giữa hai trò (chơi với bot).
+
+- Cờ Tỷ Phú: bàn 40 ô, 2–8 người online (biến `MIN_TYPHU` để đổi số tối thiểu, mặc định 2), hoặc chơi với 1–7 bot. Link mời dạng `/typhu/room/MÃ`.
 
 Bản này có đầy đủ luật mới (cầu, đuốc, nhà kho, chuồng cừu + chìa khóa tím, cha sứ, bò, bánh mì, bỏ phiếu 3 bước, 3 hoạt cảnh xử tử) và phòng chơi / sảnh chờ.
 
@@ -38,4 +42,6 @@ Chạy `npm start` trên 1 máy, xem IP (`ipconfig` / `ip addr`), các máy khá
 | Tệp | Nội dung |
 |---|---|
 | `server.js` | Phòng chơi, sảnh chờ (sẵn sàng / chủ phòng), chuyển tin giữa chủ phòng và người chơi |
-| `public/index.html` | Toàn bộ game (đồ họa, luật, bot, giao diện online) |
+| `public/index.html` | Toàn bộ game Ma Sói (đồ họa, luật, bot, giao diện online) |
+| `public/typhu.html` | Cờ Tỷ Phú Làng (bàn cờ, luật, bot, chơi online) |
+| `public/avatars.js` | Vẽ avatar con vật, dùng cho Cờ Tỷ Phú |
