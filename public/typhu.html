@@ -506,6 +506,7 @@ function expireTurn(p){
 function payRent(p,i){
   const c=CELLS[i],o=S.own[i];if(!o||o.o===p.id)return;const ow=S.players[o.o],f=S.cfx[i]||{};
   let r=rentOf(i);
+  if(ow.jail){log(`🔒 ${ow.name} đang ở tù nên không thu được tiền thuê ${c.n}. ${p.name} ở miễn phí.`);return}
   if(active(p,'trip')){log(`🧳 ${p.name} dùng Free Trip: tham quan ${c.n} miễn phí.`);return}
   if(active(p,'pheo')){const b=r10(r*.1);log(`🍶 ${p.name} (Chí Phèo) ăn vạ ở ${c.n}: không trả ${fm(r)}, còn bắt ${ow.name} đền ${fm(b)}.`);payTo(ow,p,b,'Chí Phèo');return}
   if(f.mam){r=r10(r/2);f.mam--;log(`🦐 ${c.n} còn mùi mắm tôm: thuê giảm 50%${f.mam?` (còn ${f.mam} lần)`:''}.`);if(!f.mam)delete f.mam}
@@ -947,7 +948,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Thuế và tiền phạt vào <b>Bank</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
-<li>Gieo đôi được gieo tiếp; đôi 3 lần liền thì vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt).</li>
+<li>Gieo đôi được gieo tiếp; đôi 3 lần liền thì vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
 <li>Chơi online: mỗi lượt có ${TURN_MS/1000} giây, hết giờ máy sẽ tự đi thay.</li></ul>
