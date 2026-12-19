@@ -53,6 +53,8 @@ header h1{font-size:26px;color:var(--moon)}
 #hudInfo{display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(10,14,36,.78);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #hudInfo:empty{display:none}
 .stabs{display:flex;background:#0b1024;position:sticky;top:0;z-index:2}.stabs button{flex:1;border-radius:0;background:none;color:var(--mut);font-weight:700;font-size:13.5px;padding:10px 4px;border-bottom:3px solid transparent}
+.hc{display:flex;gap:10px;align-items:center;margin:8px;padding:10px;border-radius:12px;background:var(--panel2);border:2px solid transparent;cursor:pointer}.hc.ok{border-color:var(--moon)}.hc .hi{font-size:28px}.hc .hn{font-weight:700}.hc .hs2{font-size:12px;color:var(--mut)}
+.stabs button{white-space:nowrap;padding-left:2px;padding-right:2px}.stabs .cnt{display:inline-block;min-width:17px;padding:0 4px;border-radius:9px;background:var(--moon);color:#111;font-size:11px}
 .stabs button.on{color:var(--moon);background:var(--panel2);border-bottom-color:var(--moon)}
 .pane[hidden]{display:none}
 #log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -205,8 +207,9 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 <div class="wrap">
   <div id="stage"><div id="board"><div id="center"><span>CỜ TỶ PHÚ</span></div></div><div id="hud"><div id="dice3d"><div class="die" id="d0"><div class="cube"></div><div class="dshadow"></div></div><div class="die" id="d1"><div class="cube"></div><div class="dshadow"></div></div></div><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="mePanel" hidden><div class="mh" id="meHead"></div></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
   <aside>
-    <div class="aTop"><nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="log">📜 Lịch sử</button></nav>
+    <div class="aTop"><nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="cards">🃏 Thẻ của tôi</button><button data-tab="log">📜 Lịch sử</button></nav>
     <div class="pane card" id="pane-pl"><div id="plist"></div></div>
+    <div class="pane" id="pane-cards" hidden><div id="mycards"></div></div>
     <div class="pane" id="pane-log" hidden><div id="log"></div></div></div>
     <div class="aBot"><h3 class="mineH">🏠 Đất của tôi <span class="mut" id="mineSum"></span></h3><div id="mine"></div></div>
   </aside>
@@ -422,7 +425,7 @@ const cur=()=>S.players[S.turn];
 const alive=()=>S.players.filter(p=>!p.out);
 function log(t){S.log.unshift(t);if(S.log.length>60)S.log.length=60}
 // ghi lại dòng tiền để máy khách vẽ tiền bay: f/t = id người chơi hoặc 'bank'
-function flow(f,t,a){if(!(a>0)||f===t)return;S.mseq=(S.mseq||0)+1;(S.mfx||(S.mfx=[])).push({k:S.mseq,f,t,a});if(S.mfx.length>16)S.mfx.shift()}
+function flow(f,t,a){if(!(a>0)||f===t)return;if(t==='bank'&&typeof f==='number')S.bankIn=(S.bankIn||0)+a;S.mseq=(S.mseq||0)+1;(S.mfx||(S.mfx=[])).push({k:S.mseq,f,t,a});if(S.mfx.length>16)S.mfx.shift()}
 
 function newGame(seats,opt){
   document.querySelectorAll('.tok,.bld').forEach(e=>e.remove());
@@ -575,7 +578,7 @@ function finish(p){
   if(S.phase==='over')return;
   if(p.out){S.phase='end';sync();return endTurn()}
   S.phase=S.again&&!p.jail?'roll':'end';
-  if(S.phase==='roll')log(`${p.name} gieo được đôi — gieo tiếp!`);
+  if(S.phase==='roll')log(`${p.name} gieo được ${S.dice[0]===S.dice[1]?'đôi':'cặp 1-6'} — gieo tiếp!`);
   sync();
 }
 function endTurn(){
@@ -616,8 +619,9 @@ function act(pid,a,arg){
       if(p.jail>=3){log(`🎲 ${p.name} gieo ${ds}: hết 3 lượt, nộp phạt ${fm(bailOf(p))} để ra tù.`);payTo(p,null,bailOf(p));if(p.out)return finish(p);p.jail=0;S.again=false;return moveBy(p,sum,DICE_MS),sync()}
       p.jail++;log(`🎲 ${p.name} gieo ${ds}: chưa ra được tù.`);S.phase='end';return sync();
     }
-    if(dbl){S.dbl++;if(S.dbl>=3){log(`🎲 ${p.name} gieo đôi 3 lần liền — bị nghi gian lận!`);toJail(p);S.phase='end';return sync()}}
-    S.again=dbl;log(`🎲 ${p.name} gieo ${ds} = ${sum}.`);moveBy(p,sum,DICE_MS);return sync();
+    const go=dbl||(!one&&d1+d2===7&&(d1===1||d1===6));   // đôi hoặc cặp 1-6: được đi tiếp
+    if(go){S.dbl++;if(S.dbl>=3){log(`🎲 ${p.name} được đi tiếp 3 lần liền — vào tù!`);toJail(p);S.phase='end';return sync()}}
+    S.again=go;log(`🎲 ${p.name} gieo ${ds} = ${sum}.`);moveBy(p,sum,DICE_MS);return sync();
   }
   if(a==='bail'&&S.phase==='roll'&&p.jail&&p.money>=bailOf(p)){const v=bailOf(p);payTo(p,null,v);p.jail=0;log(`${p.name} nộp ${fm(v)} để ra tù.`);return sync()}
   if(a==='pass'&&S.phase==='roll'&&p.jail&&p.free){p.free--;p.jail=0;log(`${p.name} dùng thẻ ân xá để ra tù.`);return sync()}
@@ -717,6 +721,20 @@ const DIE='⚀⚁⚂⚃⚄⚅';
 const avOf=p=>avURL(p.avatar,p.color,p.out);
 function doAct(a,arg){if(!S)return;if(NET.mode==='client')NET.send({t:'act',a,arg});else act(NET.me,a,arg)}
 
+// thẻ đang giữ của tôi: [key, icon, tên, mô tả, dùng được ngay?, action]
+function heldCards(me){const f=me.fx||{},L=[],myRoll=S.turn===me.id&&S.phase==='roll';
+  if(me.free)L.push(['free','📜',`Thẻ ân xá${me.free>1?' ×'+me.free:''}`,me.jail?'Dùng để ra tù miễn phí.':'Dùng khi đang ở tù để ra tù miễn phí.',myRoll&&!!me.jail,'pass']);
+  if(f.stab)L.push(['stab','🗡️','Đâm sau lưng',f.stab.armed?'Đã rút dao: cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao để cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.',!f.stab.armed,'arm']);
+  for(const n of ['bomb','pheo','trip'])if(f[n])L.push([n,n==='bomb'?'💣':n==='pheo'?'🍶':'🧳',FX_NAME[n],f[n].on===me.turns?'Đang có hiệu lực ở lượt này.':'Tự kích hoạt ở lượt tiếp theo của bạn.',false]);
+  if(f.dau)L.push(['dau','🥀','Đen như chị Dậu',`Còn ${f.dau.n} lần nhận tiền bị mất trắng.`,false]);
+  if(me.oneDie>=me.turns)L.push(['one','🦵','1 xúc xắc','Lượt tiếp theo chỉ được gieo 1 xúc xắc.',false]);
+  return L}
+function renderMyCards(me){const L=me&&!me.out?heldCards(me):[];
+  $('stabs').querySelector('[data-tab="cards"]').innerHTML='🃏 Thẻ của tôi'+(L.length?` <span class="cnt">${L.length}</span>`:'');
+  $('mycards').innerHTML=L.length?L.map(c=>`<div class="hc ${c[4]?'ok':''}" data-hc="${c[0]}"><span class="hi">${c[1]}</span><span><div class="hn">${esc(c[2])}</div><div class="hs2">${esc(c[3])}</div></span></div>`).join(''):'<p class="mut" style="margin:10px">Bạn chưa giữ thẻ nào.</p>'}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hc]');if(!h||!S)return;const me=S.players[NET.me],c=heldCards(me).find(x=>x[0]===h.dataset.hc);if(!c)return;
+  if(c[4])modal(`<h2>${c[1]} Dùng thẻ ${esc(c[2])}?</h2><p class="mut">${esc(c[3])}</p><div class="row"><button class="pri" data-a="${c[5]}" data-close="1" style="flex:1">Có</button><button data-a="close" style="flex:1">Không</button></div>`);
+  else modal(`<h2>${c[1]} ${esc(c[2])}</h2><p class="mut">${esc(c[3])}</p><p>${c[0]==='free'?'Chỉ dùng được khi đang ở tù và tới lượt bạn gieo.':'Thẻ này tự có tác dụng, không cần bấm dùng.'}</p><div class="row"><button data-a="close" style="flex:1">Đóng</button></div>`)});
 function fxTags(q){const f=q.fx||{},t=[];
   if(f.dau)t.push(`🥀 chị Dậu ×${f.dau.n}`);
   if(q.oneDie>=q.turns)t.push(q.oneDie===q.turns?'🦵 1 xúc xắc (đang dùng)':'🦵 1 xúc xắc (lượt tiếp theo)');
@@ -915,6 +933,7 @@ function render(left){
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
   $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
+  renderMyCards(me);
   $('plist').innerHTML=S.players.filter(q=>q.id!==NET.me).map(q=>{const props=Object.values(S.own).filter(o=>o.o===q.id).length;
     return`<div class="pl ${q===p&&S.phase!=='over'?'cur':''} ${q.out?'out':''}"><img alt="" src="${avOf(q)}"><span class="nm"><i style="background:${q.color}"></i>${esc(q.name)}${q.id===NET.me?'<span class="tg">bạn</span>':q.bot?'<span class="tg">bot</span>':''}${q.jail?'<span class="tg">🔒 tù</span>':''}${q.free?`<span class="tg">ân xá ×${q.free}</span>`:''}${fxTags(q)}</span><span class="mut" style="font-size:12px">${props} ô</span><span class="m">${q.out?'phá sản':fm(q.money)}</span></div>`}).join('');
   // đất của tôi
@@ -923,7 +942,7 @@ function render(left){
   $('mine').innerHTML=stab+(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
     const cs=mine&&canSell(NET.me,i);
     return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):'<span style="font-size:22px">🚆</span>'}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t!=='prop'?'nhà ga':o.lv===4?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<4?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
-    +'<p class="mut" style="margin:4px 0 0;font-size:12px">Muốn xây hoặc nâng cấp nhà, hãy dừng lại đúng ô đất đó.</p>':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>');
+    +'':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>');
   {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<4?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===4).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   placeBank();
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
@@ -940,7 +959,7 @@ setInterval(()=>{if(!S||S.phase!=='card')return;const t=Math.max(0,Math.ceil((lo
 setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps'&&S.phase!=='card'&&S.phase!=='bet')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
 addEventListener('resize',()=>{fitBoard();S&&render(localDeadline-performance.now())});
 
-$('stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('stabs').children)x.classList.toggle('on',x===b);for(const k of ['pl','log'])$('pane-'+k).hidden=k!==b.dataset.tab};
+$('stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('stabs').children)x.classList.toggle('on',x===b);for(const k of ['pl','cards','log'])$('pane-'+k).hidden=k!==b.dataset.tab};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');
   if(b&&!b.disabled){const a=b.dataset.a;
@@ -950,6 +969,7 @@ document.addEventListener('click',e=>{
     if(a==='bsel'){buySel=+b.dataset.i;return render(localDeadline-performance.now())}
     if(a==='cardClose'){$('cardPop').hidden=true;return}
     if(a==='toLobby'){closeModal();return toLobby()}
+    if(b.dataset.close)closeModal();
     doAct(a,b.dataset.i);if(b.closest('#mbox')&&b.dataset.i)cellInfo(+b.dataset.i);return}
   const cpop=e.target.closest('#cardPop');if(cpop){if(cpop.classList.contains('mine'))doAct('flip');else cpop.hidden=true;return}   // người khác bấm thẻ: chỉ ẩn thẻ trên màn hình của mình
   const c=e.target.closest('.cell');if(!c)return;if(c.classList.contains('pk'))return doAct('pick',c.dataset.i);cellInfo(+c.dataset.i);
@@ -979,7 +999,7 @@ function cellInfo(i){
   modal(h);
 }
 function showRank(){if(!S||!S.rank)return;
-  modal(`<h2>🏆 ${esc(S.players[S.winner].name)} thắng!</h2><table class="rt">${S.rank.map((r,k)=>{const q=S.players[r.id];return`<tr class="${k===0?'on':''}"><td>${k+1}. ${esc(q.name)}${q.id===NET.me?' (bạn)':''}</td><td>${q.out?'phá sản':'tài sản '+fm(r.w)}</td></tr>`}).join('')}</table>
+  modal(`<h2>🏆 ${esc(S.players[S.winner].name)} thắng!</h2><div class="bsum" style="margin:6px 0 10px"><div><span>🏦 Tổng tiền Bank thu được cả ván</span><b>${fm(S.bankIn||0)}</b></div></div><div class="mut" style="margin-bottom:4px">Xếp hạng từ giàu nhất đến nghèo nhất (tài sản = tiền mặt + đất + nhà)</div><table class="rt"><tr class="mut"><td>Người chơi</td><td>Tiền mặt</td><td>Tổng tài sản</td></tr>${S.rank.map((r,k)=>{const q=S.players[r.id];return`<tr class="${k===0?'on':''}"><td>${k+1}. ${esc(q.name)}${q.id===NET.me?' (bạn)':''}</td><td>${q.out?'—':fm(q.money)}</td><td>${q.out?'phá sản':fm(r.w)}</td></tr>`}).join('')}</table>
   <div class="row">${NET.mode==='client'?'':NET.mode==='host'?'':'<button class="pri" data-a="again" style="flex:1">Chơi ván mới</button>'}<button data-a="toLobby" style="flex:1">${NET.mode==='local'?'Về sảnh chờ':'Về phòng chờ'}</button><button data-a="close">Xem bàn cờ</button></div>`)}
 
 $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
@@ -989,7 +1009,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Thuế và tiền phạt vào <b>Bank</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
-<li>Gieo đôi được gieo tiếp; đôi 3 lần liền thì vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
+<li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; được đi tiếp 3 lần liền thì vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
 <li>Chơi online: mỗi lượt có ${TURN_MS/1000} giây, hết giờ máy sẽ tự đi thay.</li></ul>
