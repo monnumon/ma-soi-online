@@ -84,7 +84,7 @@ io.on('connection', sock => {
   });
   sock.on('unwatch', unwatch);
   // chủ phòng đổi tùy chọn (vd. chế độ chơi) → mọi người trong phòng thấy
-  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong', cash: Math.max(1000, Math.min(1e7, Math.round(+d.cash) || 15000)), rounds: [0, 20, 30, 50].includes(+d.rounds) ? +d.rounds : 30, bots: Math.max(0, Math.min(7, Math.round(+d.bots) || 0)), big: !!d.big }; sendRoom(r); });
+  sock.on('opt', (d = {}) => { const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return; r.opt = { mode: d.mode === 'honloan' ? 'honloan' : 'thuong', cash: Math.max(1000, Math.min(1e7, Math.round(+d.cash) || 15000)), rounds: [0, 20, 30, 50].includes(+d.rounds) ? +d.rounds : 30, bots: Math.max(0, Math.min(7, Math.round(+d.bots) || 0)), big: !!d.big, wait: [10, 20, 30, 40, 50, 60].includes(+d.wait) ? +d.wait : 0 }; sendRoom(r); });
   sock.on('ready', v => { const r = sock.data.room; if (!r || r.playing) return; const m = r.members.find(m => m.sid === sock.id); if (m) { m.ready = !!v; sendRoom(r); } });
   sock.on('start', (d = {}, cb) => {
     const r = sock.data.room; if (!r || r.host !== sock.id || r.playing) return cb && cb({ err: 'Chỉ chủ phòng được bắt đầu.' });
