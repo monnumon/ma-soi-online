@@ -347,7 +347,7 @@ const isCo=i=>CELLS[i]&&CELLS[i].t==='co';
 // luật thắng sớm của Hỗn loạn: đủ 4 công ty / đủ 4 nhà ga / đủ 4 dãy đất cùng màu
 function winBy(pid){if(coCount(pid)===4)return 'sở hữu đủ 4 công ty';
   if(DOCKS.every(i=>S.own[i]&&S.own[i].o===pid))return 'sở hữu đủ 4 nhà ga';
-  const g=GROUPS.filter((_,k)=>groupCells(k).length>=3&&ownsGroup(pid,k)).length;if(g>=4)return 'sở hữu đủ 4 dãy đất cùng màu';return ''}
+  const g=GROUPS.filter((_,k)=>ownsGroup(pid,k)).length;if(g>=4)return 'sở hữu đủ 4 dãy đất cùng màu';return ''}
 const coCells=()=>CELLS.filter(c=>c.t==='co').map(c=>c.i);
 const coCount=pid=>coCells().filter(i=>S.own[i]&&S.own[i].o===pid).length;
 const groupCells=g=>CELLS.filter(c=>c.t==='prop'&&c.g===g).map(c=>c.i);
@@ -1171,7 +1171,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 3 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>.</li><li><b>Thuế thu nhập</b>: nộp 10% tài sản của bạn (tiền + đất + nhà), ít nhất 200, nhiều nhất 2.000 (+200 mỗi 10 vòng). Tiền thưởng/phạt trên thẻ ×1,5 từ vòng 11 và ×2 từ vòng 21.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Phí công ty cố định, không tăng theo vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> (chỉ tính dãy có từ 3 ô) thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Phí công ty cố định, không tăng theo vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500 (+100 mỗi 10 vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
