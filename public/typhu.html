@@ -883,7 +883,7 @@ function showDice(d,anim){spin+=anim?2:0;[0,1].forEach(k=>{const die=$('d'+k),cu
   if(anim){die.classList.remove('jump');void die.offsetWidth;die.classList.add('jump')}})}
 function placeBld(c,o){
   let b=$('b'+c.i);const lv=o?o.lv:0;
-  if(!lv){if(b)b.remove();return}
+  if(!o){if(b)b.remove();return}   // đất trống có chủ: cắm cờ màu người chơi
   const board=$('board');
   if(!b){b=document.createElement('div');b.className='bld';b.id='b'+c.i;board.appendChild(b)}
   const bw=Math.round(board.clientWidth*(S.big?.052:.062));
@@ -982,8 +982,11 @@ function houseSVG(lv,color,W=68){
   const H=W*.96,cx=W*.5,gy=H-W*.16,s=W*.22;
   let g=`<ellipse cx="${cx}" cy="${gy+s*.35}" rx="${(s*1.55).toFixed(1)}" ry="${(s*.68).toFixed(1)}" fill="rgba(24,20,32,.24)"/>`;
   if(lv===0){
-    g+=`<line x1="${cx}" y1="${gy}" x2="${cx}" y2="${gy-W*.22}" stroke="#3f332a" stroke-width="1.6"/>`
-      +`<polygon points="${cx},${gy-W*.22} ${cx+W*.11},${gy-W*.17} ${cx},${gy-W*.12}" fill="${trim}"/>`;
+    const ty=gy-W*.62,fw=W*.32,fh=W*.2;
+    g+=`<ellipse cx="${cx}" cy="${gy}" rx="${W*.05}" ry="${W*.025}" fill="#3f332a"/>`
+      +`<line x1="${cx}" y1="${gy}" x2="${cx}" y2="${ty-W*.03}" stroke="#3f332a" stroke-width="2.2" stroke-linecap="round"/>`
+      +`<circle cx="${cx}" cy="${ty-W*.04}" r="${W*.03}" fill="#f5cf63"/>`
+      +`<path d="M${cx},${ty} Q${cx+fw*.5},${ty-fh*.25} ${cx+fw},${ty+fh*.05} L${cx+fw},${ty+fh*1.05} Q${cx+fw*.5},${ty+fh*.75} ${cx},${ty+fh} Z" fill="${trim}" stroke="#1d1626" stroke-width="1"/>`;
   }else if(lv===1){
     g+=cap(block(cx,gy,s*.95,W*.13,1,2,true),W*.13,W*.11);
   }else if(lv===2){
