@@ -435,7 +435,6 @@ const CARDS={
         return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',al.filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b,'jailWin')))}},
     {x:'Bán được mùa nông sản: nhận {v}.',amt:()=>cardV(800),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Trúng thầu dự án cầu đường: nhận {v}.',amt:()=>cardV(1000),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
-    {x:'Có người quen mời ở nhờ: lần tới dừng ở đất của người khác được miễn tiền thuê.',f:p=>{p.noRent=(p.noRent||0)+1}},
   ],
   chest:[
     {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:()=>cardV(500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
@@ -457,7 +456,7 @@ const CARDS={
         note(`Gieo ra ${r} (${even?'chẵn':'lẻ'}).`);
         return ask(p,even?`Ra ${r} (chẵn)! Chọn nhà của người khác để phá 1 tầng`:`Ra ${r} (lẻ)! Chọn nhà của bạn để tự phá 1 tầng`,o.map(cellOpt),'cell',v=>even?rentOf(v):-rentOf(v),
           v=>{const ow=S.players[S.own[v].o];S.own[v].lv--;log(`🔪 ${p.name} phá 1 tầng nhà ${ow===p?'của chính mình':'của '+ow.name} ở ${CELLS[v].n}.`)})}},
-    {n:'Free Trip',hold:1,x:'Giữ thẻ này, dùng lúc nào cũng được: lần tiếp theo dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
+    {n:'Free Trip',both:1,hold:1,x:'Giữ thẻ này, dùng lúc nào cũng được: lần tiếp theo dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
       f:(p,k,t)=>{p.fx.trip={k,t,armed:!!p.bot}}},
     {n:'Vua cá độ',x:`Lần lượt từng người gieo 1 xúc xắc, bắt đầu từ bạn, theo chiều kim đồng hồ. Ai ra số nhỏ hơn số của bạn phải nộp ngay cho bạn {v}.`,amt:()=>cardV(500),
       f:(p,k,t,VUA_CA_DO)=>{const n=S.players.length,order=[];for(let j=0;j<n;j++){const q=S.players[(p.id+j)%n];if(!q.out)order.push(q.id)}
@@ -478,7 +477,7 @@ const CARDS={
     {x:'Ngân hàng trả lãi tiết kiệm: nhận {v}.',amt:()=>cardV(600),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🛌'],
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️'],
   chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊','🏦']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
@@ -507,7 +506,7 @@ function newGame(seats,opt){
   S={players:seats.map((s,i)=>({id:i,name:s.name,avatar:s.avatar,color:PCOL[i%PCOL.length],money:opt.cash,pos:0,jail:0,free:0,out:false,bot:!!s.bot,remote:!!s.remote,turns:0,fx:{}})),
     own:{},cfx:{},turn:0,phase:'rps',rps:{alive:seats.map((_,i)=>i),done:[],round:1,last:null,wait:false},dice:[1,1],dseq:0,dbl:0,again:false,pot:0,log:[],card:null,pick:null,round:1,maxRounds:opt.rounds,winner:null,rank:null};
   S.mode=opt.mode==='honloan'?'honloan':'thuong';S.big=!!opt.big;S.wait=[10,20,30,40,50,60].includes(+opt.wait)?+opt.wait:0;setBoard(S.mode,S.big);
-  const pool=t=>[...CARDS[t].keys()].filter(k=>S.mode==='honloan'||!CARDS[t][k].n);   // chế độ Thường: bỏ các thẻ đặc biệt
+  const pool=t=>[...CARDS[t].keys()].filter(k=>S.mode==='honloan'||!CARDS[t][k].n||CARDS[t][k].both);   // chế độ Thường: bỏ các thẻ đặc biệt
   DECK={chance:shuffle(pool('chance')),chest:shuffle(pool('chest'))};
   log(`Ván mới (chế độ ${S.mode==='honloan'?'Hỗn loạn':'Thường'})! Mỗi người có ${fm(opt.cash)} vốn${opt.rounds?`, chơi ${opt.rounds} vòng`:''}. Oẳn tù tì để chọn người đi trước!`);RPS={};
   sync();
@@ -605,7 +604,6 @@ function payRent(p,i){
   if(gayOn(p)){log(`🏳️‍🌈 ${p.name} được miễn phí ở ${c.n}.`);return}
   if(active(p,'pheo')){const b=r10(r*.1);log(`🍶 ${p.name} (Chí Phèo) ăn vạ ở ${c.n}: không trả ${fm(r)}, còn bắt ${ow.name} đền ${fm(b)}.`);payTo(ow,p,b,'Chí Phèo');return}
   if(p.fx.trip&&p.fx.trip.armed){useFx(p,'trip');log(`🧳 ${p.name} dùng Free Trip: tham quan ${c.n} miễn phí.`);return}
-  if(p.noRent){p.noRent--;log(`🛌 ${p.name} ở nhờ người quen: miễn tiền thuê ${c.n}.`);return}
   if(ow.jail&&c.t==='co'){log(`🔒 ${ow.name} đang ở tù nên ${c.n} không thu phí. ${p.name} đi qua miễn phí.`);return}
   if(c.t==='co')return coVisit(p,i);
   if(ow.jail){r=r10(r/2);log(`🔒 ${ow.name} đang ở tù nên chỉ thu được 50% tiền thuê ${c.n}.`)}
@@ -873,7 +871,6 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-hc]');if(!
 function fxTags(q){const f=q.fx||{},t=[];   // [icon, mô tả khi rê chuột]
   if(f.dau)t.push(['🥀',`Đen như chị Dậu: còn ${f.dau.n} lần nhận tiền bị mất trắng vào Bank.`]);
   if(q.oneDie>=q.turns)t.push(['🦵',q.oneDie===q.turns?'1 xúc xắc: lượt này chỉ được gieo 1 xúc xắc.':'1 xúc xắc: lượt tiếp theo chỉ được gieo 1 xúc xắc.']);
-  if(q.noRent)t.push(['🛌',`Ở nhờ: ${q.noRent} lần tới dừng ở đất người khác được miễn tiền thuê.`]);
   if(f.gay)t.push(['🏳️‍🌈',"I'm Gay: dừng ở ô thu phí được miễn phí."]);
   if(f.trip)t.push(['🧳','Free Trip'+(f.trip.armed?' (đã bật): lần tới dừng ở đất người khác được miễn phí.':': chưa bật.')]);
   for(const n of ['bomb','pheo'])if(f[n])t.push([n==='bomb'?'💣':'🍶',FX_NAME[n]+(f[n].on===q.turns?' (đang có hiệu lực)':' (lượt tiếp theo)')]);
