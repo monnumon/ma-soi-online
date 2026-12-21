@@ -634,7 +634,7 @@ function resolveOther(q){const c=CELLS[q.pos];
 // di chuyển từng ô (có hoạt ảnh); đi qua Xuất phát nhận tiền
 function moveBy(p,n,first=170){const gid=GID;S.phase='moving';
   const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;const tc=$('c'+p.pos);if(tc){tc.classList.remove('squash');void tc.offsetWidth;tc.classList.add('squash')}if(p.pos===0){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);gain(p,GO_PAY,'qua Xuất phát')}
-    n--;sync();if(n>0)MOVE_T=setTimeout(step,170);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},260)};
+    n--;sync();if(n>0)MOVE_T=setTimeout(step,130);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},180)};
   MOVE_T=setTimeout(step,first);return true}
 function moveTo(p,i){return moveBy(p,((i-p.pos)+N)%N||N)}
 
@@ -811,9 +811,9 @@ function pump(){
     T=setTimeout(()=>{if(gid===GID)betRoll(id)},q.bot?900:Math.max(0,deadline-Date.now()));return}
   if(S.phase==='pick'&&S.pick&&S.pick.pid!==p.id){const pk=S.players[S.pick.pid];
     T=setTimeout(()=>{if(gid===GID)autoPick()},pk.bot?1100:Math.max(0,deadline-Date.now()));return}
-  if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?4000:Math.max(0,deadline-Date.now()));return}
-  if(S.phase==='end'&&!p.bot){T=setTimeout(()=>{if(gid===GID&&S.phase==='end')act(p.id,'end')},2500);return}   // tự chuyển lượt
-  if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?450:S.phase==='pick'?1100:S.phase==='card'?2200:650);
+  if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?1500:Math.max(0,deadline-Date.now()));return}
+  if(S.phase==='end'&&!p.bot){T=setTimeout(()=>{if(gid===GID&&S.phase==='end')act(p.id,'end')},800);return}   // tự chuyển lượt
+  if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?250:S.phase==='pick'?800:S.phase==='card'?1500:450);
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
 }
 
