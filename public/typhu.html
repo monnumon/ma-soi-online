@@ -27,11 +27,14 @@ header h1{font-size:26px;color:var(--moon)}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;height:calc(100vh - 52px);min-height:560px}
 #stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#26336e,#0b1026 70%);perspective:2200px}
 #board{position:relative;flex:none;width:600px;aspect-ratio:1;transform:rotateX(50deg) rotateZ(45deg);transform-style:preserve-3d;margin-top:-9%;display:grid;grid-template-columns:1.5fr repeat(9,1fr) 1.5fr;grid-template-rows:1.5fr repeat(9,1fr) 1.5fr;gap:6px;background:#4a5a8f;border:0;border-radius:16px;padding:6px;box-shadow:1px 1px 0 #33416e,2px 2px 0 #33416e,3px 3px 0 #33416e,4px 4px 0 #33416e,5px 5px 0 #543824,6px 6px 0 #523723,7px 7px 0 #513622,8px 8px 0 #4f3421,9px 9px 0 #4d3320,10px 10px 0 #4c3220,11px 11px 0 #4a311f,12px 12px 0 #49301e,13px 13px 0 #472f1d,14px 14px 0 #462e1d,15px 15px 0 #442c1c,16px 16px 0 #422b1b,17px 17px 0 #412a1a,18px 18px 0 #3f2919,19px 19px 0 #3e2819,20px 20px 0 #3c2718,21px 21px 0 #3b2617,22px 22px 0 #392416,23px 23px 0 #372315,24px 24px 0 #362215,25px 25px 0 #342114,26px 26px 0 #332013,27px 27px 0 #311f12,28px 28px 0 #301e12,34px 34px 40px rgba(0,0,0,.65)}
-.cell{position:relative;background:#e9dfc4;color:#2a2235;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:var(--fs,9px);box-shadow:1px 1px 0 #c9bb93,2px 2px 0 #b8a97f,3px 3px 0 #a8996f,4px 4px 0 #988a63,5px 5px 0 #877a56,6px 6px 0 #74684a,7px 7px 5px rgba(0,0,0,.35);line-height:1.15;padding:2px;cursor:pointer;font-weight:600}
+.cell{position:relative;background:linear-gradient(135deg,#fbf6e8 0%,#e5d8b8 100%);color:#2a2235;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:var(--fs,9px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(120,100,60,.28),0 0 0 1px rgba(70,58,36,.35),1px 1px 0 #cfc09b,2px 2px 0 #bfb08a,3px 3px 0 #ae9f79,4px 4px 0 #9c8d68,5px 5px 0 #8a7c58,6px 6px 0 #766948,5px 5px 10px rgba(0,0,0,.42),0 0 8px rgba(0,0,0,.28);line-height:1.15;padding:2px;cursor:pointer;font-weight:600;transform:translate(0,0);transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .14s ease,filter .15s ease}
+.cell.pressed{transform:translate(2.5px,2.5px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.65),inset -1px -1px 0 rgba(120,100,60,.35),0 0 0 1px rgba(70,58,36,.4),1px 1px 0 #bfb08a,2px 2px 0 #9c8d68,3px 3px 0 #766948,3px 3px 6px rgba(0,0,0,.4),0 0 5px rgba(0,0,0,.25)}
+.cell.squash{animation:cellSquash .32s cubic-bezier(.22,1,.36,1)}
+@keyframes cellSquash{0%{transform:translate(0,0)}40%{transform:translate(5px,5px);box-shadow:0 0 0 1px rgba(70,58,36,.45),1px 1px 0 #8a7c58,2px 2px 4px rgba(0,0,0,.38)}75%{transform:translate(1.5px,1.5px)}100%{transform:translate(2.5px,2.5px)}}
 .cell:hover{filter:brightness(1.07)}
 .cell .ic{font-size:1.9em;line-height:1}
 .cell .pr{font-weight:500;opacity:.8}
-.cell .band{position:absolute;background:var(--c)}
+.cell .band{position:absolute;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(0,0,0,.12)),var(--c);box-shadow:inset 0 -1px 2px rgba(0,0,0,.2)}
 .cell.s0 .band{left:0;right:0;top:0;height:20%}.cell.s0{padding-top:22%}
 .cell.s1 .band{top:0;bottom:0;right:0;width:20%}.cell.s1{padding-right:22%}
 .cell.s2 .band{left:0;right:0;bottom:0;height:20%}.cell.s2{padding-bottom:22%}
@@ -146,11 +149,22 @@ header h1{font-size:26px;color:var(--moon)}
 .coin{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:40;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd34a 45%,#c98a00);border:2px solid #8a5a00;box-shadow:0 2px 4px rgba(0,0,0,.5);font:800 11px/18px sans-serif;color:#7a4a00;text-align:center}
 .mfl{position:absolute;z-index:41;pointer-events:none;font-family:"Baloo 2";font-weight:800;font-size:20px;white-space:nowrap;text-shadow:0 2px 3px #000;transform:translate(-50%,-50%)}
 .mfl.g{color:#7dff8a}.mfl.r{color:#ff7272}
-.tok,.bld{position:absolute;pointer-events:none;transform-origin:50% 100%;transform:rotateZ(-45deg) rotateX(-50deg);transform-style:preserve-3d}
+.tok,.bld{
+  position:absolute;pointer-events:none;
+  transform-origin:50% 88%;
+  transform:rotateZ(-45deg) rotateX(-50deg);
+  transform-style:preserve-3d;
+  display:flex;align-items:flex-end;justify-content:center;
+  z-index:4;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.38));
+  white-space:nowrap;
+}
 .tok{width:6%;}#board.big .tok{width:5%}.tok{aspect-ratio:96/108;transition:left .16s,top .16s;z-index:5;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55))}
 .tok img{width:100%;height:100%;display:block}
 .tok.cur img{animation:bob .6s infinite alternate}
+.tok.cur.hopping img{animation:tokHop .17s ease-out}
 @keyframes bob{to{transform:translateY(-14%)}}
+@keyframes tokHop{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-28%) scale(1.08,.94)}100%{transform:translateY(0) scale(.95,1.05)}}
 .bld{display:flex;align-items:flex-end;justify-content:center;font-size:calc(var(--fs,9px)*2.1);line-height:1;z-index:4;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45));white-space:nowrap}
 .bld.h5{font-size:calc(var(--fs,9px)*3.2)}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0}
@@ -165,7 +179,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .pl .m{font-variant-numeric:tabular-nums;color:var(--moon);font-weight:600}
 .pl.cur{outline:2px solid var(--moon)}.pl.out{opacity:.4;text-decoration:line-through}
 .pl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
-.tg{font-size:11px;border-radius:99px;padding:1px 7px;background:rgba(255,255,255,.08);color:var(--mut);margin-left:4px;font-weight:500}
+.tg{font-size:11px;border-radius:99px;padding:1px 7px;background:rgba(255,255,255,.08);color:var(--mut);margin-left:4px;font-weight:500}.tg.ic{font-size:15px;padding:0 5px;cursor:help}
 #mine{display:flex;flex-direction:column;gap:4px}
 .mp{display:flex;align-items:center;gap:6px;font-size:13.5px;background:var(--panel2);border-radius:8px;padding:4px 6px}
 .mp .sw{width:10px;align-self:stretch;border-radius:3px;background:var(--c)}
@@ -292,10 +306,10 @@ const BASE=[
   P(0,'Điện Biên','🏞️',0),{...KV},P(0,'Sơn La','🌄',1),P(0,'Hà Giang','🏔️',2),{t:'dock',n:'Ga Sài Gòn',ic:'🚆'},P(1,'Cao Bằng','💧',0),{...CH},P(1,'Lạng Sơn','🍑',1),P(1,'Thái Nguyên','🍵',2),
   {t:'jail',n:'Nhà giam',ic:'🔒',d:'Chỉ ghé thăm thì không sao.'},
   P(2,'Kon Tum','🌲',0),{t:'tax',n:'Thuế thu nhập',ic:'💸',rt:.25},P(2,'Gia Lai','🐘',1),P(2,'Đắk Lắk','☕',2),{t:'dock',n:'Ga Nha Trang',ic:'🚆'},P(3,'Cà Mau','🦀',0),{...KV},P(3,'An Giang','🌾',1),P(3,'Cần Thơ','🛶',2),
-  {t:'fest',n:'Lễ hội Tết',ic:'🧧',d:'Dừng ở đây nhận toàn bộ tiền trong Bank (tiền thuế và tiền phạt) làm lì xì.'},
+  {t:'fest',n:'Ô Gacha',ic:'🎰',d:'Dừng ở đây được chọn rút 1 thẻ Cơ hội hoặc Khí vận.'},
   P(4,'Thanh Hóa','🌊',0),{...CH},P(4,'Nghệ An','🌿',1),P(4,'Quảng Bình','🦇',2),{t:'dock',n:'Ga Vinh',ic:'🚆'},P(5,'Huế','🏯',0),P(5,'Hội An','🏮',1),{...KV},P(5,'Nha Trang','🏖️',2),
   {t:'gojail',n:'Bị bắt!',ic:'🚨',d:'Dừng ở đây là vào thẳng Nhà giam, không nhận tiền Xuất phát.'},
-  P(6,'Đà Nẵng','🌉',0),P(6,'Hạ Long','⛰️',1),{...CH},P(6,'Phú Quốc','🏝️',2),{t:'dock',n:'Ga Hà Nội',ic:'🚆'},P(7,'Hải Phòng','🚢',0),{t:'tax',n:'Thuế xa xỉ',ic:'💎',rt:.40},P(7,'Hà Nội','🏛️',1),P(7,'TP. Hồ Chí Minh','🌆',2),
+  P(6,'Đà Nẵng','🌉',0),P(6,'Hạ Long','⛰️',1),{...CH},P(6,'Phú Quốc','🏝️',2),{t:'dock',n:'Ga Hà Nội',ic:'🚆'},P(7,'Hải Phòng','🚢',0),{t:'tax',n:'Thuế xa xỉ',ic:'💎',rt:.40,lux:1},P(7,'Hà Nội','🏛️',1),P(7,'TP. Hồ Chí Minh','🌆',2),
 ];
 // map rộng (tick "Map 8 người"): mỗi dãy thêm 1 ô đất → 48 ô
 const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm Đồng','🌸',3),P(3,'Bến Tre','🥥',3),P(4,'Hà Tĩnh','🌾',3),P(5,'Quy Nhơn','🐚',3),P(6,'Côn Đảo','🐢',3),P(7,'Bình Dương','🏭',3)];
@@ -343,7 +357,7 @@ function paintCell(c){const d=$('c'+c.i);if(!d)return;
   const band=c.t==='prop'?`<span class="band" style="--c:${GROUPS[c.g].c}"></span>`:c.t==='co'?'<span class="band" style="--c:#c9a227"></span>':'';
   d.classList.toggle('co',c.t==='co');
   const showIc=['co','dock','start','jail','fest','gojail'].includes(c.t);d.classList.toggle('noic',!showIc);d.classList.toggle('t-chance',c.t==='chance');d.classList.toggle('t-chest',c.t==='chest');
-  d.innerHTML=`${band}${showIc?`<span class="ic">${c.ic}</span>`:''}<span>${esc(c.n)}</span>${c.price?`<span class="pr">${fm(c.price)}</span>`:c.rt?`<span class="pr">-${c.rt*100}% TB</span>`:''}<span class="own" hidden></span><span class="hs"></span><span class="fx"></span>`}
+  d.innerHTML=`${band}${showIc?`<span class="ic">${c.ic}</span>`:''}<span>${esc(c.n)}</span>${c.price?`<span class="pr">${fm(c.price)}</span>`:c.rt?`<span class="pr">-${c.lux?'1.000':c.rt*100+'% TB'}</span>`:''}<span class="own" hidden></span><span class="hs"></span><span class="fx"></span>`}
 
 // ===================================================================
 // THẺ BÀI
@@ -365,22 +379,25 @@ function dynAmt(rate,p,base){const tb=tableAvg();let v=(base!=null?base:tb*rate)
   return Math.max(10,r10(v))}
 const fine=(p,rate)=>dynAmt(rate,p),bonus=rate=>dynAmt(rate,null);
 const share=(rate,p)=>{const n=Math.max(1,alive().length-1);return Math.max(10,r10(tableAvg()*rate*roundH()/n))};
-const bailOf=p=>fine(p,(p.jailN||1)/((p.jailN||1)+3));
+const stepR=()=>100*Math.floor((Math.max(1,S.round)-1)/10);   // +100 mỗi 10 vòng
+const cardV=b=>b+stepR();                 // tiền thưởng/phạt cố định của thẻ
+const bailOf=p=>500+stepR();              // tiền ra tù: 500, +100 mỗi 10 vòng
+const luxTax=()=>S.round>=30?2000:1000;   // thuế xa xỉ
 const CARDS={
   chance:[
     {x:'Về lại điểm Xuất phát. Nhận 2.000.',f:p=>moveTo(p,0)},
     {x:'Đi tàu Thống Nhất: tới nhà ga gần nhất phía trước.',f:p=>{let i=p.pos;do i=(i+1)%N;while(!DOCKS.includes(i));return moveTo(p,i)}},
-    {x:'Về quê ăn Tết: đi thẳng tới Lễ hội Tết.',f:p=>moveTo(p,FEST)},
+    {x:'Đi hội chợ: tới thẳng Ô Gacha.',f:p=>moveTo(p,FEST)},
     {x:'Bắt được xe ôm: tiến 5 bước.',f:p=>moveBy(p,5)},
     {x:'Kẹt xe giờ cao điểm: lùi 3 bước.',f:p=>stepBack(p)},
     {x:'Bị bắt vì đua xe trái phép: vào Nhà giam.',f:p=>{toJail(p)}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
     {x:'Nghỉ hè đi tắm biển: tới Nha Trang.',f:p=>moveTo(p,cellByName('Nha Trang'))},
     {x:'Vào Nam lập nghiệp: tới TP. Hồ Chí Minh.',f:p=>moveTo(p,cellByName('TP. Hồ Chí Minh'))},
-    {x:'Đánh rơi ví ở chợ Bến Thành: mất {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Đánh rơi ví ở chợ Bến Thành: mất {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Đi phượt cao nguyên đá: tới Hà Giang.',f:p=>moveTo(p,cellByName('Hà Giang'))},
     {n:'Kẻ chỉ điểm',x:'Chỉ định một người chơi khác vào tù.',
-      f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai để tố giác.');
+      f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai ngoài tù để tố giác: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người để tố giác vào tù',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>{const q=S.players[v];log(`🕵️ ${p.name} tố giác ${q.name}!`);toJail(q)})}},
     {n:'Ném mắm tôm',x:'Chọn 1 mảnh đất của người khác: 3 lần tới có người dừng ở đó, tiền thuê chỉ còn 50%.',
       f:p=>{const o=othersCells(p);if(!o.length)return note('Chưa có mảnh đất nào của người khác.');
@@ -403,24 +420,24 @@ const CARDS={
           if(bk)q.pos=(q.pos+N-3)%N;else{q.pos=(q.pos+3)%N;if(q.pos<3)gain(q,GO_PAY,'qua Xuất phát')}
           return resolveOther(q)}))},
     {n:'Bạn sợ à',x:'Chỉ định 2 người bất kỳ chơi kéo búa bao. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
-      f:p=>{const al=alive();if(al.length<2)return note('Không đủ người.');
-        return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',alive().filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b)))}},
+      f:p=>{const al=alive().filter(q=>!q.jail);if(al.length<2)return note('Không đủ 2 người ngoài tù: thẻ không dùng được, trả về bộ bài.');
+        return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',al.filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b)))}},
     {n:'Vua bơm đểu',x:'Chỉ định 2 người bất kỳ chơi oẳn tù tì. Người thắng phải vào tù.',
-      f:p=>{const al=alive();if(al.length<2)return note('Không đủ người.');
-        return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',alive().filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b,'jailWin')))}},
+      f:p=>{const al=alive().filter(q=>!q.jail);if(al.length<2)return note('Không đủ 2 người ngoài tù: thẻ không dùng được, trả về bộ bài.');
+        return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',al.filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b,'jailWin')))}},
   ],
   chest:[
-    {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:p=>bonus(T_NHE),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
-    {x:'Thắng giải thi nấu phở: nhận {v}.',amt:p=>bonus(T_VUA),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
-    {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:p=>fine(p,T_VUA),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>share(T_NHE),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
-    {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>share(T_NHE),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
+    {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Thắng giải thi nấu phở: nhận {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
+    {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
     {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?1000:o.lv*250;return t?dynAmt(0,p,t):0},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
-    {x:'Trúng vé số kiến thiết: nhận {v}.',amt:p=>bonus(T_NHE),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
-    {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:p=>bonus(T_NANG),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Trúng vé số kiến thiết: nhận {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:()=>cardV(700),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
-    {x:'Đóng học phí cho con: nộp {v}.',amt:p=>fine(p,T_NHE),f:(p,k,t,v)=>{payTo(p,null,v)}},
+    {x:'Đóng học phí cho con: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {n:'Đen như chị Dậu',hold:1,x:'2 lần tiếp theo bạn được nhận tiền thì tiền đó mất trắng vào Bank. Người trả vẫn phải trả đủ.',
       f:(p,k,t)=>{p.fx.dau={k,t,n:2}}},
     {n:'Dao 2 lưỡi',x:'Gieo 1 xúc xắc. Chẵn: phá 1 tầng nhà của một người khác do bạn chọn. Lẻ: tự phá 1 tầng nhà của bạn. Không có nhà để phá thì thẻ không có tác dụng.',
@@ -431,7 +448,7 @@ const CARDS={
           v=>{const ow=S.players[S.own[v].o];S.own[v].lv--;log(`🔪 ${p.name} phá 1 tầng nhà ${ow===p?'của chính mình':'của '+ow.name} ở ${CELLS[v].n}.`)})}},
     {n:'Free Trip',hold:1,x:'Giữ thẻ này, dùng lúc nào cũng được: lần tiếp theo dừng ở đất của người khác thì được tham quan miễn phí, không phải trả thuê.',
       f:(p,k,t)=>{p.fx.trip={k,t,armed:!!p.bot}}},
-    {n:'Vua cá độ',x:`Lần lượt từng người gieo 1 xúc xắc, bắt đầu từ bạn, theo chiều kim đồng hồ. Ai ra số nhỏ hơn số của bạn phải nộp ngay cho bạn {v}.`,amt:()=>share(T_VUA),
+    {n:'Vua cá độ',x:`Lần lượt từng người gieo 1 xúc xắc, bắt đầu từ bạn, theo chiều kim đồng hồ. Ai ra số nhỏ hơn số của bạn phải nộp ngay cho bạn {v}.`,amt:()=>cardV(300),
       f:(p,k,t,VUA_CA_DO)=>{const n=S.players.length,order=[];for(let j=0;j<n;j++){const q=S.players[(p.id+j)%n];if(!q.out)order.push(q.id)}
         S.bet={pid:p.id,v:VUA_CA_DO,order,i:0,base:null,res:[],wait:false};S.phase='bet';return 'pick'}},
     {n:"I'm Gay",hold:1,x:'Trong 2 lượt tiếp theo, dừng ở ô thu phí bất kỳ thì được miễn phí.',
@@ -442,14 +459,14 @@ const CARDS={
     {n:'Ngã gãy giò',x:'Lượt tiếp theo bạn chỉ được dùng 1 xúc xắc.',
       f:p=>{p.oneDie=p.turns+1}},
     {n:'Đưa nhau ra tòa',x:'Chọn một người chơi oẳn tù tì với bạn. Người thua phải vào tù.',
-      f:p=>{const o=alive().filter(q=>q!==p);if(!o.length)return note('Không có ai để kiện.');
+      f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai ngoài tù để kiện: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người để đưa ra tòa',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>duel(p,p.id,v,'jailLose'))}},
     {n:'Chan tao đi',x:'Chỉ định một người chơi kéo búa bao với bạn. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
-      f:p=>{const o=alive().filter(q=>q!==p);if(!o.length)return note('Không có ai để thách.');
+      f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai ngoài tù để thách: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người để thách kéo búa bao',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>duel(p,p.id,v))}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🧧','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈'],
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈'],
   chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
@@ -515,7 +532,7 @@ function payTo(p,to,amt,why='tiền'){
   else if(to){let give=paid;
     const h=S.players.find(x=>!x.out&&x.fx.stab&&x.fx.stab.armed&&x!==to&&x!==p);
     if(h&&paid>0){const half=r10(paid/2);give=paid-half;log(`🗡️ ${h.name} đâm sau lưng: cướp ${fm(half)} trong số ${fm(paid)} ${p.name} trả cho ${to.name}!`);useFx(h,'stab');gain(h,half,'đâm sau lưng',p.id)}
-    gain(to,give,why,p.id)}
+    if(to.out){S.pot+=give;flow(p.id,'bank',give)}else gain(to,give,why,p.id)}
   else S.pot+=paid;
   if(!to||typeof to==='function')flow(p.id,'bank',paid);
   if(paid<amt)bankrupt(p,to&&typeof to!=='function'?to:null);
@@ -533,7 +550,7 @@ function liquidate(p,need){
   if(got.length)log(`${p.name} thiếu tiền nên bán lại: ${got.join(', ')}.`);
 }
 function bankrupt(p,to){
-  p.out=true;p.money=0;p.jail=0;
+  gayOff(p,true);p.out=true;p.money=0;p.jail=0;
   for(const i in S.own)if(S.own[i].o===p.id)delete S.own[i];
   for(const n in p.fx)back(p.fx[n]);p.fx={};
   expireCells(p,true);
@@ -596,20 +613,27 @@ function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
     const amt=200+40*(n-5);log(`📡 ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
 // phí duy trì công ty: cứ mỗi 5 lượt của chủ
 function coUpkeep(q){for(const ci of coCells()){const o=S.own[ci];if(!o||o.o!==q.id)continue;
-  const k=q.turns-(o.since||0);if(k>0&&k%CO_EVERY===0){log(`🏢 ${q.name} đóng phí duy trì ${CELLS[ci].n}: ${fm(CO_FEE)}.`);payTo(q,null,CO_FEE)}}}
+  const k=q.turns-(o.since||0);if(k>0&&k%CO_EVERY===0){const fee=CO_FEE+stepR();log(`🏢 ${q.name} đóng phí duy trì ${CELLS[ci].n}: ${fm(fee)}.`);payTo(q,null,fee)}}}
 function payTax(p,c){
   if(gayOn(p)){log(`🏳️‍🌈 ${p.name} được miễn ${c.n}.`);return}
-  const amt=fine(p,c.rt);if(active(p,'pheo')){const b=r10(amt*.1);log(`🍶 ${p.name} (Chí Phèo) không nộp ${c.n}, còn được Bank đền ${fm(b)}.`);gain(p,b,'Chí Phèo');return}
+  const amt=c.lux?luxTax():fine(p,c.rt);if(active(p,'pheo')){const b=r10(amt*.1);log(`🍶 ${p.name} (Chí Phèo) không nộp ${c.n}, còn được Bank đền ${fm(b)}.`);gain(p,b,'Chí Phèo');return}
   log(`${p.name} nộp ${c.n} ${fm(amt)} vào Bank.`);payTo(p,null,amt);
 }
+// Ô Gacha: người dừng ở đây chọn rút 1 thẻ Cơ hội hoặc Khí vận
+function gacha(p){ask(p,'🎰 Ô Gacha: chọn loại thẻ muốn rút',[{v:0,l:'🎴 Cơ hội'},{v:1,l:'🍀 Khí vận'}],'list',()=>Math.random(),v=>drawCard(p,v?'chest':'chance'));return sync()}
+function drawCard(p,t){
+  const d=DECK[t],k=d.shift(),card=CARDS[t][k];if(!card.hold)d.push(k);
+  const v=card.amt?card.amt(p):null,x=v===0&&card.x0?card.x0:card.x.replace('{v}',fm(v||0));
+  S.cseq=(S.cseq||0)+1;S.card={id:S.cseq,t,n:card.n||'',x,r:'',ic:CARD_IC[t][k]||'🎴',wait:true,k,v};
+  S.phase='card';sync();return 'card'}        // chờ người chơi bấm vào thẻ
 function festival(p){if(S.pot>0){const v=S.pot;S.pot=0;log(`🧧 ${p.name} nhận toàn bộ ${fm(v)} trong Bank!`);gain(p,v,'tiền Bank')}else log(`${p.name} dự Lễ hội Tết, Bank đang trống.`)}
 // người khác bị dời chỗ (Bỏ bùa): chỉ xử lý thuê, thuế, tù, Lễ hội
 function resolveOther(q){const c=CELLS[q.pos];
-  if(c.price)return payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q);else if(c.t==='fest')festival(q)}
+  if(c.price)return payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q)}
 
 // di chuyển từng ô (có hoạt ảnh); đi qua Xuất phát nhận tiền
 function moveBy(p,n,first=170){const gid=GID;S.phase='moving';
-  const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;if(p.pos===0){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);gain(p,GO_PAY,'qua Xuất phát')}
+  const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;const tc=$('c'+p.pos);if(tc){tc.classList.remove('squash');void tc.offsetWidth;tc.classList.add('squash')}if(p.pos===0){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);gain(p,GO_PAY,'qua Xuất phát')}
     n--;sync();if(n>0)MOVE_T=setTimeout(step,170);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},260)};
   MOVE_T=setTimeout(step,first);return true}
 function moveTo(p,i){return moveBy(p,((i-p.pos)+N)%N||N)}
@@ -625,17 +649,12 @@ function land(p){
   }
   else if(c.t==='tax')payTax(p,c);
   else if(c.t==='gojail')toJail(p);
-  else if(c.t==='fest')festival(p);
-  else if(c.t==='chance'||c.t==='chest'){
-    const d=DECK[c.t],k=d.shift(),card=CARDS[c.t][k];if(!card.hold)d.push(k);
-    const v=card.amt?card.amt(p):null,x=v===0&&card.x0?card.x0:card.x.replace('{v}',fm(v||0));
-    S.cseq=(S.cseq||0)+1;S.card={id:S.cseq,t:c.t,n:card.n||'',x,r:'',ic:CARD_IC[c.t][k]||c.ic,wait:true,k,v};
-    S.phase='card';return sync();        // chờ người chơi bấm vào thẻ
-  }
+  else if(c.t==='fest')return gacha(p);
+  else if(c.t==='chance'||c.t==='chest')return drawCard(p,c.t);
   finish(p);
 }
 // 🧪 test thẻ (chỉ khi chơi với bot trên máy): rút đúng thẻ được chọn, không di chuyển
-function testDraw(t,k){const p=S.players[NET.me];if(NET.mode!=='local'||S.turn!==NET.me||!['roll','end'].includes(S.phase))return false;
+function testDraw(t,k){const p=S.players[NET.me];if(NET.mode!=='local'||(S.card&&S.card.wait)||S.turn!==NET.me||!['roll','end'].includes(S.phase))return false;
   const card=CARDS[t][k];DECK[t]=DECK[t].filter(x=>x!==k);if(!card.hold)DECK[t].push(k);
   for(const q of S.players)if(q.fx){for(const n in q.fx)if(q.fx[n]&&q.fx[n].k===k&&q.fx[n].t===t)return false}
   const v=card.amt?card.amt(p):null,x=v===0&&card.x0?card.x0:card.x.replace('{v}',fm(v||0));
@@ -690,7 +709,7 @@ function act(pid,a,arg){
   if(a==='trip'){if(p.fx.trip&&!p.fx.trip.armed){p.fx.trip.armed=true;log(`🧳 ${p.name} bật thẻ Free Trip.`);sync()}return}   // dùng lúc nào cũng được
   if(a==='pick'&&S.phase==='pick'&&S.pick&&S.pick.pid===pid&&S.pick.opts.some(o=>o.v===+arg)){
     const fn=PICK.fn;PICK=null;S.pick=null;S.phase='landing';
-    const r=fn(+arg);if(r===true||r==='pick')return sync();
+    const r=fn(+arg);if(r===true||r==='pick'||r==='card')return sync();
     return finish(cur());
   }
   if(S.turn!==pid)return;
@@ -698,14 +717,15 @@ function act(pid,a,arg){
     const one=p.oneDie===p.turns;if(one)delete p.oneDie;
     const d1=d6(),d2=one?d1:d6(),dbl=!one&&d1===d2,sum=one?d1:d1+d2,ds=one?`${d1} (1 xúc xắc)`:`${d1}-${d2}`;
     S.dice=[d1,d2];S.dseq++;S.one=one;S.card=null;S.built=false;
+    const go=dbl||(!one&&d1+d2===7&&(d1===1||d1===6));   // đôi hoặc cặp 1-6
     if(p.jail){
-      if(dbl){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${ds}: đôi, được ra tù!`);return moveBy(p,sum,DICE_MS),sync()}
+      if(go){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${ds}: ${dbl?'đôi':'cặp 1-6'}, được ra tù!`);return moveBy(p,sum,DICE_MS),sync()}
       if(p.jail>=3){log(`🎲 ${p.name} gieo ${ds}: hết 3 lượt, nộp phạt ${fm(bailOf(p))} để ra tù.`);payTo(p,null,bailOf(p));if(p.out)return finish(p);p.jail=0;S.again=false;return moveBy(p,sum,DICE_MS),sync()}
       p.jail++;log(`🎲 ${p.name} gieo ${ds}: chưa ra được tù.`);S.phase='end';return sync();
     }
-    const go=dbl||(!one&&d1+d2===7&&(d1===1||d1===6));   // đôi hoặc cặp 1-6: được đi tiếp
-    if(S.dbl>=2){S.jail3=true;S.again=false}               // lần đi thứ 3 liên tiếp: đi xong vào tù
-    else{if(go)S.dbl++;S.again=go}log(`🎲 ${p.name} gieo ${ds} = ${sum}.`);moveBy(p,sum,DICE_MS);return sync();
+    // đã đi 2 lần liên tiếp mà lần này lại ra đôi / 1-6 → vào tù ngay, không đi
+    if(S.dbl>=2&&go){S.again=false;log(`🎲 ${p.name} gieo ${ds}: lần thứ 3 liên tiếp ra ${dbl?'đôi':'cặp 1-6'} — vào tù ngay!`);toJail(p);return finish(p)}
+    if(S.dbl>=2)S.again=false;else{if(go)S.dbl++;S.again=go}log(`🎲 ${p.name} gieo ${ds} = ${sum}.`);moveBy(p,sum,DICE_MS);return sync();
   }
   if(a==='bail'&&S.phase==='roll'&&p.jail&&p.money>=bailOf(p)){const v=bailOf(p);payTo(p,null,v);p.jail=0;log(`${p.name} nộp ${fm(v)} để ra tù.`);return sync()}
   if(a==='pass'&&S.phase==='roll'&&p.jail&&p.free){p.free--;p.jail=0;log(`${p.name} dùng thẻ ân xá để ra tù.`);return sync()}
@@ -727,7 +747,7 @@ function act(pid,a,arg){
 // ---------- Vua cá độ: gieo lần lượt ----------
 const BET_MS=10000;
 function betRoll(pid){const B=S.bet;if(S.phase!=='bet'||!B||B.wait||B.order[B.i]!==pid)return;
-  const q=S.players[pid],h=S.players[B.pid],r=d6();S.dice=[r,r];S.dseq++;S.one=true;B.wait=true;B.last=r;sync();
+  const q=S.players[pid],h=S.players[B.pid],r=d6();if(h.out){S.bet=null;S.phase='landing';return finish(cur())}S.dice=[r,r];S.dseq++;S.one=true;B.wait=true;B.last=r;sync();
   const gid=GID;setTimeout(()=>{if(gid!==GID||S.phase!=='bet')return;
     if(B.i===0){B.base=r;log(`🎲 ${h.name} (Vua cá độ) gieo được ${r}.`)}
     else if(r<B.base){log(`🎲 ${q.name} ra ${r} < ${B.base}, nộp ${fm(B.v)} cho ${h.name}.`);payTo(q,h,B.v,'cá độ')}
@@ -749,7 +769,7 @@ function botAct(p){
     return act(id,'roll');
   }
   if(S.phase==='buy'){const c=CELLS[p.pos];
-    if(S.own[c.i]){const m=buyMax(id,c.i);let t=S.own[c.i].lv;while(t<m&&p.money-(t+1-S.own[c.i].lv)*c.house>=2500)t++;return act(id,t>S.own[c.i].lv?'buy':'skip',t)}
+    if(S.own[c.i]){const o=S.own[c.i],up=o.lv<buyMax(id,c.i)&&p.money-c.house>=2500;return act(id,up?'buy':'skip',o.lv+1)}   // mỗi lượt chỉ nâng 1 cấp
     const completes=c.t==='prop'&&groupCells(c.g).filter(i=>i!==c.i).every(i=>S.own[i]&&S.own[i].o===id);
     return act(id,(p.money-c.price>=1200||completes)?'buy':'skip')}
   if(S.phase==='end'){
@@ -760,7 +780,7 @@ function botAct(p){
 // hẹn giờ cho bot / người chơi online đứng im quá lâu
 // ---------- oẳn tù tì chọn người đi trước ----------
 const RPS_MS=5000;const RPS_K=['bua','keo','bao'],RPS_ICON={bua:'✊',keo:'✌️',bao:'✋'},RPS_NAME={bua:'búa',keo:'kéo',bao:'bao'},RPS_BEAT={bua:'keo',keo:'bao',bao:'bua'};
-function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||R.wait||!RPS_K.includes(c)||!R.alive.includes(pid)||pid in RPS)return;
+function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[pid].out||!RPS_K.includes(c)||!R.alive.includes(pid)||pid in RPS)return;
   RPS[pid]=c;R.done.push(pid);
   if(R.done.length<R.alive.length)return sync();
   const picks={...RPS},kinds=[...new Set(Object.values(picks))];RPS={};R.done=[];R.wait=true;
@@ -792,7 +812,7 @@ function pump(){
   if(S.phase==='pick'&&S.pick&&S.pick.pid!==p.id){const pk=S.players[S.pick.pid];
     T=setTimeout(()=>{if(gid===GID)autoPick()},pk.bot?1100:Math.max(0,deadline-Date.now()));return}
   if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?4000:Math.max(0,deadline-Date.now()));return}
-  if(S.phase==='end'&&!p.bot){T=setTimeout(()=>{if(gid===GID&&S.phase==='end')act(p.id,'end')},1300);return}   // tự chuyển lượt
+  if(S.phase==='end'&&!p.bot){T=setTimeout(()=>{if(gid===GID&&S.phase==='end')act(p.id,'end')},2500);return}   // tự chuyển lượt
   if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?450:S.phase==='pick'?1100:S.phase==='card'?2200:650);
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
 }
@@ -820,8 +840,6 @@ function heldCards(me){const f=me.fx||{},L=[],myRoll=S.turn===me.id&&S.phase==='
   if(f.trip)L.push(['trip','🧳','Free Trip',f.trip.armed?'Đã bật: lần tiếp theo dừng ở đất người khác được miễn phí.':'Bật lúc nào cũng được: lần tiếp theo dừng ở đất người khác được miễn phí.',!f.trip.armed,'trip']);
   for(const n of ['bomb','pheo'])if(f[n])L.push([n,n==='bomb'?'💣':'🍶',FX_NAME[n],f[n].on===me.turns?'Đang có hiệu lực ở lượt này.':'Tự kích hoạt ở lượt tiếp theo của bạn.',false]);
   if(f.gay)L.push(['gay','🏳️‍🌈',"I'm Gay",me.turns>=f.gay.from?`Đang có hiệu lực: dừng ở ô thu phí được miễn phí (tới hết lượt ${f.gay.to-me.turns?'sau':'này'}).`:'2 lượt tiếp theo: dừng ở ô thu phí được miễn phí.',false]);
-  if(f.dau)L.push(['dau','🥀','Đen như chị Dậu',`Còn ${f.dau.n} lần nhận tiền bị mất trắng.`,false]);
-  if(me.oneDie>=me.turns)L.push(['one','🦵','1 xúc xắc','Lượt tiếp theo chỉ được gieo 1 xúc xắc.',false]);
   return L}
 function renderOrder(){const el=$('order');if(!S||S.first==null){el.hidden=true;return}el.hidden=false;
   const n=S.players.length,f=S.first||0,ids=Array.from({length:n},(_,k)=>(f+k)%n);
@@ -832,13 +850,13 @@ function renderMyCards(me){const L=me&&!me.out?heldCards(me):[];
 document.addEventListener('click',e=>{const h=e.target.closest('[data-hc]');if(!h||!S)return;const me=S.players[NET.me],c=heldCards(me).find(x=>x[0]===h.dataset.hc);if(!c)return;
   if(c[4])modal(`<h2>${c[1]} Dùng thẻ ${esc(c[2])}?</h2><p class="mut">${esc(c[3])}</p><div class="row"><button class="pri" data-a="${c[5]}" data-close="1" style="flex:1">Có</button><button data-a="close" style="flex:1">Không</button></div>`);
   else modal(`<h2>${c[1]} ${esc(c[2])}</h2><p class="mut">${esc(c[3])}</p><p>${c[0]==='free'?'Chỉ dùng được khi đang ở tù và tới lượt bạn gieo.':'Thẻ này tự có tác dụng, không cần bấm dùng.'}</p><div class="row"><button data-a="close" style="flex:1">Đóng</button></div>`)});
-function fxTags(q){const f=q.fx||{},t=[];
-  if(f.dau)t.push(`🥀 chị Dậu ×${f.dau.n}`);
-  if(f.gay)t.push('🏳️‍🌈 miễn phí');
-  if(q.oneDie>=q.turns)t.push(q.oneDie===q.turns?'🦵 1 xúc xắc (đang dùng)':'🦵 1 xúc xắc (lượt tiếp theo)');
-  if(f.trip)t.push('🧳 Free Trip'+(f.trip.armed?' (đã bật)':''));
-  for(const n of ['bomb','pheo'])if(f[n])t.push((n==='bomb'?'💣 ':'🍶 ')+FX_NAME[n]+(f[n].on===q.turns?' (đang dùng)':' (lượt tiếp theo)'));
-  return t.map(x=>`<span class="tg">${esc(x)}</span>`).join('')}
+function fxTags(q){const f=q.fx||{},t=[];   // [icon, mô tả khi rê chuột]
+  if(f.dau)t.push(['🥀',`Đen như chị Dậu: còn ${f.dau.n} lần nhận tiền bị mất trắng vào Bank.`]);
+  if(q.oneDie>=q.turns)t.push(['🦵',q.oneDie===q.turns?'1 xúc xắc: lượt này chỉ được gieo 1 xúc xắc.':'1 xúc xắc: lượt tiếp theo chỉ được gieo 1 xúc xắc.']);
+  if(f.gay)t.push(['🏳️‍🌈',"I'm Gay: dừng ở ô thu phí được miễn phí."]);
+  if(f.trip)t.push(['🧳','Free Trip'+(f.trip.armed?' (đã bật): lần tới dừng ở đất người khác được miễn phí.':': chưa bật.')]);
+  for(const n of ['bomb','pheo'])if(f[n])t.push([n==='bomb'?'💣':'🍶',FX_NAME[n]+(f[n].on===q.turns?' (đang có hiệu lực)':' (lượt tiếp theo)')]);
+  return t.map(x=>`<span class="tg ic" title="${esc(x[1])}">${x[0]}</span>`).join('')}
 // ---------- 3D: xúc xắc, nhà, kích thước bàn ----------
 const DICE_MS=1100;
 const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
@@ -849,15 +867,23 @@ let spin=0;
 function showDice(d,anim){spin+=anim?2:0;[0,1].forEach(k=>{const die=$('d'+k),cube=die.querySelector('.cube'),[x,y,z]=SHOW[d[k]];
   const sx=spin*360*(k?1:-1),sy=spin*360;cube.style.transition=anim?'':'none';cube.style.transform=`rotateX(${x+sx}deg) rotateY(${y+sy}deg) rotateZ(${z}deg)`;
   if(anim){die.classList.remove('jump');void die.offsetWidth;die.classList.add('jump')}})}
-function placeBld(c,o){let b=$('b'+c.i);const lv=o?o.lv:0;
+function placeBld(c,o){
+  let b=$('b'+c.i);const lv=o?o.lv:0;
   if(!lv){if(b)b.remove();return}
-  const board=$('board');if(!b){b=document.createElement('div');b.className='bld';b.id='b'+c.i;board.appendChild(b)}
-  const bw=Math.round(board.clientWidth*.085),key=lv+S.players[o.o].color+bw;if(b.dataset.k!==key){b.dataset.k=key;b.className='bld';b.innerHTML=houseSVG(lv,S.players[o.o].color,bw)}
+  const board=$('board');
+  if(!b){b=document.createElement('div');b.className='bld';b.id='b'+c.i;board.appendChild(b)}
+  const bw=Math.round(board.clientWidth*(S.big?.052:.062));
+  const key=lv+S.players[o.o].color+bw;
+  if(b.dataset.k!==key){b.dataset.k=key;b.className='bld';b.innerHTML=houseSVG(lv,S.players[o.o].color,bw)}
   const cell=$('c'+c.i),s=side(c.i),w=cell.offsetWidth,h=cell.offsetHeight;
-  // đặt nhà ở mép trong của ô (phía dải màu)
-  let x=cell.offsetLeft+w/2,y=cell.offsetTop+h/2;
-  if(s===0)y=cell.offsetTop+h*.42;else if(s===2)y=cell.offsetTop+h*.75;else if(s===1)x=cell.offsetLeft+w*.62;else if(s===3)x=cell.offsetLeft+w*.38;
-  b.style.left=(x-b.offsetWidth/2)+'px';b.style.top=(y-b.offsetHeight*.88)+'px'}
+  let x=cell.offsetLeft+w*.5,y=cell.offsetTop+h*.5;
+  if(s===0)y=cell.offsetTop+h*.36;
+  else if(s===2)y=cell.offsetTop+h*.72;
+  else if(s===1)x=cell.offsetLeft+w*.64;
+  else if(s===3)x=cell.offsetLeft+w*.36;
+  b.style.left=(x-b.offsetWidth*.5)+'px';
+  b.style.top=(y-b.offsetHeight*.88)+'px';
+}
 // ---------- ngân hàng 3D giữa bàn cờ + hiệu ứng tiền bay ----------
 function bankSVG(W){
   const P=a=>a.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join(' ');
@@ -891,7 +917,7 @@ function bankSVG(W){
 function placeBank(){const b=$('board');let k=$('bank');
   if(!k){k=document.createElement('div');k.id='bank';k.innerHTML='<div class="bs"></div><div class="bl"></div><div class="bq"></div>';b.appendChild(k)}
   const bw=b.clientWidth,w=Math.round(bw*.16);if(k.dataset.w!=w){k.dataset.w=w;k.querySelector('.bs').innerHTML=bankSVG(w)}
-  k.querySelector('.bl').textContent='Bank '+fm(S?S.bankIn||0:0);k.querySelector('.bq').textContent='🧧 Quỹ Tết '+fm(S?S.pot:0);
+  k.querySelector('.bl').textContent='Bank '+fm(S?S.bankIn||0:0);k.querySelector('.bq').hidden=true;k.querySelector('.bq').textContent='🧧 Quỹ Tết '+fm(S?S.pot:0);
   k.style.left=(bw*.745-k.offsetWidth/2)+'px';k.style.top=(bw*.335-k.offsetHeight*.95)+'px'}
 function moneyPt(x){const sr=$('stage').getBoundingClientRect();let el=x==='bank'?$('bank').querySelector('svg'):$('tok'+x);
   if(!el||el.closest('[hidden]')||!el.getBoundingClientRect().width)return{x:sr.width/2,y:sr.height/2};
@@ -911,33 +937,54 @@ function flyMoney(m,n){
   },400+Math.min(n,6)*500)}
 // Vẽ nhà isometric bằng SVG: lv 1..3 = 1/2/3 tầng, 4 = khách sạn. color = màu người chơi
 function shade(h,f){const n=parseInt(h.slice(1),16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));return`rgb(${c.join(',')})`}
-function houseSVG(lv,color,W=90){
-  const P=a=>a.map(p=>p.join(',')).join(' ');
-  const box=(x,y,s,h,col,o={})=>{ // đáy là hình thoi tâm (x,y), nửa rộng s
-    const L=[x-s,y],B=[x,y+s/2],R=[x+s,y],Tt=[x,y-s/2],up=p=>[p[0],p[1]-h];
-    let g=`<polygon points="${P([L,B,up(B),up(L)])}" fill="${shade(col,.72)}"/><polygon points="${P([B,R,up(R),up(B)])}" fill="${col}"/>`;
-    if(o.top!==false)g+=`<polygon points="${P([up(L),up(B),up(R),up(Tt)])}" fill="${o.topc||shade(col,1.25)}"/>`;
-    // cửa sổ: các hàng trên 2 mặt tường
-    const rows=o.rows||0,cols=o.cols||2;
-    for(let r=0;r<rows;r++){const fy=(r+.35)/rows,hh=h/rows*.42;
-      for(let c=0;c<cols;c++){const fx=(c+.3)/cols,ww=1/cols*.4;
-        for(const side of [0,1]){const a=side?B:L,b=side?R:B;const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function houseSVG(lv,color,W=68){
+  const P=a=>a.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join(' ');
+  const tone=(h,f)=>{const n=parseInt((h||'#33b36b').slice(1),16);
+    const ch=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));
+    return`rgb(${ch.join(',')})`};
+  const wall='#efe6cf',roofC='#58a828',trim=color||'#33b36b';
+  const block=(x,y,s,h,rows,cols,door)=>{
+    const L=[x-s,y],B=[x,y+s*.5],R=[x+s,y],T=[x,y-s*.5],U=p=>[p[0],p[1]-h];
+    let g=`<polygon points="${P([L,B,U(B),U(L)])}" fill="${tone(wall,.78)}" stroke="#5c5346" stroke-width=".55"/>`
+         +`<polygon points="${P([B,R,U(R),U(B)])}" fill="${tone(wall,.98)}" stroke="#5c5346" stroke-width=".55"/>`;
+    for(let r=0;r<rows;r++){const fy=(r+.24)/rows,hh=Math.max(1.8,h/rows*.36);
+      for(let c=0;c<cols;c++){const fx=(c+.22)/cols,ww=.46/cols;
+        for(const side of [0,1]){const a=side?B:L,b=side?R:B,p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
           const p1=p(fx),p2=p(fx+ww),yy=h*fy;
-          g+=`<polygon points="${P([[p1[0],p1[1]-h+yy],[p2[0],p2[1]-h+yy],[p2[0],p2[1]-h+yy+hh],[p1[0],p1[1]-h+yy+hh]])}" fill="${side?'#cfeaff':'#9cc6e6'}" opacity=".95"/>`}}}
-    return g};
-  const roof=(x,y,s,h,rh,col)=>{const L=[x-s,y-h],B=[x,y+s/2-h],R=[x+s,y-h],T=[x,y-s/2-h],A=[x,y-h-rh];
-    return`<polygon points="${P([L,B,A])}" fill="${shade(col,.8)}"/><polygon points="${P([B,R,A])}" fill="${col}"/><polygon points="${P([R,T,A])}" fill="${shade(col,.7)}"/>`};
-  const H=W*1.05,cx=W/2,gy=H-W*.27,s=W*.4;
-  let g=`<polygon points="${P([[cx-s*1.1,gy],[cx,gy+s*.55],[cx,gy+s*.55+4],[cx-s*1.1,gy+4]])}" fill="#5f8d3e"/><polygon points="${P([[cx,gy+s*.55],[cx+s*1.1,gy],[cx+s*1.1,gy+4],[cx,gy+s*.55+4]])}" fill="#4e7a33"/>`;
-  g+=`<polygon points="${P([[cx-s*1.1,gy],[cx,gy+s*.55],[cx+s*1.1,gy],[cx,gy-s*.55]])}" fill="#8fd06a"/>`;
-  const rc='#b8372a';
-  if(lv===0){g+=`<line x1="${cx}" y1="${gy}" x2="${cx}" y2="${gy-W*.32}" stroke="#555" stroke-width="2"/><polygon points="${cx},${gy-W*.32} ${cx+W*.16},${gy-W*.26} ${cx},${gy-W*.2}" fill="${color}"/>`}
-  if(lv===1){g+=box(cx,gy,s*.62,W*.2,color,{rows:1,cols:2,top:false})+roof(cx,gy,s*.66,W*.2,W*.2,rc)}
-  if(lv===2){g+=box(cx,gy,s*.66,W*.36,color,{rows:2,cols:2,top:false})+roof(cx,gy,s*.7,W*.36,W*.18,rc)}
-  if(lv===3){g+=box(cx,gy,s*.78,W*.5,color,{rows:3,cols:3,topc:'#d9d9d9'})+box(cx,gy-W*.5,s*.25,W*.06,'#9a9a9a')}
-  if(lv===4){g+=box(cx-s*.35,gy-s*.1,s*.42,W*.42,color,{rows:3,cols:2,topc:'#ddd'})+box(cx+s*.1,gy+s*.05,s*.55,W*.78,color,{rows:6,cols:3,topc:'#e9e9e9'});
-    const ty=gy+s*.05-W*.78;g+=`<rect x="${cx+s*.1-9}" y="${ty-15}" width="18" height="12" rx="2" fill="#ffd34a" stroke="#7a5200"/><text x="${cx+s*.1}" y="${ty-5.5}" font-size="10" font-weight="800" text-anchor="middle" fill="#7a3b00" font-family="sans-serif">H</text>`}
-  return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
+          g+=`<polygon points="${P([[p1[0],p1[1]-h+yy],[p2[0],p2[1]-h+yy],[p2[0],p2[1]-h+yy+hh],[p1[0],p1[1]-h+yy+hh]])}" fill="${side?'#9cd4ea':'#6da9c7'}"/>`}}}
+    if(door){const p=t=>[B[0]+(R[0]-B[0])*t,B[1]+(R[1]-B[1])*t],d1=p(.36),d2=p(.64),dh=Math.min(h*.45,W*.11);
+      g+=`<polygon points="${P([d1,d2,[d2[0],d2[1]-dh],[d1[0],d1[1]-dh]])}" fill="#e66b52"/>`}
+    return{g,L,B,R,T,U};
+  };
+  const cap=(k,h,rh)=>{
+    const{L,B,R,T,U}=k,uL=U(L),uB=U(B),uR=U(R),uT=U(T),m=.26;
+    const tL=[uL[0]+(uT[0]-uL[0])*m,uL[1]+(uT[1]-uL[1])*m],tR=[uR[0]+(uT[0]-uR[0])*m,uR[1]+(uT[1]-uR[1])*m];
+    const tB=[uB[0]+(uR[0]-uB[0])*m,uB[1]+(uR[1]-uB[1])*m],tC=[uT[0],uT[1]-rh];
+    return k.g
+      +`<polygon points="${P([uL,uB,tB,tL])}" fill="${tone(roofC,.86)}" stroke="#356b16" stroke-width=".55"/>`
+      +`<polygon points="${P([uB,uR,tR,tB])}" fill="${tone(roofC,1.06)}" stroke="#356b16" stroke-width=".55"/>`
+      +`<polygon points="${P([tL,tB,tR,tC])}" fill="${tone(roofC,1.18)}" stroke="#356b16" stroke-width=".55"/>`;
+  };
+  const H=W*.96,cx=W*.5,gy=H-W*.16,s=W*.22;
+  let g=`<ellipse cx="${cx}" cy="${gy+s*.35}" rx="${(s*1.55).toFixed(1)}" ry="${(s*.68).toFixed(1)}" fill="rgba(24,20,32,.24)"/>`;
+  if(lv===0){
+    g+=`<line x1="${cx}" y1="${gy}" x2="${cx}" y2="${gy-W*.22}" stroke="#3f332a" stroke-width="1.6"/>`
+      +`<polygon points="${cx},${gy-W*.22} ${cx+W*.11},${gy-W*.17} ${cx},${gy-W*.12}" fill="${trim}"/>`;
+  }else if(lv===1){
+    g+=cap(block(cx,gy,s*.95,W*.13,1,2,true),W*.13,W*.11);
+  }else if(lv===2){
+    g+=cap(block(cx-s*.35,gy-s*.25,s*.78,W*.26,2,2,false),W*.26,W*.08)
+      +cap(block(cx+s*.45,gy+s*.35,s*.72,W*.12,1,2,true),W*.12,W*.1);
+  }else if(lv===3){
+    g+=cap(block(cx-s*.45,gy-s*.45,s*.72,W*.38,3,2,false),W*.38,W*.09)
+      +cap(block(cx+s*.15,gy+s*.05,s*.72,W*.24,2,2,false),W*.24,W*.08)
+      +cap(block(cx+s*.55,gy+s*.45,s*.64,W*.12,1,2,true),W*.12,W*.09);
+  }else{
+    g+=cap(block(cx-s*.58,gy-s*.55,s*.66,W*.48,4,2,false),W*.48,W*.12)
+      +cap(block(cx+s*.04,gy-s*.05,s*.72,W*.30,3,2,false),W*.30,W*.09)
+      +cap(block(cx+s*.56,gy+s*.48,s*.64,W*.13,1,2,true),W*.13,W*.1);
+  }
+  return`<svg viewBox="0 0 ${W} ${H.toFixed(1)}" width="${W}" height="${H.toFixed(0)}">${g}</svg>`;
 }
 
 const houseHTML=(lv,col,w)=>houseSVG(lv,col||'#e8553e',w||56);
@@ -986,13 +1033,14 @@ function render(left){
   CELLS.forEach(c=>{const el=$('c'+c.i),o=S.own[c.i],own=el.querySelector('.own'),hs=el.querySelector('.hs');
     own.hidden=!o;if(o)own.style.setProperty('--oc',S.players[o.o].color);
     placeBld(c,o);el.classList.toggle('hot',S.phase!=='over'&&p.pos===c.i);
+    el.classList.toggle('pressed',S.players.some(q=>!q.out&&q.pos===c.i));
     const f=S.cfx[c.i]||{};el.querySelector('.fx').textContent=(f.mam?'🦐'+f.mam:'')+(f.lock?'🚧':'')+(f.broker?'🤝':'');
     el.classList.toggle('pk',!!(picking&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===c.i)))});
   // quân cờ
   const b=$('board'),bw=b.clientWidth;
   document.querySelectorAll('.tok').forEach(t=>{if(+t.id.slice(3)>=S.players.length)t.remove()});
   S.players.forEach(q=>{let t=$('tok'+q.id);if(!t){t=document.createElement('div');t.className='tok';t.id='tok'+q.id;t.innerHTML='<img alt="">';b.appendChild(t)}
-    t.hidden=q.out;t.querySelector('img').src=avOf(q);t.classList.toggle('cur',q===p&&S.phase!=='over');
+    t.hidden=q.out;t.querySelector('img').src=avOf(q);t.classList.toggle('cur',q===p&&S.phase!=='over');t.classList.toggle('hopping',S.phase==='moving'&&q===p);
     const cell=$('c'+q.pos),same=S.players.filter(x=>!x.out&&x.pos===q.pos),k=same.indexOf(q),n=same.length;
     const tw=bw*(S.big?.05:.06),cx=cell.offsetLeft+cell.offsetWidth/2,cy=cell.offsetTop+cell.offsetHeight/2;
     const ox=n>1?(k-(n-1)/2)*Math.min(tw*.75,(cell.offsetWidth-tw)/(n-1||1)):0;
@@ -1091,7 +1139,8 @@ function cellInfo(i){
   else if(c.t==='dock')h+=`<p class="mut">Giá ${fm(c.price)}. Tiền thuê theo số nhà ga cùng chủ: ${DOCK_RENT.map(fm).join(' / ')}.</p>`;
   else if(c.t==='chance')h+='<p class="mut">Rút một thẻ Cơ hội: đi tới đâu đó, hoặc thẻ đặc biệt để chơi khăm người khác (xem Luật chơi).</p>';
   else if(c.t==='chest')h+='<p class="mut">Rút một Khí vận: được, mất tiền, hoặc thẻ đặc biệt (xem Luật chơi).</p>';
-  else if(c.t==='tax')h+=`<p class="mut">Phạt ${TIER_N[c.rt]}: ${c.rt*100}% trung bình bàn × hệ số vòng (hiện khoảng ${fm(fine(null,c.rt))}). Tiền vào Bank. Ai dừng ở Lễ hội Tết sẽ nhận cả quỹ.</p>`;
+  else if(c.t==='tax'&&c.lux)h+=`<p class="mut">Phạt cố định ${fm(S?luxTax():1000)} (từ vòng 30 là 2.000). Tiền vào Bank.</p>`;
+  else if(c.t==='tax')h+=`<p class="mut">Phạt ${TIER_N[c.rt]}: ${c.rt*100}% trung bình bàn × hệ số vòng (hiện khoảng ${fm(fine(null,c.rt))}). Tiền vào Bank.</p>`;
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt (tăng dần theo số lần vào tù), dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
   if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
@@ -1111,7 +1160,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 5 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
-<li>Thuế và tiền phạt vào <b>Bank</b>; ai dừng ở <b>Lễ hội Tết</b> nhận cả quỹ.</li>
+<li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
