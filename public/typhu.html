@@ -433,18 +433,20 @@ const CARDS={
     {n:'Vua bơm đểu',x:'Chỉ định 2 người bất kỳ chơi oẳn tù tì. Người thắng phải vào tù.',
       f:p=>{const al=alive().filter(q=>!q.jail);if(al.length<2)return note('Không đủ 2 người ngoài tù: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người thứ nhất',al.map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),a=>ask(p,'Chọn người thứ hai',al.filter(q=>q.id!==a).map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),b=>duel(p,a,b,'jailWin')))}},
-    {x:'Bán được mùa nông sản: nhận {v}.',amt:()=>cardV(300),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Bán được mùa nông sản: nhận {v}.',amt:()=>cardV(800),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Trúng thầu dự án cầu đường: nhận {v}.',amt:()=>cardV(1000),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Có người quen mời ở nhờ: lần tới dừng ở đất của người khác được miễn tiền thuê.',f:p=>{p.noRent=(p.noRent||0)+1}},
   ],
   chest:[
-    {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
-    {x:'Thắng giải thi nấu phở: nhận {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Trúng mùa cà phê Tây Nguyên: nhận {v}.',amt:()=>cardV(500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Thắng giải thi nấu phở: nhận {v}.',amt:()=>cardV(800),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
+    {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
     {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
     {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?500:o.lv*150;return t?(!HL()?t:Math.min(t,Math.max(250,r10(p.money*.25)))):0},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
-    {x:'Trúng vé số kiến thiết: nhận {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Trúng vé số kiến thiết: nhận {v}.',amt:()=>cardV(500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:()=>cardV(700),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
+    {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:()=>cardV(1500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
     {x:'Đóng học phí cho con: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {n:'Đen như chị Dậu',hold:1,x:'2 lần tiếp theo bạn được nhận tiền thì tiền đó mất trắng vào Bank. Người trả vẫn phải trả đủ.',
@@ -473,10 +475,11 @@ const CARDS={
     {n:'Chan tao đi',x:'Chỉ định một người chơi kéo búa bao với bạn. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
       f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai ngoài tù để thách: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người để thách kéo búa bao',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>duel(p,p.id,v))}},
+    {x:'Ngân hàng trả lãi tiết kiệm: nhận {v}.',amt:()=>cardV(600),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽'],
-  chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊']};
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🛌'],
+  chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊','🏦']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
   S.rps={alive:[a,b],pair:[a,b],done:[],round:((S.rps&&S.rps.round)||0)+1,wait:false,duel:p.id,out,title:`Kéo búa bao: ${A.name} ⚔ ${B.name}`};
@@ -602,6 +605,7 @@ function payRent(p,i){
   if(gayOn(p)){log(`🏳️‍🌈 ${p.name} được miễn phí ở ${c.n}.`);return}
   if(active(p,'pheo')){const b=r10(r*.1);log(`🍶 ${p.name} (Chí Phèo) ăn vạ ở ${c.n}: không trả ${fm(r)}, còn bắt ${ow.name} đền ${fm(b)}.`);payTo(ow,p,b,'Chí Phèo');return}
   if(p.fx.trip&&p.fx.trip.armed){useFx(p,'trip');log(`🧳 ${p.name} dùng Free Trip: tham quan ${c.n} miễn phí.`);return}
+  if(p.noRent){p.noRent--;log(`🛌 ${p.name} ở nhờ người quen: miễn tiền thuê ${c.n}.`);return}
   if(ow.jail&&c.t==='co'){log(`🔒 ${ow.name} đang ở tù nên ${c.n} không thu phí. ${p.name} đi qua miễn phí.`);return}
   if(c.t==='co')return coVisit(p,i);
   if(ow.jail){r=r10(r/2);log(`🔒 ${ow.name} đang ở tù nên chỉ thu được 50% tiền thuê ${c.n}.`)}
@@ -869,6 +873,7 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-hc]');if(!
 function fxTags(q){const f=q.fx||{},t=[];   // [icon, mô tả khi rê chuột]
   if(f.dau)t.push(['🥀',`Đen như chị Dậu: còn ${f.dau.n} lần nhận tiền bị mất trắng vào Bank.`]);
   if(q.oneDie>=q.turns)t.push(['🦵',q.oneDie===q.turns?'1 xúc xắc: lượt này chỉ được gieo 1 xúc xắc.':'1 xúc xắc: lượt tiếp theo chỉ được gieo 1 xúc xắc.']);
+  if(q.noRent)t.push(['🛌',`Ở nhờ: ${q.noRent} lần tới dừng ở đất người khác được miễn tiền thuê.`]);
   if(f.gay)t.push(['🏳️‍🌈',"I'm Gay: dừng ở ô thu phí được miễn phí."]);
   if(f.trip)t.push(['🧳','Free Trip'+(f.trip.armed?' (đã bật): lần tới dừng ở đất người khác được miễn phí.':': chưa bật.')]);
   for(const n of ['bomb','pheo'])if(f[n])t.push([n==='bomb'?'💣':'🍶',FX_NAME[n]+(f[n].on===q.turns?' (đang có hiệu lực)':' (lượt tiếp theo)')]);
