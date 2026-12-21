@@ -8,10 +8,10 @@ const { Server } = require('socket.io');
 const MIN_PLAYERS = +process.env.MIN_PLAYERS || 5;
 // mỗi trò có số người tối thiểu / tối đa riêng
 const GAMES = { masoi: { min: MIN_PLAYERS, max: 10 }, typhu: { min: +process.env.MIN_TYPHU || 2, max: 8 } };
-const gameOf = g => GAMES[g] ? g : 'masoi';
+const gameOf = g => 'typhu';   // bản chỉ có Cờ Tỷ Phú
 const app = express();
+app.get(['/', '/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/room/:code', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get(['/typhu', '/typhu/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e6 });

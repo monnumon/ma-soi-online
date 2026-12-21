@@ -239,7 +239,6 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 
 <div class="ov" id="lobby">
   <div class="box">
-    <nav class="gtabs" aria-label="Chọn trò chơi"><a id="tabMasoi" href="/">🐺 Ma Sói</a><a class="on" aria-current="page">🎲 Cờ Tỷ Phú</a></nav>
     <h2>Cờ Tỷ Phú Việt Nam</h2>
     <p class="mut">Gieo xúc xắc đi khắp ba miền, mua đất từ Hà Giang tới Cà Mau, từ Hội An tới Hà Nội, TP. Hồ Chí Minh… Xây nhà từng tầng lên khách sạn và thu tiền thuê thật đậm. Người cuối cùng còn tiền (hoặc giàu nhất khi hết số vòng) thắng.</p>
     <div class="row"><label for="nm">Tên bạn</label><input id="nm" value="Bạn" maxlength="12" style="flex:1"></div>
@@ -248,7 +247,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
     <div id="onlineBox" hidden>
       <h3 class="sec">Chơi qua mạng</h3>
       <div id="netRooms"><div id="roomList"><p class="mut">Đang kết nối…</p></div>
-        <form class="row" id="createf"><select id="rgame" aria-label="Trò chơi"><option value="typhu">🎲 Cờ Tỷ Phú</option><option value="masoi">🐺 Ma Sói</option></select><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
+        <form class="row" id="createf"><select id="rgame" aria-label="Trò chơi" hidden><option value="typhu">🎲 Cờ Tỷ Phú</option></select><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
         <form class="row" id="joinf"><input id="rc" maxlength="4" placeholder="Mã phòng" style="flex:1;text-transform:uppercase" autocomplete="off"><button>Vào phòng</button></form></div>
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
@@ -287,7 +286,7 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const fm=n=>Math.round(n).toLocaleString('vi-VN');
 const NAMES=['An','Bình','Chi','Dũng','Giang','Hà','Khoa','Lan','Nga','Phúc','Quân','Thảo','Tú','Vy'];
 const PCOL=['#e8553e','#3d7bf0','#33b36b','#ef6fb0','#f39a2b','#9a5cf0','#36c8d6','#8b5a3c'];
-if(location.protocol==='file:')$('tabMasoi').href='index.html';
+
 
 // ===================================================================
 // BÀN CỜ — 40 ô, đi ngược chiều kim đồng hồ từ góc dưới phải
