@@ -435,7 +435,6 @@ const CARDS={
     {x:'Bán được mùa nông sản: nhận {v}.',amt:()=>cardV(800),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Trúng thầu dự án cầu đường: nhận {v}.',amt:()=>cardV(1000),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Bắt kịp xe buýt nhanh: tiến 3 bước.',f:p=>moveBy(p,3)},
-    {x:'Được mời dự đám cưới ở Hội An: tới Hội An.',f:p=>moveTo(p,cellByName('Hội An'))},
     {x:'Đi qua trạm thu phí BOT: nộp {v}.',amt:()=>cardV(300),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Livestream bán hàng cháy đơn: nhận {v}.',amt:()=>cardV(700),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
   ],
@@ -484,7 +483,7 @@ const CARDS={
     {x:'Xe máy hỏng giữa đường: tiền sửa {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','💒','🛣️','📱'],
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','🛣️','📱'],
   chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊','🏦','🧾','🏥','🎓','🔧']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
