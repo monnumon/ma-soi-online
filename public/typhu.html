@@ -317,12 +317,12 @@ const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm 
 const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,40,55];
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
 const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,CO_RENT={tima:400,fbt:425,vngi:400,vietteo:250};
-const coFee=b=>b+stepR();   // phí công ty: +100 mỗi 10 vòng
+const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
-  {base:2,co:'tima',n:'Ti MA',ic:'💻',d:'Khách dừng chân: chủ chọn thu ngay 400, hoặc cho khách gieo 2 xúc xắc và trả tổng × 70. Cộng thêm 100 mỗi 10 vòng.'},
-  {base:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250. Cộng thêm 100 mỗi 10 vòng.'},
-  {base:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo. Cộng thêm 100 mỗi 10 vòng.'},
-  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300). Cộng thêm 100 mỗi 10 vòng.'},
+  {base:2,co:'tima',n:'Ti MA',ic:'💻',d:'Khách dừng chân: chủ chọn thu ngay 400, hoặc cho khách gieo 2 xúc xắc và trả tổng × 70.'},
+  {base:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250.'},
+  {base:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.'},
+  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
 const PARK={t:'fest',park:1,n:'Bãi đỗ xe miễn phí',ic:'🅿️',d:'Chỉ dừng nghỉ, không có gì xảy ra.'};   // chế độ Thường thay cho Ô Gacha
@@ -605,7 +605,7 @@ function payRent(p,i){
 }
 // khách dừng ở công ty của người khác
 function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
-  if(c.co==='tima'){const f=coFee(400),x=70+stepR()/10;return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:`Thu ngay ${fm(f)}`},{v:1,l:`Cho khách gieo 2 xúc xắc × ${x}`}],'list',v=>v?7*x:f,v=>{
+  if(c.co==='tima'){const f=coFee(400),x=70;return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:`Thu ngay ${fm(f)}`},{v:1,l:`Cho khách gieo 2 xúc xắc × ${x}`}],'list',v=>v?7*x:f,v=>{
     if(!v){log(`💻 ${ow.name} thu ngay ${fm(f)} của ${p.name} ở ${c.n}.`);payTo(p,ow,f,c.n);return}
     const a=d6(),b=d6();S.dice=[a,b];S.dseq++;S.one=false;const amt=(a+b)*x;log(`💻 ${p.name} gieo ${a}-${b} = ${a+b} → trả ${ow.name} ${fm(amt)}.`);payTo(p,ow,amt,c.n)})}
   if(c.co==='fbt'){const r=duel(p,p.id,ow.id);S.rps.fbt={v:p.id,o:ow.id,i};S.rps.title=`${c.n}: ${p.name} ⚔ ${ow.name}`;return r}
@@ -617,7 +617,7 @@ function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
     const amt=coFee(250+50*(n-4));log(`📡 ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
 // phí duy trì công ty: cứ mỗi 8 lượt của chủ
 function coUpkeep(q){for(const ci of coCells()){const o=S.own[ci];if(!o||o.o!==q.id)continue;
-  const k=q.turns-(o.since||0);if(k>0&&k%CO_EVERY===0){const fee=CO_FEE+stepR();log(`🏢 ${q.name} đóng phí duy trì ${CELLS[ci].n}: ${fm(fee)}.`);payTo(q,null,fee)}}}
+  const k=q.turns-(o.since||0);if(k>0&&k%CO_EVERY===0){const fee=CO_FEE;log(`🏢 ${q.name} đóng phí duy trì ${CELLS[ci].n}: ${fm(fee)}.`);payTo(q,null,fee)}}}
 function payTax(p,c){
   if(gayOn(p)){log(`🏳️‍🌈 ${p.name} được miễn ${c.n}.`);return}
   const amt=c.lux?luxTax():incomeTax(p);if(active(p,'pheo')){const b=r10(amt*.1);log(`🍶 ${p.name} (Chí Phèo) không nộp ${c.n}, còn được Bank đền ${fm(b)}.`);gain(p,b,'Chí Phèo');return}
@@ -1167,7 +1167,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 3 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>.</li><li><b>Thuế thu nhập</b>: nộp 10% tài sản của bạn (tiền + đất + nhà), ít nhất 200, nhiều nhất 2.000 (+200 mỗi 10 vòng). Thẻ thưởng/phạt tăng 100 mỗi 10 vòng.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200 (+100 mỗi 10 vòng). Phí thu khách cũng tăng 100 mỗi 10 vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Phí công ty cố định, không tăng theo vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500 (+100 mỗi 10 vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
