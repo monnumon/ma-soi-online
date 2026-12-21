@@ -323,9 +323,10 @@ const COMPANIES=[
   {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 5 ô đất trở lên phải trả 200, thêm 40 cho mỗi ô từ ô thứ 6 (6 ô = 240).'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
+const PARK={t:'fest',park:1,n:'Bãi đỗ xe miễn phí',ic:'🅿️',d:'Chỉ dừng nghỉ, không có gì xảy ra.'};   // chế độ Thường thay cho Ô Gacha
 function makeCells(mode,big){const out=[];
   BASE.forEach((c,bi)=>{const co=mode==='honloan'&&COMPANIES.find(x=>x.base===bi);
-    out.push(co?{t:'co',co:co.co,n:co.n,ic:co.ic,d:co.d,price:CO_PRICE}:mode==='honloan'&&c.n==='Phú Quốc'?{...KV}:{...c});   // Hỗn loạn: Phú Quốc thành Khí vận
+    out.push(co?{t:'co',co:co.co,n:co.n,ic:co.ic,d:co.d,price:CO_PRICE}:mode==='honloan'&&c.n==='Phú Quốc'?{...KV}:mode!=='honloan'&&c.t==='fest'?{...PARK}:{...c});   // Hỗn loạn: Phú Quốc thành Khí vận
     if(big&&c.t==='prop'&&c.k===2)out.push({...EXTRA[c.g]})});
   out.forEach((c,i)=>{c.i=i;
     if(c.t==='prop'){const G=GROUPS[c.g];c.price=G.price+(c.k===2?200:c.k===3?300:0);c.house=G.house;const r=Math.round(c.price/12/10)*10;c.rent=LV_MUL.map(m=>m*r)}
@@ -387,7 +388,7 @@ const CARDS={
   chance:[
     {x:'Về lại điểm Xuất phát. Nhận 2.000.',f:p=>moveTo(p,0)},
     {x:'Đi tàu Thống Nhất: tới nhà ga gần nhất phía trước.',f:p=>{let i=p.pos;do i=(i+1)%N;while(!DOCKS.includes(i));return moveTo(p,i)}},
-    {x:'Đi hội chợ: tới thẳng Ô Gacha.',f:p=>moveTo(p,FEST)},
+    {x:'Đi hội chợ: tới thẳng ô góc Gacha / Bãi đỗ xe.',f:p=>moveTo(p,FEST)},
     {x:'Bắt được xe ôm: tiến 5 bước.',f:p=>moveBy(p,5)},
     {x:'Kẹt xe giờ cao điểm: lùi 3 bước.',f:p=>stepBack(p)},
     {x:'Bị bắt vì đua xe trái phép: vào Nhà giam.',f:p=>{toJail(p)}},
@@ -482,7 +483,7 @@ const FX_NAME={bomb:'Đánh bom liều chết',pheo:'Chí Phèo',trip:'Free Trip
 // ===================================================================
 let RPS={},S=null,GID=0,DECK={},T=null,MOVE_T=null,lastKey='',deadline=0,PICK=null;
 const NET={mode:'local',me:0,sock:null,send(){},all(){}};
-const TURN_MS=45000;
+const TURN_MS=45000,STEP_MS=10000;   // 10 giây để gieo và để quyết định mua
 const cur=()=>S.players[S.turn];
 const alive=()=>S.players.filter(p=>!p.out);
 function log(t){S.log.unshift(t);if(S.log.length>60)S.log.length=60}
@@ -649,7 +650,8 @@ function land(p){
   }
   else if(c.t==='tax')payTax(p,c);
   else if(c.t==='gojail')toJail(p);
-  else if(c.t==='fest')return gacha(p);
+  else if(c.t==='fest'&&!c.park)return gacha(p);
+  else if(c.park)log(`🅿️ ${p.name} nghỉ ở Bãi đỗ xe miễn phí.`);
   else if(c.t==='chance'||c.t==='chest')return drawCard(p,c.t);
   finish(p);
 }
@@ -813,13 +815,15 @@ function pump(){
     T=setTimeout(()=>{if(gid===GID)autoPick()},pk.bot?1100:Math.max(0,deadline-Date.now()));return}
   if(S.phase==='card'){T=setTimeout(()=>{if(gid===GID&&S.phase==='card')act(p.id,'flip')},p.bot?1500:Math.max(0,deadline-Date.now()));return}
   if(S.phase==='end'&&!p.bot){T=setTimeout(()=>{if(gid===GID&&S.phase==='end')act(p.id,'end')},800);return}   // tự chuyển lượt
+  if(!p.bot&&(S.phase==='roll'||S.phase==='buy')){const ph=S.phase,ds=S.dseq;   // hết 10 giây: tự gieo / bỏ qua không mua
+    T=setTimeout(()=>{if(gid!==GID||S.phase!==ph||S.dseq!==ds||cur()!==p)return;if(ph==='roll')act(p.id,'roll');else{log(`⏰ ${p.name} hết 10 giây, không mua.`);act(p.id,'skip')}},Math.max(0,deadline-Date.now()));return}
   if(p.bot)T=setTimeout(()=>{if(gid===GID)botAct(p)},S.phase==='end'?250:S.phase==='pick'?800:S.phase==='card'?1500:450);
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
 }
 
 // đồng bộ: vẽ lại + gửi trạng thái cho máy khách + hẹn giờ
 function sync(){
-  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0)+'|'+(S.bet?S.bet.i:'');if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:S.phase==='bet'?BET_MS:TURN_MS)}
+  const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0)+'|'+(S.bet?S.bet.i:'');if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:S.phase==='bet'?BET_MS:(S.phase==='roll'||S.phase==='buy')?STEP_MS:TURN_MS)}
   render(deadline-Date.now());
   if(NET.mode==='host')NET.all({t:'st',s:S,left:deadline-Date.now()});
   pump();
@@ -1105,7 +1109,7 @@ function render(left){
   if(S.phase!=='over')render.shownOver=false;
 }
 setInterval(()=>{if(!S||S.phase!=='card')return;const t=Math.max(0,Math.ceil((localDeadline-performance.now())/1000))+'s';document.querySelectorAll('.cpt2').forEach(e=>e.textContent=t)},250);
-setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&S.phase!=='rps'&&S.phase!=='card'&&S.phase!=='bet')||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=S.phase==='rps'&&S.rps.wait?'':s<=20?`Còn ${s} giây`:''},500);
+setInterval(()=>{const el=$('tmr');if(!el||!S||(NET.mode==='local'&&!['rps','card','bet','roll','buy'].includes(S.phase))||S.phase==='over')return;const s=Math.max(0,Math.ceil((localDeadline-performance.now())/1000));el.textContent=(S.phase==='rps'&&S.rps.wait)||(['roll','buy'].includes(S.phase)&&cur().bot)?'':s<=20?`Còn ${s} giây`:''},500);
 addEventListener('resize',()=>{fitBoard();S&&render(localDeadline-performance.now())});
 
 $('stabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const x of $('stabs').children)x.classList.toggle('on',x===b);for(const k of ['pl','cards','log'])$('pane-'+k).hidden=k!==b.dataset.tab};
@@ -1164,7 +1168,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt (lần 1: 25%, lần 2: 40%, lần 3: 50% trung bình bàn × hệ số vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì <b>không thu được tiền thuê</b>.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
-<li>Chơi online: mỗi lượt có ${TURN_MS/1000} giây, hết giờ máy sẽ tự đi thay.</li></ul>
+<li>Mỗi lượt có 10 giây để gieo (hết giờ tự gieo) và 10 giây để quyết định mua đất (hết giờ coi như không mua). Đất có chủ thì tự trả tiền và qua lượt.</li></ul>
 <h3 class="sec">Thẻ đặc biệt (chỉ có ở chế độ Hỗn loạn)</h3><ul class="rules">${['chance','chest'].flatMap(t=>CARDS[t].filter(c=>c.n).map(c=>`<li><b>${t==='chance'?'🎁':'✉️'} ${esc(c.n)}:</b> ${esc(c.x)}</li>`)).join('')}</ul>
 <button data-a="close" style="width:100%;margin-top:12px">Đã hiểu</button>`);
 
