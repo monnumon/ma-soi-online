@@ -382,11 +382,13 @@ function dynAmt(rate,p,base){const tb=tableAvg();let v=(base!=null?base:tb*rate)
   return Math.max(10,r10(v))}
 const fine=(p,rate)=>dynAmt(rate,p),bonus=rate=>dynAmt(rate,null);
 const share=(rate,p)=>{const n=Math.max(1,alive().length-1);return Math.max(10,r10(tableAvg()*rate*roundH()/n))};
-const stepR=()=>100*Math.floor((Math.max(1,S.round)-1)/10);   // +100 mỗi 10 vòng
-const cardV=b=>r10(b*Math.min(2,1+.5*Math.floor((Math.max(1,S.round)-1)/10)));   // tiền thẻ: ×1 / ×1,5 / ×2 ở vòng 1–10 / 11–20 / 21+
+const HL=()=>S&&S.mode==='honloan';   // chế độ Thường: mọi khoản thưởng/phạt cố định, không đổi theo vòng
+const stepR=()=>HL()?100*Math.floor((Math.max(1,S.round)-1)/10):0;   // Hỗn loạn: +100 mỗi 10 vòng
+const cardV=b=>!HL()?b:r10(b*Math.min(2,1+.5*Math.floor((Math.max(1,S.round)-1)/10)));   // tiền thẻ: ×1 / ×1,5 / ×2 ở vòng 1–10 / 11–20 / 21+
 const bailOf=p=>500+stepR();              // tiền ra tù: 500, +100 mỗi 10 vòng
-const luxTax=()=>S.round>=30?2000:1000;   // thuế xa xỉ
-const incomeTax=p=>Math.min(2000+2*stepR(),Math.max(200,r10(.1*netWorth(p))));   // thuế thu nhập: 10% tài sản, 200–2.000 (+200 mỗi 10 vòng)
+const luxTax=()=>HL()&&S.round>=30?2000:1000;   // thuế xa xỉ
+const INCOME_FIX=1500;   // thuế thu nhập chế độ Thường
+const incomeTax=p=>!HL()?INCOME_FIX:Math.min(2000+2*stepR(),Math.max(200,r10(.1*netWorth(p))));   // thuế thu nhập: 10% tài sản, 200–2.000 (+200 mỗi 10 vòng)
 const CARDS={
   chance:[
     {x:'Về lại điểm Xuất phát. Nhận 2.000.',f:p=>moveTo(p,0)},
@@ -437,7 +439,7 @@ const CARDS={
     {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
     {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
-    {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?500:o.lv*150;return t?Math.min(t,Math.max(250,r10(p.money*.25))):0},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
+    {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?500:o.lv*150;return t?(!HL()?t:Math.min(t,Math.max(250,r10(p.money*.25)))):0},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
     {x:'Trúng vé số kiến thiết: nhận {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:()=>cardV(700),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
@@ -1151,8 +1153,8 @@ function cellInfo(i){
   else if(c.t==='dock')h+=`<p class="mut">Giá ${fm(c.price)}. Tiền thuê theo số nhà ga cùng chủ: ${DOCK_RENT.map(fm).join(' / ')}.</p>`;
   else if(c.t==='chance')h+='<p class="mut">Rút một thẻ Cơ hội: đi tới đâu đó, hoặc thẻ đặc biệt để chơi khăm người khác (xem Luật chơi).</p>';
   else if(c.t==='chest')h+='<p class="mut">Rút một Khí vận: được, mất tiền, hoặc thẻ đặc biệt (xem Luật chơi).</p>';
-  else if(c.t==='tax'&&c.lux)h+=`<p class="mut">Phạt cố định ${fm(S?luxTax():1000)} (từ vòng 30 là 2.000). Tiền vào Bank.</p>`;
-  else if(c.t==='tax')h+=`<p class="mut">Phạt ${TIER_N[c.rt]}: ${c.rt*100}% trung bình bàn × hệ số vòng (hiện khoảng ${fm(fine(null,c.rt))}). Tiền vào Bank.</p>`;
+  else if(c.t==='tax'&&c.lux)h+=`<p class="mut">Phạt cố định ${fm(S?luxTax():1000)}${HL()?' (Hỗn loạn: từ vòng 30 là 2.000)':''}. Tiền vào Bank.</p>`;
+  else if(c.t==='tax')h+=`<p class="mut">${HL()?'10% tổng tài sản, từ 200 tới 2.000 (+200 mỗi 10 vòng)':'Phạt cố định '+fm(INCOME_FIX)}. Tiền vào Bank.</p>`;
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt (tăng dần theo số lần vào tù), dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
   if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
@@ -1172,8 +1174,8 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Phí công ty cố định, không tăng theo vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
-<li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
-<li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500 (+100 mỗi 10 vòng), thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
+<li>Chế độ Thường: mọi khoản thưởng/phạt cố định (thuế thu nhập ${fm(INCOME_FIX)}, thuế xa xỉ 1.000, ra tù 500), không đổi theo vòng. Hỗn loạn: tăng dần theo vòng.</li><li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
+<li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500${HL()?' (Hỗn loạn: +100 mỗi 10 vòng)':''}, thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
 <li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
 <li>Nếu chủ phòng bật <b>Thời gian chờ</b>: mỗi lượt có số giây đã chọn để gieo (hết giờ tự gieo) và để quyết định mua đất (hết giờ coi như không mua). Đất có chủ thì tự trả tiền và qua lượt.</li></ul>
