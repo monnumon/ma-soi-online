@@ -1,7 +1,7 @@
 {
-  "name": "ma-soi-dem-lang",
+  "name": "co-ty-phu-viet-nam",
   "version": "1.0.0",
-  "description": "Ma Sói Đêm Làng - game ma sói 2D nhiều người chơi theo phong cách Among Us",
+  "description": "Cờ Tỷ Phú Việt Nam - game cờ tỷ phú nhiều người chơi trên trình duyệt",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },

@@ -248,7 +248,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
     <div id="onlineBox" hidden>
       <h3 class="sec">Chơi qua mạng</h3>
       <div id="netRooms"><div id="roomList"><p class="mut">Đang kết nối…</p></div>
-        <form class="row" id="createf"><select id="rgame" aria-label="Trò chơi" hidden><option value="typhu">🎲 Cờ Tỷ Phú</option></select><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
+        <form class="row" id="createf"><input id="rname" maxlength="24" placeholder="Tên phòng" style="flex:1" autocomplete="off"><select id="rmax" aria-label="Tối đa"></select><button class="pri">Tạo phòng</button></form>
         <form class="row" id="joinf"><input id="rc" maxlength="4" placeholder="Mã phòng" style="flex:1;text-transform:uppercase" autocomplete="off"><button>Vào phòng</button></form></div>
       <div id="netRoom" hidden><h3 style="margin:4px 0"><span id="rTitle" style="color:var(--moon)"></span> <span class="mut" style="font-size:14px">· mã <b id="rCode"></b></span></h3>
         <p class="mut" id="rCount" style="margin:2px 0"></p><div id="members"></div>
@@ -1227,10 +1227,10 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 // ===================================================================
 // SẢNH CHỜ
 // ===================================================================
-let myAvatar='shiba';try{myAvatar=localStorage.getItem('masoi-av')||'shiba';$('nm').value=localStorage.getItem('game-nm')||'Bạn'}catch(e){}
+let myAvatar='shiba';try{myAvatar=localStorage.getItem('game-av')||localStorage.getItem('masoi-av')||'shiba';$('nm').value=localStorage.getItem('game-nm')||'Bạn'}catch(e){}
 function renderAvPick(){$('avPick').innerHTML=AVATARS.map(a=>`<button type="button" data-av="${a.id}" class="${a.id===myAvatar?'on':''}"><img alt="" src="${avURL(a.id,'#3d7bf0',false)}">${a.n}</button>`).join('')}
 renderAvPick();
-$('avPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;myAvatar=b.dataset.av;try{localStorage.setItem('masoi-av',myAvatar)}catch(e){}renderAvPick()};
+$('avPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;myAvatar=b.dataset.av;try{localStorage.setItem('game-av',myAvatar)}catch(e){}renderAvPick()};
 const myName=()=>($('nm').value.trim()||'Bạn').slice(0,12);
 const saveName=()=>{try{localStorage.setItem('game-nm',myName())}catch(e){}};$('nm').onchange=saveName;
 const cashUI=()=>{const v=Math.round(+$('cash').value||15000);return Math.min(10000000,Math.max(1000,v))};
@@ -1274,15 +1274,14 @@ $('lobbyBtn').onclick=()=>{if(NET.mode==='local'&&S&&S.phase!=='over'&&!confirm(
   let room=null;
   const opts=(a,b,v)=>{let h='';for(let k=a;k<=b;k++)h+=`<option${k===v?' selected':''}>${k}</option>`;return h};
   $('rmax').innerHTML=opts(2,8,6);
-  $('rgame').onchange=()=>{$('rmax').innerHTML=$('rgame').value==='masoi'?opts(5,10,8):opts(2,8,6)};
   const err=t=>{$('netErr').textContent=t||''};
   const create=(roomName,max)=>sock.emit('create',{game:'typhu',name:myName(),avatar:myAvatar,roomName,max},r=>err(r&&r.err));
-  $('createf').onsubmit=e=>{e.preventDefault();saveName();if($('rgame').value==='masoi'){location.href='/#create='+encodeURIComponent(JSON.stringify({roomName:$('rname').value,max:+$('rmax').value}));return}create($('rname').value,+$('rmax').value)};
-  const join=code=>{saveName();sock.emit('join',{game:'typhu',code,name:myName(),avatar:myAvatar},r=>{if(r&&r.game==='masoi'){location.href='/room/'+String(code).toUpperCase();return}err(r&&r.err)})};
+  $('createf').onsubmit=e=>{e.preventDefault();saveName();create($('rname').value,+$('rmax').value)};
+  const join=code=>{saveName();sock.emit('join',{game:'typhu',code,name:myName(),avatar:myAvatar},r=>err(r&&r.err))};
   $('joinf').onsubmit=e=>{e.preventDefault();join($('rc').value)};
   $('roomList').onclick=e=>{const w=e.target.closest('button[data-watch]');if(w){sock.emit('watch',{code:w.dataset.watch},res=>{if(res&&res.err)return err(res.err);
       closeModal();NET.mode='client';NET.spec=true;NET.me=-1;S=null;lastDseq=-1;lastMseq=-1;$('lobby').hidden=true;$('lobbyBtn').hidden=false;$('hudInfo').innerHTML='<h2>👁️ Đang tải ván…</h2>'});return}
-    const c=e.target.closest('button[data-code]');if(!c)return;if(c.dataset.game==='masoi'){saveName();location.href='/room/'+c.dataset.code;return}join(c.dataset.code)};
+    const c=e.target.closest('button[data-code]');if(!c)return;join(c.dataset.code)};
   $('readyBtn').onclick=()=>sock.emit('ready',!(room&&room.meReady));
   window.onSetup=()=>{if(room&&room.amHost&&!room.playing)sock.emit('opt',optsFromUI())};
   // khối thiết lập: trong phòng thì nằm trong phòng (chủ phòng chỉnh, người khác chỉ xem), ngoài phòng thì dùng cho chơi với bot
@@ -1294,8 +1293,8 @@ $('lobbyBtn').onclick=()=>{if(NET.mode==='local'&&S&&S.phase!=='over'&&!confirm(
   $('copyInv').onclick=()=>{$('invite').select();try{navigator.clipboard.writeText($('invite').value)}catch(e){document.execCommand('copy')}$('copyInv').textContent='Đã chép!';setTimeout(()=>$('copyInv').textContent='Sao chép link',1500)};
   function showRooms(){$('netRooms').hidden=false;$('netRoom').hidden=true;placeSetup(false);setLock(false);try{history.replaceState(null,'','/typhu')}catch(e){}}
   sock.on('rooms',list=>{const el=$('roomList');
-    el.innerHTML=list.length?list.map(r=>{const full=r.count>=r.max;return`<div class="rm"><span class="tag2">${r.game==='typhu'?(r.mode==='honloan'?'🔥 Cờ Tỷ Phú hỗn loạn':'🎲 Cờ Tỷ Phú'):'🐺 Ma Sói'}</span><span class="nm">${esc(r.name)}</span><span style="color:var(--moon)">${r.count}/${r.max}</span>
-      <span class="tag2 ${r.playing?'play':'ok'}">${r.playing?'Đang chơi':full?'Đầy':'Đang chờ'}</span>${r.playing&&r.game==='typhu'?`<button data-watch="${esc(r.code)}" title="Xem ván đang chơi">👁️ Xem</button>`:''}<button data-code="${esc(r.code)}" data-game="${r.game||'masoi'}" ${r.playing||full?'disabled':''}>Vào</button></div>`}).join(''):'<p class="mut">Chưa có phòng nào — hãy tạo phòng đầu tiên!</p>'});
+    el.innerHTML=list.length?list.map(r=>{const full=r.count>=r.max;return`<div class="rm"><span class="tag2">${r.mode==='honloan'?'🔥 Cờ Tỷ Phú hỗn loạn':'🎲 Cờ Tỷ Phú'}</span><span class="nm">${esc(r.name)}</span><span style="color:var(--moon)">${r.count}/${r.max}</span>
+      <span class="tag2 ${r.playing?'play':'ok'}">${r.playing?'Đang chơi':full?'Đầy':'Đang chờ'}</span>${r.playing&&r.game==='typhu'?`<button data-watch="${esc(r.code)}" title="Xem ván đang chơi">👁️ Xem</button>`:''}<button data-code="${esc(r.code)}" ${r.playing||full?'disabled':''}>Vào</button></div>`}).join(''):'<p class="mut">Chưa có phòng nào — hãy tạo phòng đầu tiên!</p>'});
   sock.on('room',r=>{room=r;$('netRooms').hidden=true;$('netRoom').hidden=false;err('');
     $('rTitle').textContent=r.name;$('rCode').textContent=r.code;$('invite').value=location.origin+'/typhu/room/'+r.code;
     try{if(!location.pathname.endsWith('/typhu/room/'+r.code))history.replaceState(null,'','/typhu/room/'+r.code)}catch(e){}
