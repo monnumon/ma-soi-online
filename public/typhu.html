@@ -969,7 +969,7 @@ function houseSVG(lv,color,W=68){
   const tone=(h,f)=>{const n=parseInt((h||'#33b36b').slice(1),16);
     const ch=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));
     return`rgb(${ch.join(',')})`};
-  const wall='#efe6cf',roofC='#58a828',trim=color||'#33b36b';
+  const wall='#efe6cf',trim=color||'#33b36b',roofC=trim,roofS=tone(trim,.55);   // mái nhà theo màu người chơi
   const block=(x,y,s,h,rows,cols,door)=>{
     const L=[x-s,y],B=[x,y+s*.5],R=[x+s,y],T=[x,y-s*.5],U=p=>[p[0],p[1]-h];
     let g=`<polygon points="${P([L,B,U(B),U(L)])}" fill="${tone(wall,.78)}" stroke="#5c5346" stroke-width=".55"/>`
@@ -988,9 +988,9 @@ function houseSVG(lv,color,W=68){
     const tL=[uL[0]+(uT[0]-uL[0])*m,uL[1]+(uT[1]-uL[1])*m],tR=[uR[0]+(uT[0]-uR[0])*m,uR[1]+(uT[1]-uR[1])*m];
     const tB=[uB[0]+(uR[0]-uB[0])*m,uB[1]+(uR[1]-uB[1])*m],tC=[uT[0],uT[1]-rh];
     return k.g
-      +`<polygon points="${P([uL,uB,tB,tL])}" fill="${tone(roofC,.86)}" stroke="#356b16" stroke-width=".55"/>`
-      +`<polygon points="${P([uB,uR,tR,tB])}" fill="${tone(roofC,1.06)}" stroke="#356b16" stroke-width=".55"/>`
-      +`<polygon points="${P([tL,tB,tR,tC])}" fill="${tone(roofC,1.18)}" stroke="#356b16" stroke-width=".55"/>`;
+      +`<polygon points="${P([uL,uB,tB,tL])}" fill="${tone(roofC,.86)}" stroke="${roofS}" stroke-width=".55"/>`
+      +`<polygon points="${P([uB,uR,tR,tB])}" fill="${tone(roofC,1.06)}" stroke="${roofS}" stroke-width=".55"/>`
+      +`<polygon points="${P([tL,tB,tR,tC])}" fill="${tone(roofC,1.18)}" stroke="${roofS}" stroke-width=".55"/>`;
   };
   const H=W*.96*(lv===4?1.45:1),cx=W*.5,gy=H-W*.16,s=W*.22;
   let g=`<ellipse cx="${cx}" cy="${gy+s*.35}" rx="${(s*1.55).toFixed(1)}" ry="${(s*.68).toFixed(1)}" fill="rgba(24,20,32,.24)"/>`;
