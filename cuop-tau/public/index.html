@@ -40,6 +40,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .lbar{position:fixed;left:0;right:0;bottom:0;background:#241030f2;border-top:2px solid var(--line);z-index:5}.lbar .wrap{display:flex;gap:14px;align-items:center;padding-block:12px}.lbar .btn{min-height:52px;font-size:18px;padding-inline:26px;flex:none}.lbar .btn:disabled{opacity:.5;cursor:default}.lbar p{margin:0}
 #toast,#lost{position:fixed;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:12px;font-weight:700;text-align:center;box-shadow:0 8px 30px #000a}#toast{bottom:100px;background:#fff3ea;color:#2b1136}#lost{top:10px;background:#a62a55;color:#fff}
 #clock{position:relative;height:26px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:12px}#clock i{position:absolute;inset:0 auto 0 0;background:#2c8f86;transition:width .2s linear}#clock b{position:relative;display:block;text-align:center;font-size:14px;line-height:26px}#clock.hot i{background:#c2304e}
+.homelk{position:absolute;left:14px;top:14px;z-index:2;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:#2b1136d9;color:var(--ink);font-weight:700;text-decoration:none}.homelk:hover{background:#2b1136}
 #ff{border-color:var(--teal)}
 #rulebox{width:min(760px,calc(100vw - 20px));max-height:min(860px,92dvh);overflow:auto;background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:0 20px 22px}#rulebox header{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;z-index:1}#rulebox header h2{font-size:24px}#rulebox h3{font-size:19px;margin:18px 0 8px}#rulebox ul{margin:0;padding-left:22px}#rulebox li{margin:7px 0}
 .rch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.rch div{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:start}.rch img{width:50px;height:54px;object-fit:cover;border-radius:9px;background:var(--c)}.rch b{color:var(--hot)}.rch p{margin:2px 0 0;font-size:14px;color:var(--soft)}
@@ -49,7 +50,7 @@ details{margin:20px 0;border-top:2px solid var(--line);padding-top:8px}summary{c
 details li{margin:6px 0;max-width:75ch}
 </style>
 <main id="setup">
- <div class="hero"><img id="poster" src="img/poster.webp" alt="Sáu tay cướp đứng trên nóc tàu giữa rừng phong đỏ"><h1>Cướp tàu hoàng hôn</h1></div>
+ <div class="hero"><a class="homelk" href="/">← Chọn trò khác</a><img id="poster" src="img/poster.webp" alt="Sáu tay cướp đứng trên nóc tàu giữa rừng phong đỏ"><h1>Cướp tàu hoàng hôn</h1></div>
  <div class="wrap">
   <div id="mode"><button data-m="net" aria-pressed="true">Chơi online</button><button data-m="bot" aria-pressed="false">Chơi với bot</button></div>
   <section id="netbox">
@@ -59,7 +60,7 @@ details li{margin:6px 0;max-width:75ch}
     <form class="box" id="nform"><h2>Vào phòng của bạn bè</h2><label class="fld">Mã phòng<input id="ncode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label><button class="btn go">Vào phòng</button></form>
    </div>
    <div class="box"><h2>Phòng đang mở</h2><div id="nrooms"><p class="soft">Đang nối tới máy chủ...</p></div></div>
-   <div class="start"><button class="btn" data-cards>Xem thẻ kịch bản</button><a class="btn" href="/" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Sang Cờ Tỷ Phú</a></div>
+   <div class="start"><button class="btn" data-cards>Xem thẻ kịch bản</button></div>
   </section>
   <div id="solo" hidden>
   <h2 style="margin-top:22px;font-size:24px">Chọn nhân vật của bạn</h2>

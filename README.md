@@ -8,6 +8,16 @@ Bản này có đầy đủ luật mới (cầu, đuốc, nhà kho, chuồng c�
 
 **Cách hoạt động:** trình duyệt của **chủ phòng** chạy toàn bộ luật chơi; máy chủ Node chỉ lo phòng, sảnh chờ và chuyển tin. Vì vậy chủ phòng nên giữ tab game **mở và đang hiển thị** trong suốt ván (tab bị ẩn thì trình duyệt chạy chậm lại, cả phòng sẽ bị giật). Nếu chủ phòng thoát, ván kết thúc; người chơi khác thoát giữa ván thì bot chơi thay.
 
+## Trang chủ và địa chỉ (nhánh `typhu-only`)
+
+| Địa chỉ | Trang |
+|---|---|
+| `/` | Chọn trò chơi (`public/trang-chu.html`) |
+| `/typhu` | Cờ Tỷ Phú: tạo phòng, vào phòng, chơi với bot. Link mời `/typhu/room/MÃ` (link cũ `/room/MÃ` vẫn dùng được) |
+| `/cuop-tau/` | Cướp tàu hoàng hôn. Link mời `/cuop-tau/?phong=MÃ` |
+
+Thêm trò mới: chép một khối `<a class="game">` trong `trang-chu.html`, đổi địa chỉ, tên, ảnh bìa trong `public/trang-chu/` và màu.
+
 ## Cướp tàu hoàng hôn (`/cuop-tau`)
 
 Game cướp tàu theo lượt, 2–6 người online (thiếu người thì thêm bot) hoặc chơi một mình với bot. Nằm gọn trong thư mục `cuop-tau/`, dùng chung máy chủ nhưng có kênh Socket.io riêng nên không ảnh hưởng Cờ Tỷ Phú.

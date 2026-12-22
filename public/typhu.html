@@ -192,6 +192,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .ov{position:fixed;inset:0;background:rgba(4,6,16,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .ov[hidden]{display:none}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(560px,100%);max-height:94vh;overflow:auto}
+.home{display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 4px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;border-radius:8px}.home:hover{color:var(--ink)}#lobby:has(#netRoom:not([hidden])) .home{display:none} /* đang trong phòng thì ẩn, tránh bấm nhầm làm rời phòng */
 .box h2{font-size:32px;color:var(--moon);margin-bottom:6px}
 .gtabs{display:flex;gap:6px;margin:-6px 0 14px;padding:4px;background:#0b1024;border-radius:12px}
 .gtabs a{flex:1;text-align:center;padding:8px 10px;border-radius:9px;color:var(--mut);text-decoration:none;font-weight:600}
@@ -240,6 +241,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 
 <div class="ov" id="lobby">
   <div class="box">
+    <a class="home" href="/">← Chọn trò khác</a>
     <h2>Cờ Tỷ Phú Việt Nam</h2>
     <p class="mut">Gieo xúc xắc đi khắp ba miền, mua đất từ Hà Giang tới Cà Mau, từ Hội An tới Hà Nội, TP. Hồ Chí Minh… Xây nhà từng tầng lên khách sạn và thu tiền thuê thật đậm. Người cuối cùng còn tiền (hoặc giàu nhất khi hết số vòng) thắng.</p>
     <div class="row"><label for="nm">Tên bạn</label><input id="nm" value="Bạn" maxlength="12" style="flex:1"></div>

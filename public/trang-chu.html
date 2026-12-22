@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chọn trò chơi</title>
+<meta name="description" content="Chọn trò rồi tạo phòng, mời bạn bè bằng link hoặc chơi với bot: Cờ Tỷ Phú Việt Nam, Cướp tàu hoàng hôn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Baloo+2:wght@800&family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12101c;--ink:#f6f1ea;--mut:#b6adc0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+header{padding:clamp(22px,4vh,44px) clamp(16px,4vw,48px) clamp(16px,2.6vh,28px)}
+h1{margin:0;font-weight:800;font-size:clamp(30px,4.6vw,52px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+header p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:clamp(12px,1.6vw,22px);padding:0 clamp(16px,4vw,48px) clamp(20px,4vh,44px)}
+/* mỗi trò một ô: --a màu nhấn, --d màu nền chữ */
+.game{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(330px,58vh,640px);overflow:hidden;border-radius:22px;background:var(--d);color:var(--ink);text-decoration:none;isolation:isolate}
+.game img{position:absolute;inset:0;width:100%;height:76%;object-fit:cover;object-position:var(--p,50% 50%);z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.game::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 36%,var(--d) 74%)}
+.game::after{content:"";position:absolute;inset:0;border-radius:22px;border:3px solid transparent;transition:border-color .2s}
+.game:hover::after,.game:focus-visible::after{border-color:var(--a)}.game:hover img,.game:focus-visible img{transform:scale(1.035)}.game:focus-visible{outline:none}
+.game div{padding:0 clamp(18px,2.4vw,32px) clamp(18px,2.6vw,30px)}
+.game h2{margin:0;font:var(--f);color:var(--a);line-height:1.08;text-wrap:balance}
+.game p{margin:10px 0 0;max-width:52ch}
+.game small{display:block;margin-top:8px;font-size:15px;color:var(--mut)}
+.game b{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:12px;background:var(--a);color:#231405;font-weight:800;font-size:17px}
+.typhu{--a:#f5cf63;--d:#121a3c;--f:800 clamp(32px,3.6vw,48px)/1 "Baloo 2",system-ui,sans-serif;--p:50% 42%}
+.tau{--a:#ffcf2e;--d:#34133f;--f:400 clamp(28px,3.1vw,42px)/1 "Alfa Slab One",serif;--p:50% 30%}
+@media(prefers-reduced-motion:reduce){.game img{transition:none}.game:hover img,.game:focus-visible img{transform:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Chọn trò chơi</h1>
+ <p>Vào trò rồi tạo phòng và gửi link mời bạn bè, hoặc chơi ngay với bot.</p>
+</header>
+<main>
+ <a class="game typhu" href="/typhu">
+  <img src="/trang-chu/typhu.webp" alt="" width="1200" height="819">
+  <div><h2>Cờ Tỷ Phú Việt Nam</h2>
+  <p>Gieo xúc xắc đi khắp ba miền, mua đất, xây nhà lên khách sạn rồi thu tiền thuê.</p>
+  <small>2–8 người online, hoặc chơi với bot</small>
+  <b>Vào chơi</b></div>
+ </a>
+ <a class="game tau" href="/cuop-tau/">
+  <img src="/trang-chu/cuop-tau.webp" alt="" width="1200" height="520">
+  <div><h2>Cướp tàu hoàng hôn</h2>
+  <p>Sáu tay cướp trên một đoàn tàu: xếp bài hành động, bắn, đấm và gom nhiều tiền nhất sau 5 vòng.</p>
+  <small>2–6 người online, hoặc chơi với bot</small>
+  <b>Vào chơi</b></div>
+ </a>
+</main>
+</body>
+</html>
