@@ -15,6 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get(['/typhu', '/typhu/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e6 });
+require('./cuop-tau/server')(app, io);   // game Cướp tàu hoàng hôn ở /cuop-tau, kênh Socket.io riêng
 
 const rooms = new Map();
 const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join(''); } while (rooms.has(c)); return c; };

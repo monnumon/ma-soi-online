@@ -8,6 +8,21 @@ Bản này có đầy đủ luật mới (cầu, đuốc, nhà kho, chuồng c�
 
 **Cách hoạt động:** trình duyệt của **chủ phòng** chạy toàn bộ luật chơi; máy chủ Node chỉ lo phòng, sảnh chờ và chuyển tin. Vì vậy chủ phòng nên giữ tab game **mở và đang hiển thị** trong suốt ván (tab bị ẩn thì trình duyệt chạy chậm lại, cả phòng sẽ bị giật). Nếu chủ phòng thoát, ván kết thúc; người chơi khác thoát giữa ván thì bot chơi thay.
 
+## Cướp tàu hoàng hôn (`/cuop-tau`)
+
+Game cướp tàu theo lượt, 2–6 người online (thiếu người thì thêm bot) hoặc chơi một mình với bot. Nằm gọn trong thư mục `cuop-tau/`, dùng chung máy chủ nhưng có kênh Socket.io riêng nên không ảnh hưởng Cờ Tỷ Phú.
+
+- Mở `http://localhost:3000/cuop-tau/`. Link mời dạng `/cuop-tau/?phong=MÃ`.
+- **Luật chạy trên máy chủ** (`cuop-tau/engine.js`), khác với hai trò kia: chủ phòng thoát thì ván vẫn tiếp tục, và máy người chơi chỉ nhận những lá bài họ được thấy.
+- Chủ phòng tích **Đếm giờ mỗi lượt** thì mỗi lượt có 10–180 giây, hết giờ máy chọn thay; không tích thì không có đồng hồ. Mất mạng quá 10 giây thì máy đi thay, mở lại link phòng là chơi tiếp đúng ghế.
+- Phòng nằm trong bộ nhớ: máy chủ khởi động lại (kể cả khi đẩy mã mới lên Render) thì các ván đang chơi bị mất.
+
+| Tệp | Nội dung |
+|---|---|
+| `cuop-tau/server.js` | Phòng chờ, đồng hồ, bot đi thay, giấu bài, nối lại |
+| `cuop-tau/engine.js` | Luật chơi và bot |
+| `cuop-tau/public/` | Giao diện và hình ảnh |
+
 ## Chạy trên máy
 
 Cần Node.js 18 trở lên.
