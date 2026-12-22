@@ -224,6 +224,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
   <span class="sp"></span>
   <button id="testBtn" hidden style="min-height:34px;padding:4px 12px">🧪 Test thẻ</button>
   <button id="rulesBtn" style="min-height:34px;padding:4px 12px">Luật chơi</button>
+  <button id="giveUp" class="red" hidden style="min-height:34px;padding:4px 12px">🏳️ Đầu hàng</button>
   <button id="lobbyBtn" hidden style="min-height:34px;padding:4px 12px">Sảnh chờ</button>
 </header>
 <div class="wrap">
@@ -567,12 +568,12 @@ function liquidate(p,need){
   }
   if(got.length)log(`${p.name} thiếu tiền nên bán lại: ${got.join(', ')}.`);
 }
-function bankrupt(p,to){
+function bankrupt(p,to,quit){
   gayOff(p,true);p.out=true;p.money=0;p.jail=0;
   for(const i in S.own)if(S.own[i].o===p.id)delete S.own[i];
   for(const n in p.fx)back(p.fx[n]);p.fx={};
   expireCells(p,true);
-  log(`💥 ${p.name} phá sản${to?` vì nợ ${to.name}`:''}!`);
+  if(!quit)log(`💥 ${p.name} phá sản${to?` vì nợ ${to.name}`:''}!`);
 }
 function netWorth(p){let w=p.money;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)w+=CELLS[i].price+(o.lv*(CELLS[i].house||0));return w}
 function ownsGroup(pid,g){return groupCells(g).every(i=>S.own[i]&&S.own[i].o===pid)}
@@ -687,6 +688,7 @@ function testMenu(){const ok=S&&S.turn===NET.me&&['roll','end'].includes(S.phase
   modal(`<h2>🧪 Test thẻ</h2><p class="mut">${ok?'Bấm một thẻ để rút ngay thẻ đó (không di chuyển quân). Rút xong coi như đã đi lượt này. Viền vàng là thẻ Hỗn loạn.':'Chờ tới lượt bạn (lúc gieo xúc xắc hoặc kết thúc lượt) rồi mở lại.'}</p>
   <h3>Cơ hội</h3><div class="tcl">${list('chance')}</div><h3>Khí vận</h3><div class="tcl">${list('chest')}</div><div class="row"><button data-a="close" style="flex:1">Đóng</button></div>`)}
 $('testBtn').onclick=testMenu;
+$('giveUp').onclick=()=>modal(`<h2>🏳️ Đầu hàng?</h2><p class="mut">Bạn sẽ thua ngay. Toàn bộ đất và nhà của bạn trả về Bank, những người còn lại chơi tiếp.</p><div class="row"><button class="red" data-a="surrender" data-close="1" style="flex:1">Có, đầu hàng</button><button data-a="close" style="flex:1">Không</button></div>`);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b)return;const [t,k]=b.dataset.tc.split(':');
   if(testDraw(t,+k))closeModal();else{const el=b.closest('#mbox').querySelector('p');el.textContent='Chưa rút được: chờ tới lượt bạn, hoặc thẻ này đang được giữ.'}});
 // người chơi bấm vào thẻ → thẻ mới có hiệu lực
@@ -697,6 +699,7 @@ function useCard(p){const C=S.card,cell=CELLS[p.pos];if(!C||!C.wait)return;C.wai
   if(r==='pick'){sync();return}          // chờ chọn
   finish(p)}
 function finish(p){
+  if(S.phase!=='over')for(const q of S.players)if(q.wantOut&&!q.out&&giveUpNow(q))return;   // người xin đầu hàng lúc đang đi quân
   if(S.phase==='over')return;
   if(p.out){S.phase='end';sync();return endTurn()}
   if(S.jail3){S.jail3=false;if(!p.jail){log(`🎲 ${p.name} đi liên tiếp 3 lần — vào tù!`);toJail(p)}}
@@ -704,6 +707,20 @@ function finish(p){
   if(S.phase==='roll'&&S.again)log(`${p.name} gieo được ${S.dice[0]===S.dice[1]?'đôi':'cặp 1-6'} — gieo tiếp!`);
   sync();
 }
+// đầu hàng: thua ngay, đất trả về Bank
+function surrender(p){
+  // đang kéo búa bao / cá độ / đi quân, hoặc người khác đang chọn mục tiêu: để xong mới xử lý
+  const busy=['rps','bet','moving','landing'].includes(S.phase)||(S.phase==='pick'&&S.pick&&S.pick.pid!==p.id&&p!==cur());
+  if(busy){if(!p.wantOut){p.wantOut=1;log(`🏳️ ${p.name} xin đầu hàng, xử lý ngay khi xong nước đi này.`);sync()}return}
+  if(giveUpNow(p))return;
+  if(S.phase==='landing')return finish(cur());
+  sync()}
+// trả về true nếu ván / lượt đã được chuyển tiếp
+function giveUpNow(p){const mine=p===cur();delete p.wantOut;log(`🏳️ ${p.name} đầu hàng!`);bankrupt(p,null,true);announce(`${p.name} đầu hàng`);
+  if(S.pick&&S.pick.pid===p.id){S.pick=null;PICK=null;S.phase='landing'}
+  const live=alive();if(live.length<=1){gameOver(live[0]);return true}
+  if(mine){S.phase='end';S.pick=null;PICK=null;endTurn();return true}
+  return false}
 function endTurn(){
   const pc=cur();if(!pc.out)expireTurn(pc);
   const live=alive();
@@ -728,6 +745,7 @@ function act(pid,a,arg){
   if(a==='rps')return rpsPick(pid,arg);
   if(a==='arm'){if(p.fx.stab&&!p.fx.stab.armed){p.fx.stab.armed=true;sync()}return}   // rút dao: làm được cả ngoài lượt
   if(a==='bet')return betRoll(pid);
+  if(a==='surrender')return surrender(p);
   if(a==='trip'){if(p.fx.trip&&!p.fx.trip.armed){p.fx.trip.armed=true;log(`🧳 ${p.name} bật thẻ Free Trip.`);sync()}return}   // dùng lúc nào cũng được
   if(a==='pick'&&S.phase==='pick'&&S.pick&&S.pick.pid===pid&&S.pick.opts.some(o=>o.v===+arg)){
     const fn=PICK.fn;PICK=null;S.pick=null;S.phase='landing';
@@ -822,7 +840,8 @@ function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[
       else if(R.out==='jailLose'){log(`⚖️ ${lo.name} thua kiện, phải vào tù!`);toJail(lo)}
       else{lo.oneDie=lo.turns+1;log(`🦵 ${lo.name} thua, lượt tiếp theo chỉ được dùng 1 xúc xắc.`)}const h=S.players[R.duel];S.rps=null;S.phase='landing';return finish(h)}
     if(R.alive.length===1){const w=R.alive[0],n=S.players.length,order=Array.from({length:n},(_,k)=>S.players[(w+k)%n].name);
-      S.turn=w;S.first=w;S.players[w].turns=1;S.phase='roll';log(`${S.players[w].name} đi trước. Thứ tự: ${order.join(' → ')}.`)}
+      S.turn=w;S.first=w;S.players[w].turns=1;S.phase='roll';log(`${S.players[w].name} đi trước. Thứ tự: ${order.join(' → ')}.`);
+      for(const q of S.players)if(q.wantOut&&!q.out&&giveUpNow(q))return}
     sync()},2200)}
 function rpsTick(){const R=S.rps;if(S.phase!=='rps'||R.wait)return;
   for(const id of [...R.alive])if(!(id in RPS)){const q=S.players[id];if(q.bot||Date.now()>=deadline-50)rpsPick(id,RPS_K[Math.floor(Math.random()*3)])}}
@@ -1116,7 +1135,7 @@ function render(left){
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
   $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
-  renderMyCards(me);renderOrder();$('testBtn').hidden=NET.mode!=='local'||S.phase==='over';
+  renderMyCards(me);renderOrder();$('testBtn').hidden=NET.mode!=='local'||S.phase==='over';$('giveUp').hidden=!!NET.spec||S.phase==='over'||!S.players[NET.me]||S.players[NET.me].out;
   $('plist').innerHTML=S.players.filter(q=>q.id!==NET.me).map(q=>{const props=Object.values(S.own).filter(o=>o.o===q.id).length;
     return`<div class="pl ${q===p&&S.phase!=='over'?'cur':''} ${q.out?'out':''}"><img alt="" src="${avOf(q)}"><span class="nm"><i style="background:${q.color}"></i>${esc(q.name)}${q.id===NET.me?'<span class="tg">bạn</span>':q.bot?'<span class="tg">bot</span>':''}${q.jail?'<span class="tg">🔒 tù</span>':''}${q.free?`<span class="tg">ân xá ×${q.free}</span>`:''}${fxTags(q)}</span><span class="mut" style="font-size:12px">${props} ô</span><span class="m">${q.out?'phá sản':fm(q.money)}</span></div>`}).join('');
   // đất của tôi
@@ -1239,7 +1258,7 @@ function toLobby(){
   if(NET.mode==='host'||NET.mode==='client'){if(S&&S.phase!=='over'){NET.sock.emit('leave')}}
   GID++;clearTimeout(T);clearTimeout(MOVE_T);
   if(NET.mode==='local'||!S||S.phase!=='over'){S=null}
-  NET.mode='local';$('lobby').hidden=false;$('lobbyBtn').hidden=true;$('testBtn').hidden=true;$('roundChip').textContent='Sảnh chờ';
+  NET.mode='local';$('lobby').hidden=false;$('lobbyBtn').hidden=true;$('testBtn').hidden=true;$('giveUp').hidden=true;$('roundChip').textContent='Sảnh chờ';
 }
 $('lobbyBtn').onclick=()=>{if(NET.mode==='local'&&S&&S.phase!=='over'&&!confirm('Bỏ ván đang chơi?'))return;toLobby()};
 
