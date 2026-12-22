@@ -1,12 +1,8 @@
-# Ma Sói Đêm Làng + Cờ Tỷ Phú Làng — bản chơi online
+# Cờ Tỷ Phú Việt Nam — bản chơi online
 
-Một máy chủ chạy hai trò. Khi **tạo phòng**, chọn trò (🐺 Ma Sói hoặc 🎲 Cờ Tỷ Phú); danh sách phòng hiện cả hai loại, bấm **Vào** là tự mở đúng trò. Ở sảnh chờ có tab để chuyển giữa hai trò (chơi với bot).
+Cờ tỷ phú 2–8 người trên trình duyệt, chơi online theo phòng hoặc chơi với 1–7 bot. Link mời dạng `/typhu/room/MÃ`.
 
-- Cờ Tỷ Phú: bàn 40 ô, 2–8 người online (biến `MIN_TYPHU` để đổi số tối thiểu, mặc định 2), hoặc chơi với 1–7 bot. Link mời dạng `/typhu/room/MÃ`.
-
-Bản này có đầy đủ luật mới (cầu, đuốc, nhà kho, chuồng cừu + chìa khóa tím, cha sứ, bò, bánh mì, bỏ phiếu 3 bước, 3 hoạt cảnh xử tử) và phòng chơi / sảnh chờ.
-
-**Cách hoạt động:** trình duyệt của **chủ phòng** chạy toàn bộ luật chơi; máy chủ Node chỉ lo phòng, sảnh chờ và chuyển tin. Vì vậy chủ phòng nên giữ tab game **mở và đang hiển thị** trong suốt ván (tab bị ẩn thì trình duyệt chạy chậm lại, cả phòng sẽ bị giật). Nếu chủ phòng thoát, ván kết thúc; người chơi khác thoát giữa ván thì bot chơi thay.
+**Cách hoạt động:** trình duyệt của **chủ phòng** chạy toàn bộ luật chơi; máy chủ Node chỉ lo phòng, sảnh chờ và chuyển tin. Vì vậy chủ phòng nên giữ tab game **mở và đang hiển thị** trong suốt ván. Nếu chủ phòng thoát, ván kết thúc; người chơi khác thoát giữa ván thì bot chơi thay.
 
 ## Chạy trên máy
 
@@ -17,16 +13,7 @@ npm install
 npm start
 ```
 
-Mở http://localhost:3000, nhập tên, chọn avatar, rồi trong mục **Chơi qua mạng**: tạo phòng hoặc bấm **Vào** một phòng trong danh sách. Mọi người bấm **Sẵn sàng**, chủ phòng bấm **Bắt đầu ván online** (tối thiểu 5 người). Vẫn có thể chơi một mình với bot ở phần bên dưới.
-
-Thử với ít người hơn (mở nhiều cửa sổ ẩn danh):
-
-```bash
-MIN_PLAYERS=3 npm start          # macOS / Linux
-set MIN_PLAYERS=3&& npm start    # Windows (cmd)
-```
-
-Số vai theo số người: 5 người = 1 sói, tiên tri, bảo vệ, 2 dân · 6 người = 1 sói + tiên tri, bảo vệ, phù thủy, thợ săn, 1 dân · 7–9 người = 2 sói · 10 người = 3 sói.
+Mở http://localhost:3000, nhập tên, chọn avatar, rồi tạo phòng hoặc bấm **Vào** một phòng trong danh sách. Mọi người bấm **Sẵn sàng**, chủ phòng bấm **Bắt đầu ván online**. Biến `MIN_TYPHU` đổi số người tối thiểu (mặc định 2, tính cả bot).
 
 ## Chơi trong mạng LAN
 
@@ -35,13 +22,12 @@ Chạy `npm start` trên 1 máy, xem IP (`ipconfig` / `ip addr`), các máy khá
 ## Đưa lên mạng
 
 - **Nhanh, miễn phí, từ máy bạn:** `cloudflared tunnel --url http://localhost:3000` rồi gửi link `https://….trycloudflare.com` cho bạn bè.
-- **Render (miễn phí):** đẩy thư mục này lên GitHub → Render → New Web Service → Build `npm install`, Start `npm start`, Instance Free, Region Singapore. Thêm biến `MIN_PLAYERS` nếu muốn. Bản Free ngủ sau 15 phút không ai dùng, lần mở đầu chờ ~1 phút.
+- **Render (miễn phí):** Build `npm install`, Start `npm start`, Instance Free, Region Singapore. Bản Free ngủ sau 15 phút không ai dùng, lần mở đầu chờ khoảng 1 phút.
 
 ## Tệp
 
 | Tệp | Nội dung |
 |---|---|
-| `server.js` | Phòng chơi, sảnh chờ (sẵn sàng / chủ phòng), chuyển tin giữa chủ phòng và người chơi |
-| `public/index.html` | Toàn bộ game Ma Sói (đồ họa, luật, bot, giao diện online) |
-| `public/typhu.html` | Cờ Tỷ Phú Làng (bàn cờ, luật, bot, chơi online) |
-| `public/avatars.js` | Vẽ avatar con vật, dùng cho Cờ Tỷ Phú |
+| `server.js` | Phòng chơi, sảnh chờ, chuyển tin giữa chủ phòng và người chơi |
+| `public/typhu.html` | Toàn bộ game (bàn cờ, luật, bot, chơi online) |
+| `public/avatars.js` | Vẽ nhân vật |

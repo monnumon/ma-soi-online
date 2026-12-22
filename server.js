@@ -1,14 +1,13 @@
-// Ma Sói Đêm Làng — máy chủ phòng chơi (Node.js + Socket.io)
+// Cờ Tỷ Phú Việt Nam — máy chủ phòng chơi (Node.js + Socket.io)
 // Máy chủ chỉ lo phòng, sảnh chờ và chuyển tin; toàn bộ luật chơi chạy trên trình duyệt của chủ phòng.
 const path = require('path');
 const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
 
-const MIN_PLAYERS = +process.env.MIN_PLAYERS || 5;
 // mỗi trò có số người tối thiểu / tối đa riêng
-const GAMES = { masoi: { min: MIN_PLAYERS, max: 10 }, typhu: { min: +process.env.MIN_TYPHU || 2, max: 8 } };
-const gameOf = g => 'typhu';   // bản chỉ có Cờ Tỷ Phú
+const GAMES = { typhu: { min: +process.env.MIN_TYPHU || 2, max: 8 } };
+const gameOf = () => 'typhu';   // hiện chỉ có Cờ Tỷ Phú
 const app = express();
 app.get(['/', '/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -70,7 +69,6 @@ io.on('connection', sock => {
   });
   sock.on('join', (d = {}, cb) => {
     const r = rooms.get(clean(d.code, 4).toUpperCase()); if (!r) return cb && cb({ err: 'Không tìm thấy phòng.' });
-    if (r.game !== gameOf(d.game)) return cb && cb({ err: r.game === 'typhu' ? 'Đây là phòng Cờ Tỷ Phú — hãy vào từ tab Cờ Tỷ Phú.' : 'Đây là phòng Ma Sói — hãy vào từ tab Ma Sói.', game: r.game });
     cb && cb({ err: enter(r, d) });
   });
   sock.on('leave', () => leave(sock));
@@ -91,7 +89,7 @@ io.on('connection', sock => {
     const why = blocked(r); if (why) return cb && cb({ err: why });
     const host = r.members.find(m => m.sid === r.host), others = r.members.filter(m => m !== host);
     const seats = [host, ...others]; r.seats = seats.map(m => m.sid); r.gone = []; r.playing = true; r.gid++;
-    seats.forEach((m, i) => io.to(m.sid).emit('start', { me: i, gid: r.code + r.gid, reveal: !!d.reveal, wolves: Math.max(1, Math.min(3, +d.wolves || 2)), tasks: Math.max(3, Math.min(10, +d.tasks || 7)), seats: seats.map(x => ({ name: x.name, avatar: x.avatar })) }));
+    seats.forEach((m, i) => io.to(m.sid).emit('start', { me: i, gid: r.code + r.gid, reveal: !!d.reveal, seats: seats.map(x => ({ name: x.name, avatar: x.avatar })) }));
     sendRoom(r); cb && cb({});
   });
   // chuyển tin trong ván: máy khách → chủ phòng, chủ phòng → máy khách
@@ -111,4 +109,4 @@ io.on('connection', sock => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Ma Sói Đêm Làng đang chạy tại http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Cờ Tỷ Phú Việt Nam đang chạy tại http://localhost:${PORT}`));
