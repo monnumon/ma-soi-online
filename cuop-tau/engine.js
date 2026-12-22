@@ -1,12 +1,12 @@
 'use strict';
 // ===== LUẬT CHƠI (không đụng tới giao diện, có thể đem sang Node) =====
 const CH={
- skye:{n:'Heron',c:'#4fa9e0',t:'Đánh úp mở màn',d:'Lá hành động đầu tiên của mỗi vòng được đặt úp mặt, trừ khi lượt đầu bạn chọn rút thêm bài.'},
- pins:{n:'Marlow',c:'#ec6fa9',t:'Khó bị nhắm bắn',d:'Không thể bị chọn làm mục tiêu bắn nếu người bắn còn mục tiêu hợp lệ khác.'},
- barrow:{n:'Barrow',c:'#c98a4b',t:'Tích lũy bài trên tay',d:'Đầu mỗi vòng rút 7 lá thay vì 6.'},
- murk:{n:'Murk',c:'#8b7be0',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
- dirge:{n:'Dooley',c:'#8fa3a8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
- garnet:{n:'Garnet',c:'#e2574c',t:'Cướp đồ trực tiếp',d:'Đấm trúng ai thì cướp ngẫu nhiên 1 món trong chiến lợi phẩm của người đó, thay vì làm món đồ rơi xuống sàn.'}};
+ skye:{n:'Veronica',c:'#4fa9e0',t:'Đánh úp mở màn',d:'Lá hành động đầu tiên của mỗi vòng được đặt úp mặt, trừ khi lượt đầu bạn chọn rút thêm bài.'},
+ pins:{n:'Mona',c:'#ec6fa9',t:'Khó bị nhắm bắn',d:'Không thể bị chọn làm mục tiêu bắn nếu người bắn còn mục tiêu hợp lệ khác.'},
+ barrow:{n:'Gamble',c:'#c98a4b',t:'Tích lũy bài trên tay',d:'Đầu mỗi vòng rút 7 lá thay vì 6.'},
+ murk:{n:'Bill',c:'#8b7be0',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
+ dirge:{n:'Dawn',c:'#8fa3a8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
+ garnet:{n:'Fiona',c:'#e2574c',t:'Cướp đồ trực tiếp',d:'Đấm trúng ai thì cướp ngẫu nhiên 1 món trong chiến lợi phẩm của người đó, thay vì làm món đồ rơi xuống sàn.'}};
 const ACT={move:'Di chuyển',climb:'Leo trèo',shoot:'Bắn',rob:'Cướp',punch:'Đấm',marshal:'Báo cảnh sát',bullet:'Đạn'};
 const LOOT={purse:'túi tiền',gem:'đá quý',box:'két sắt'};
 const TURN={N:'Thường',T:'Hầm tối',S:'Đảo chiều',D:'Tăng tốc'};
@@ -21,8 +21,8 @@ const ROUNDS=['NNTN','NTNS','NNTNN','DNT','NTDN','NNSN','NTTNN','NDS'];
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 class Game{
  constructor({ids,seed,ask,emit,cars,cash}){
-  this.old=false; // true: luật Garnet bản cũ (móc túi khi cướp), chỉ dùng để dựng lại ván lưu trước khi đổi luật
-  this.old3=false; // true: Pins và Barrow chưa hoán đổi kỹ năng (chỉ để dựng lại ván lưu cũ)
+  this.old=false; // true: luật Fiona (garnet) bản cũ (móc túi khi cướp), chỉ dùng để dựng lại ván lưu trước khi đổi luật
+  this.old3=false; // true: Mona (pins) và Gamble (barrow) chưa hoán đổi kỹ năng (chỉ để dựng lại ván lưu cũ)
   this.r=mulberry(seed);this.ask=ask;this.emit=emit||(async()=>{});
   const n=cars||ids.length;this.last=n;this.marshal=n;this.round=0;this.turn=-1;this.pile=[];this.cur=-1;this.phase='plan';this.active=-1;
   this.loot=Array.from({length:n+1},()=>[[],[]]);
@@ -117,7 +117,10 @@ class Game{
    if('steal' in x){const q=this.p[x.steal];const l=this.take(q.loot,'purse');p.loot.push(l);await this.fx('steal',{p,q,l});await this.say('móc túi tiền của '+this.name(q),p)}
    else{const l=this.take(this.loot[p.car][p.lvl],x.t);p.loot.push(l);await this.fx('rob',{p,l});await this.say('lấy được '+LOOT[x.t],p)}
   }else if(c==='punch'){
-   const o=this.at(p.car,p.lvl,p).map(q=>({q:q.i}));if(!o.length)return this.say('đấm vào không khí',p);
+   let a=this.at(p.car,p.lvl,p),dodge=null; // Lisa chỉ bị đấm khi không còn ai khác cùng ô
+   if(a.length>1&&a.some(q=>q.id==='lisa')){dodge=a.find(q=>q.id==='lisa');a=a.filter(q=>q!==dodge)}
+   const o=a.map(q=>({q:q.i}));if(!o.length)return this.say('đấm vào không khí',p);
+   if(dodge)await this.fx('dodge',{p,q:dodge});
    const q=this.p[(await this.choose(p,'punch',o)).q];
    const l=[...new Set(q.loot.map(l=>l.t))].map(t=>({t}));let m='';
    if(l.length&&p.id==='garnet'&&!this.old){const x=q.loot.splice(this.int(q.loot.length),1)[0];p.loot.push(x);m=', cướp được '+LOOT[x.t];await this.fx('punch',{p,q,l:x,own:true})}

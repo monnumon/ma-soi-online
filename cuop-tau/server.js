@@ -24,7 +24,7 @@ const cleanTok = s => typeof s === 'string' && /^[\w-]{16,64}$/.test(s) ? s : nu
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const usual = n => Math.round((n * 1250 + 1000) / 500) * 500;
 
-const list = () => [...rooms.values()].filter(r => r.m.some(x => x.on)).map(r => ({ code: r.code, host: r.host?.name || '', n: r.m.length, playing: r.playing }));
+const list = () => [...rooms.values()].filter(r => r.m.some(x => x.on)).map(r => ({ code: r.code, host: r.host?.name || '', n: r.m.length, max: IDS.length, playing: r.playing }));
 let listT = null;
 const pushList = () => { if (!listT) listT = setTimeout(() => { listT = null; if (nsp) nsp.to('xem').emit('rooms', list()); }, 100); };
 
@@ -45,7 +45,7 @@ class Room {
   send(m, ev, d) { if (m.sock) m.sock.emit(ev, d); }
   all(ev, d) { for (const m of this.m) this.send(m, ev, d); }
   lobby() {
-    const base = { code: this.code, playing: this.playing, why: this.why(), lan: lan()[0] || '', cfg: { bots: this.bots(), maxBots: IDS.length - this.m.length, cars: this.cars(), cash: this.cash(), timer: this.cfg.timer, sec: this.cfg.sec } };
+    const base = { code: this.code, max: IDS.length, playing: this.playing, why: this.why(), lan: lan()[0] || '', cfg: { bots: this.bots(), maxBots: IDS.length - this.m.length, cars: this.cars(), cash: this.cash(), timer: this.cfg.timer, sec: this.cfg.sec } };
     const list = this.m.map(x => ({ id: x.id, name: x.name, ch: x.ch, ready: x.ready, host: !!x.host, on: x.on, seat: x.seat }));
     for (const m of this.m) this.send(m, 'room', { ...base, players: list, you: m.id });
     pushList();
@@ -187,14 +187,14 @@ function connect(sock) {
     const back = r.m.find(x => x.tok === cleanTok(d.tok)) || r.m.find(x => !x.on && x.tok === cleanTok(d.old)); if (back) return enter(r, back, cb); // vào lại đúng ghế cũ
     if (d.only) return cb({ err: 'Bạn không còn ở trong phòng này.', gone: 1 });
     const name = cleanName(d.name); if (!name) return cb({ err: 'Hãy nhập tên của bạn.' });
-    if (r.m.length >= IDS.length) return cb({ err: 'Phòng đã đủ 6 người.' });
+    if (r.m.length >= IDS.length) return cb({ err: `Phòng đã đủ ${IDS.length} người.` });
     enter(r, r.add(sock, name, crypto.randomUUID()), cb);
   });
   on('char', d => { if (!alive() || !IDS.includes(d.ch) || room.m.some(x => x !== me && x.ch === d.ch) || (room.playing && me.seat >= 0)) return; me.ch = d.ch; room.lobby(); });
   on('ready', d => { if (!alive() || me.host) return; me.ready = !!d.on; room.lobby(); });
   on('cfg', d => {
     if (!alive() || !me.host || room.playing) return; const c = room.cfg, n = (x, a, b) => Number.isFinite(+x) ? Math.min(b, Math.max(a, Math.round(+x))) : null;
-    if ('bots' in d && n(d.bots, 0, 5) != null) c.bots = n(d.bots, 0, 5);
+    if ('bots' in d && n(d.bots, 0, IDS.length - 1) != null) c.bots = n(d.bots, 0, IDS.length - 1);
     if ('cars' in d && n(d.cars, 2, 8) != null) c.cars = n(d.cars, 2, 8);
     if ('cash' in d && n(d.cash, 0, 30000) != null) c.cash = Math.round(n(d.cash, 2000, 30000) / 500) * 500;
     if ('timer' in d) c.timer = !!d.timer;
