@@ -41,6 +41,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 #toast,#lost{position:fixed;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:12px;font-weight:700;text-align:center;box-shadow:0 8px 30px #000a}#toast{bottom:100px;background:#fff3ea;color:#2b1136}#lost{top:10px;background:#a62a55;color:#fff}
 #clock{position:relative;height:26px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:12px}#clock i{position:absolute;inset:0 auto 0 0;background:#2c8f86;transition:width .2s linear}#clock b{position:relative;display:block;text-align:center;font-size:14px;line-height:26px}#clock.hot i{background:#c2304e}
 #ff{border-color:var(--teal)}
+#rulebox{width:min(760px,calc(100vw - 20px));max-height:min(860px,92dvh);overflow:auto;background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:0 20px 22px}#rulebox header{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;z-index:1}#rulebox header h2{font-size:24px}#rulebox h3{font-size:19px;margin:18px 0 8px}#rulebox ul{margin:0;padding-left:22px}#rulebox li{margin:7px 0}
+.rch{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.rch div{display:grid;grid-template-columns:50px 1fr;gap:10px;align-items:start}.rch img{width:50px;height:54px;object-fit:cover;border-radius:9px;background:var(--c)}.rch b{color:var(--hot)}.rch p{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .start select,#speed{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:6px 12px;font-size:16px}
 details{margin:20px 0;border-top:2px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:800;min-height:44px;padding-top:8px}
@@ -53,7 +55,7 @@ details li{margin:6px 0;max-width:75ch}
   <section id="netbox">
    <div class="box"><label class="fld">Tên của bạn<input id="nname" maxlength="14" autocomplete="nickname" placeholder="Ví dụ: Minh"></label></div>
    <div class="cols">
-    <div class="box"><h2>Tạo phòng mới</h2><p class="soft">Bạn làm chủ phòng và gửi link mời cho bạn bè. Thiếu người thì thêm bot.</p><button class="btn go" id="ncreate">Tạo phòng</button></div>
+    <div class="box"><h2>Tạo phòng mới</h2><p class="soft">Bạn làm chủ phòng và gửi link mời cho bạn bè. Thiếu người thì thêm bot.</p><div class="start"><button class="btn go" id="ncreate">Tạo phòng</button><button class="btn" data-rules>Luật chơi</button></div></div>
     <form class="box" id="nform"><h2>Vào phòng của bạn bè</h2><label class="fld">Mã phòng<input id="ncode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label><button class="btn go">Vào phòng</button></form>
    </div>
    <div class="box"><h2>Phòng đang mở</h2><div id="nrooms"><p class="soft">Đang nối tới máy chủ...</p></div></div>
@@ -75,7 +77,7 @@ details li{margin:6px 0;max-width:75ch}
    <li><b>Hành động:</b> chồng bài lật từ lá đầu tiên. Lá nào cũng phải thực hiện, dù tình thế đã đổi.</li>
    <li><b>Di chuyển:</b> trong toa đi 1 toa, trên nóc đi 1–3 toa. <b>Leo trèo:</b> lên hoặc xuống nóc.</li>
    <li><b>Bắn:</b> trong toa bắn sang toa kề. Trên nóc bắn người gần nhất ở mỗi hướng. Người trúng nhận 1 lá đạn vô dụng vào bộ bài, trên lá có hình người đã bắn. Bị hành khách nổi loạn ném đồ cũng nhận 1 lá vô dụng.</li>
-   <li><b>Đấm:</b> người cùng ô rơi 1 món đồ và văng sang toa kề. <b>Cướp:</b> nhặt 1 món ở ô đang đứng.</li>
+   <li><b>Đấm:</b> người cùng ô rơi 1 món đồ và văng sang toa kề, bạn chọn món rơi và hướng văng. <b>Cướp:</b> nhặt 1 món ở ô đang đứng.</li>
    <li><b>Báo cảnh sát:</b> gọi cảnh trưởng đi sang 1 toa kề. Ai đứng trong toa với ông ta sẽ trúng đạn và phải chạy lên nóc.</li>
    <li><b>Thẻ kịch bản:</b> mỗi vòng lật 1 thẻ, cho biết vòng đó có những lượt nào và sự kiện gì xảy ra ở cuối vòng.</li>
    <li><b>Chơi online:</b> 2 đến 6 người, kể cả bot. Nếu chủ phòng bật đếm giờ, hết giờ thì máy chọn thay lượt đó. Mất mạng thì máy đi thay, mở lại link phòng là chơi tiếp.</li>
@@ -83,7 +85,7 @@ details li{margin:6px 0;max-width:75ch}
  </div>
 </main>
 <main id="lobby" hidden><div class="wrap">
-  <div class="lhead"><div><small>Mã phòng</small><span id="lcode"></span></div><button class="btn go" id="lcopy">Chép link mời</button><button class="btn" id="lleave">Rời phòng</button></div>
+  <div class="lhead"><div><small>Mã phòng</small><span id="lcode"></span></div><button class="btn go" id="lcopy">Chép link mời</button><button class="btn" data-rules>Luật chơi</button><button class="btn" id="lleave">Rời phòng</button></div>
   <p id="llink"></p>
   <h2>Người chơi <span id="lcount"></span></h2><div id="lplayers"></div>
   <h2>Chọn nhân vật của bạn</h2><div id="lpick" class="pick"></div>
@@ -96,6 +98,7 @@ details li{margin:6px 0;max-width:75ch}
  </div>
  <div class="lbar"><div class="wrap"><button class="btn go" id="lgo">Sẵn sàng</button><p id="lwhy" aria-live="polite"></p></div></div>
 </main>
+<dialog id="rulebox" aria-label="Luật chơi"><header><h2>Luật chơi</h2><button class="btn" data-x>Đóng</button></header><div></div></dialog>
 <div id="toast" role="status" hidden></div><div id="lost" role="status" hidden>Mất kết nối, đang nối lại...</div>
 
 <style>
@@ -746,6 +749,15 @@ $('nrooms').onclick=e=>{const b=e.target.closest('[data-join]');if(b)go('join',{
 function mode(m){$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('solo').hidden=m!=='bot';$('netbox').hidden=m!=='net';if(m==='net')connect()}
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b)mode(b.dataset.m)};
 
+// ---- luật chơi: dùng lại nội dung ở cuối trang ----
+document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{
+ const src=document.querySelector('#setup details'),box=$('rulebox'),to=box.lastElementChild;
+ if(!to.firstChild){const h=t=>{const e=document.createElement('h3');e.textContent=t;return e},k=$('key').cloneNode(true),c=document.createElement('div');k.removeAttribute('id');c.className='rch';
+  c.innerHTML=Object.entries(CH).map(([id,x])=>`<div style="--c:${x.c}">${face(id)}<span>${x.n} · <b>${x.t}</b><p>${x.d}</p></span></div>`).join('');
+  to.append(src.querySelector('ul').cloneNode(true),h('Kí hiệu trên thẻ'),k,h('Kỹ năng nhân vật'),c)}
+ box.showModal();box.scrollTop=0});
+$('rulebox').addEventListener('click',e=>{if(e.target===$('rulebox')||e.target.closest('[data-x]'))$('rulebox').close()});
+
 // ---- phòng chờ ----
 function drawLobby(){
  if(!R)return;const m=R.players.find(x=>x.id===you),host=m.host,c=R.cfg,idle=!R.playing;
@@ -770,7 +782,7 @@ cfg('bots','lbots');cfg('cars','lcars');cfg('cash','lcash');cfg('sec','lsec');
 // ---- trong ván ----
 async function onSync(d){
  const id=++run;Q=[];CL=null;curAsk=0;wait=null;for(const x of['cardbox','allbox'])if($(x).open)$(x).close();
- save={net:1,me:d.me,seed:d.deco};G=new Mirror;G.apply(d.s);FAST=false;$('ff').hidden=true;busy=-id;
+ if($('rulebox').open)$('rulebox').close();save={net:1,me:d.me,seed:d.deco};G=new Mirror;G.apply(d.s);FAST=false;$('ff').hidden=true;busy=-id;
  $('play').classList.add('net');$('quit').textContent='Rời ván';if($('speed').value==='1500')$('speed').value='900';$('speed').querySelector('[value="1500"]').disabled=true;
  view('play');$('over').hidden=true;$('mine').hidden=false;$('log').innerHTML='';$('opts').innerHTML='';build();setPlace(G.round);render(1);$('say').textContent='Đang chuẩn bị tàu...';scrollTo(0,0);
  await load([...BASE,...G.p.map(p=>'a-'+p.id),...Array.from({length:Math.min(6,G.last)},(_,i)=>'car'+i),...Object.keys(ACT).filter(a=>a!=='bullet').map(a=>'c-'+d.me+'-'+a),...placeImgs(G.round)],(a,b)=>{if(id===run&&a<b){$('say').textContent=`Đang chuẩn bị tàu: ${a}/${b} hình`;if(a%8===0)at(0)}});
