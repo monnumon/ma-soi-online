@@ -48,6 +48,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .start select,#speed{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:6px 12px;font-size:16px}
 details{margin:20px 0;border-top:2px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:800;min-height:44px;padding-top:8px}
 details li{margin:6px 0;max-width:75ch}
+#scx h3,.scx h3{font-size:20px;margin:22px 0 4px}#scx>p,.scx>p{margin:0 0 12px;color:var(--soft);max-width:75ch}.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}.rv>div{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;background:var(--panel);border-radius:13px;padding:12px}.rv>div>img{width:56px;height:56px;object-fit:contain}.rv b{color:var(--hot)}.rv p{margin:2px 0 0;font-size:15px}.rv .vd{color:var(--soft)}
+#allbox .rv{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.rv.ev2>div{grid-template-columns:112px 1fr}.rv svg.art{width:112px;height:auto;border-radius:9px}@media(max-width:480px){.rv.ev2>div{grid-template-columns:92px 1fr}.rv svg.art{width:92px}}
 </style>
 <main id="setup">
  <div class="hero"><a class="homelk" href="/">← Chọn trò khác</a><img id="poster" src="img/poster.webp" alt="Sáu tay cướp đứng trên nóc tàu giữa rừng phong đỏ"><h1>Cướp tàu hoàng hôn</h1></div>
@@ -80,9 +82,10 @@ details li{margin:6px 0;max-width:75ch}
    <li><b>Bắn:</b> trong toa bắn sang toa kề. Trên nóc bắn người gần nhất ở mỗi hướng. Người trúng nhận 1 lá đạn vô dụng vào bộ bài, trên lá có hình người đã bắn. Bị hành khách nổi loạn ném đồ cũng nhận 1 lá vô dụng.</li>
    <li><b>Đấm:</b> người cùng ô rơi 1 món đồ và văng sang toa kề, bạn chọn món rơi và hướng văng. <b>Cướp:</b> nhặt 1 món ở ô đang đứng.</li>
    <li><b>Báo cảnh sát:</b> gọi cảnh trưởng đi sang 1 toa kề. Ai đứng trong toa với ông ta sẽ trúng đạn và phải chạy lên nóc.</li>
-   <li><b>Thẻ kịch bản:</b> mỗi vòng lật 1 thẻ, cho biết vòng đó có những lượt nào và sự kiện gì xảy ra ở cuối vòng.</li>
    <li><b>Chơi online:</b> 2 đến 6 người, kể cả bot. Nếu chủ phòng bật đếm giờ, hết giờ thì máy chọn thay lượt đó. Mất mạng thì máy đi thay, mở lại link phòng là chơi tiếp.</li>
-   <li><b>Loại lượt:</b> hầm tối (bài úp), đảo chiều (đi ngược thứ tự), tăng tốc (mỗi người 2 lượt liền).</li></ul></details>
+   <li><b>Thẻ kịch bản:</b> đầu mỗi vòng lật 1 thẻ, cho biết vòng đó có những loại lượt nào và sự kiện gì ở cuối vòng. Xem giải thích từng kí hiệu ngay dưới đây.</li></ul>
+   <div id="scx"><h3>Các loại lượt trên thẻ kịch bản</h3><p>Đọc hàng kí hiệu trên thẻ từ trái sang phải. Mỗi kí hiệu là một lượt đặt bài của cả bàn, một vòng có 3 đến 5 lượt.</p><div class="rv" data-tx></div>
+   <h3>Sự kiện cuối vòng</h3><p>Xảy ra sau khi lật và thực hiện hết chồng bài của vòng đó. Biết trước sự kiện thì bạn chọn được chỗ đứng có lợi.</p><div class="rv ev2" data-ex></div></div></details>
  </div>
 </main>
 <main id="lobby" hidden><div class="wrap">
@@ -182,7 +185,7 @@ dialog::backdrop{background:#1a0822d9}
 .sc{background:#fff3ea;color:#2b1136;border-radius:18px;padding:9px;text-align:center;box-shadow:0 0 0 4px var(--hot),0 14px 0 #1a0822}
 #cardbox .sc{margin:6px;animation:flip .55s ease-out}@keyframes flip{from{transform:perspective(900px) rotateY(88deg)}}
 .sc .art{display:block;width:100%;height:auto;border-radius:11px}
-.sc h3{font-size:24px;margin:12px 0 4px}.sc p{margin:0 6px 10px;font-size:15px;line-height:1.4}
+.sc .nhac{margin:9px 8px 2px;font-size:14px}.sc h3{font-size:24px;margin:12px 0 4px}.sc p{margin:0 6px 10px;font-size:15px;line-height:1.4}
 .seq{display:flex;justify-content:center;gap:6px;background:#f7d8c4;border-radius:11px;padding:9px 6px}
 .seq span{flex:0 1 62px;font-size:13px;font-weight:800;line-height:1.2}.seq img{display:block;width:100%;max-width:48px;margin:0 auto 4px}
 #allbox{width:min(1060px,calc(100vw - 20px));height:min(900px,94dvh);overflow:auto;background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:0 18px 22px}
@@ -411,18 +414,32 @@ const SCENE={
  calm:land('night')+carI(1,-46.4,67.7,.42)+carI(0,46.8,67.7,.42)+engI(140,62.7,.42)+`<path fill="#0e1046" opacity=".25" d="M0 0H320V180H0z"/><path fill="#fff3b8" opacity=".5" d="M300 82l26-10v32l-26-12z"/>`};
 const art=e=>`<svg class="art" viewBox="0 0 320 180" aria-hidden="true">${SCENE[e]}</svg>`;
 const TI={};for(const t in TURN)TI[t]=pic('t-'+t);
+// giải thích từng loại lượt và sự kiện: [giải thích, ví dụ]
+const TX={N:['Đến lượt mình, đặt ngửa 1 lá vào chồng chung hoặc rút thêm 3 lá. Ai cũng thấy lá bạn đặt.'],
+ D:['Mỗi người thực hiện 2 hành động liên tiếp trong 1 lượt, rồi mới tới người kế. Mỗi hành động là đặt 1 lá hoặc rút thêm 3 lá.','đặt Di chuyển rồi đặt luôn Cướp, hoặc rút 3 lá rồi đặt 1 lá.'],
+ T:['Tàu chui vào hầm nên lá bạn đặt sẽ úp mặt. Người khác không biết đó là lá gì cho tới lúc lật.'],
+ S:['Người đi đầu vòng vẫn đi trước, sau đó đi ngược thứ tự bình thường.','bình thường là An, Bình, Chi, Dũng thì lượt này là An, Dũng, Chi, Bình.']};
+const EVX={brake:'Ai đang trên nóc bị hất 1 toa về phía đầu máy. Người ở trong toa không sao.',
+ rage:'Ai đang trên nóc đúng toa có cảnh trưởng thì trúng 1 viên đạn. Sau đó ông ta lùi 1 toa về phía toa 1, ai ở trong toa đó cũng bị bắn và phải chạy lên nóc.',
+ hook:'Ai đang trên nóc bị hất về nóc toa 1, toa cuối cùng của tàu. Người ở trong toa không sao.',
+ riot:'Ai đang ở trong toa hoặc trong đầu máy bị hành khách ném đồ, nhận 1 lá vô dụng. Lên nóc là an toàn.',
+ lone:'Ai đứng một mình ở một ô, trong toa hay trên nóc, nhặt 1 túi tiền đang nằm ở đúng ô đó nếu có.',
+ calm:'Không có gì xảy ra.'};
+const txHtml=l=>l.map(t=>`<div>${TI[t]}<span><b>${TURN[t]}</b><p>${TX[t][0]}</p>${TX[t][1]?`<p class="vd">Ví dụ: ${TX[t][1]}</p>`:''}</span></div>`).join('');
+document.querySelector('[data-tx]').innerHTML=txHtml(['N','D','T','S']);document.querySelector('[data-ex]').innerHTML=Object.keys(EVX).map(e=>`<div>${art(e)}<span><b>${EV[e][0]}</b><p>${EVX[e]}</p></span></div>`).join('');
 const seq=t=>`<div class="seq">${t.map(x=>`<span>${TI[x]}${TURN[x]}</span>`).join('')}</div>`;
+const TN={D:'mỗi người làm 2 hành động liên tiếp trong 1 lượt.',T:'lá bài đặt úp mặt.',S:'đi ngược thứ tự, người đi đầu vẫn đi trước.'};
 let onClose=null;
 $('cardbox').addEventListener('close',()=>{const f=onClose;onClose=null;f&&f()});
 function roundCard(go){
  const R=G.rounds[G.round],first=G.p[G.round%G.p.length];
- $('cardbox').innerHTML=`<h2>Vòng ${G.round+1}/5</h2><p>${nm(first)} đi trước</p><article class="sc">${art(R.e)}<h3>${EV[R.e][0]}</h3><p>Cuối vòng: ${EV[R.e][1].replace(/^Ai/,'ai').replace(/^Không/,'không')}.</p>${seq(R.t)}</article><div class="row"><button class="btn go" data-x>${go?'Bắt đầu vòng':'Đóng'}</button><button class="btn" data-all>Xem tất cả thẻ</button></div>`;
+ $('cardbox').innerHTML=`<h2>Vòng ${G.round+1}/5</h2><p>${nm(first)} đi trước</p><article class="sc">${art(R.e)}<h3>${EV[R.e][0]}</h3><p>Cuối vòng: ${EV[R.e][1].replace(/^Ai/,'ai').replace(/^Không/,'không')}.</p>${seq(R.t)}${[...new Set(R.t)].filter(t=>t!=='N').map(t=>`<p class="nhac"><b>${TURN[t]}:</b> ${TN[t]}</p>`).join('')}</article><div class="row"><button class="btn go" data-x>${go?'Bắt đầu vòng':'Đóng'}</button><button class="btn" data-all>Xem tất cả thẻ</button></div>`;
  $('cardbox').showModal();const k=roundCard.k=(roundCard.k||0)+1;if(go&&save.net)setTimeout(()=>{if(roundCard.k===k&&$('cardbox').open)$('cardbox').close()},8000);
  return new Promise(f=>onClose=f);
 }
 function allCards(){
  const R=G&&!$('play').hidden?G.rounds[G.round]:null;
- $('allbox').innerHTML=`<header><h2>Thẻ kịch bản</h2><button class="btn" data-x>Đóng</button></header><section><h3>Sự kiện cuối vòng</h3><p>Mỗi ván bốc ngẫu nhiên 5 trong 6 sự kiện, mỗi vòng một sự kiện.</p><div class="grid">${Object.keys(EV).map(e=>`<article class="sc ${R&&R.e===e?'on':''}">${art(e)}<h3>${EV[e][0]}</h3><p>${EV[e][1]}.</p></article>`).join('')}</div></section><section><h3 style="margin-top:28px">Chuỗi lượt</h3><p>Mỗi ván bốc ngẫu nhiên 5 trong 8 chuỗi. Thường: bài ngửa. Hầm tối: bài úp. Đảo chiều: đi ngược thứ tự. Tăng tốc: mỗi người 2 lượt liền.</p><div class="grid">${ROUNDS.map(t=>`<article class="sc ${R&&R.t.join('')===t?'on':''}">${seq([...t])}</article>`).join('')}</div></section>`;
+ $('allbox').innerHTML=`<header><h2>Thẻ kịch bản</h2><button class="btn" data-x>Đóng</button></header><section><h3>Sự kiện cuối vòng</h3><p>Mỗi ván bốc ngẫu nhiên 5 trong 6 sự kiện, mỗi vòng một sự kiện.</p><div class="grid">${Object.keys(EV).map(e=>`<article class="sc ${R&&R.e===e?'on':''}">${art(e)}<h3>${EV[e][0]}</h3><p>${EV[e][1]}.</p></article>`).join('')}</div></section><section><h3 style="margin-top:28px">Chuỗi lượt</h3><p>Mỗi ván bốc ngẫu nhiên 5 trong 8 chuỗi. Đọc từ trái sang phải, mỗi kí hiệu là một lượt đặt bài.</p><div class="rv">${txHtml(['N','D','T','S'])}</div><p></p><div class="grid">${ROUNDS.map(t=>`<article class="sc ${R&&R.t.join('')===t?'on':''}">${seq([...t])}</article>`).join('')}</div></section>`;
  $('allbox').showModal();$('allbox').scrollTop=0;
 }
 for(const d of['cardbox','allbox'])$(d).addEventListener('click',e=>{if(e.target.closest('[data-x]'))$(d).close();else if(e.target.closest('[data-all]'))allCards()});
@@ -514,7 +531,7 @@ function human(type,opts){
  RATE=900/+$('speed').value;cam();dim();return new Promise(res=>{
   wait={type,opts,res:i=>{wait=null;$('opts').innerHTML='';render();res(i)}};
   let q=ASK[type];
-  if(type==='plan'){const t=G.rounds[G.round].t[G.turn];if(t==='T')q+=' Hầm tối: bài sẽ úp.';else if(save.me==='skye'&&G.turn===0&&!G.pile.some(x=>G.p[x.p].id==='skye')&&G.p.find(isMe).hand.length===6)q+=' Lá đầu tiên của bạn sẽ úp mặt.'}
+  if(type==='plan'){const t=G.rounds[G.round].t[G.turn];if(t==='T')q+=' Hầm tối: bài sẽ úp.';else if(t==='D'){const k=G.round+'-'+G.turn,n=human.k===k?2:1;human.k=n===1?k:'';q+=n===1?' Tăng tốc: bạn làm 2 hành động liên tiếp, đây là hành động 1.':' Tăng tốc: hành động 2.'}else if(save.me==='skye'&&G.turn===0&&!G.pile.some(x=>G.p[x.p].id==='skye')&&G.p.find(isMe).hand.length===6)q+=' Lá đầu tiên của bạn sẽ úp mặt.'}
   $('say').textContent=q;render();
   if(type!=='plan')$('opts').innerHTML=opts.map((o,i)=>`<button class="btn" data-o="${i}">${label(type,o)}</button>`).join('');
   focusOn(G.p.find(isMe));
@@ -753,9 +770,9 @@ $('mode').onclick=e=>{const b=e.target.closest('button');if(b)mode(b.dataset.m)}
 // ---- luật chơi: dùng lại nội dung ở cuối trang ----
 document.querySelectorAll('[data-rules]').forEach(b=>b.onclick=()=>{
  const src=document.querySelector('#setup details'),box=$('rulebox'),to=box.lastElementChild;
- if(!to.firstChild){const h=t=>{const e=document.createElement('h3');e.textContent=t;return e},k=$('key').cloneNode(true),c=document.createElement('div');k.removeAttribute('id');c.className='rch';
+ if(!to.firstChild){const h=t=>{const e=document.createElement('h3');e.textContent=t;return e},k=$('key').cloneNode(true),sx=$('scx').cloneNode(true),c=document.createElement('div');k.removeAttribute('id');sx.removeAttribute('id');sx.className='scx';c.className='rch';
   c.innerHTML=Object.entries(CH).map(([id,x])=>`<div style="--c:${x.c}">${face(id)}<span>${x.n} · <b>${x.t}</b><p>${x.d}</p></span></div>`).join('');
-  to.append(src.querySelector('ul').cloneNode(true),h('Kí hiệu trên thẻ'),k,h('Kỹ năng nhân vật'),c)}
+  to.append(src.querySelector('ul').cloneNode(true),sx,h('Kí hiệu trên thẻ hành động'),k,h('Kỹ năng nhân vật'),c)}
  box.showModal();box.scrollTop=0});
 $('rulebox').addEventListener('click',e=>{if(e.target===$('rulebox')||e.target.closest('[data-x]'))$('rulebox').close()});
 
