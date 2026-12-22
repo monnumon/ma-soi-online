@@ -20,7 +20,7 @@ Thêm trò mới: chép một khối `<a class="game">` trong `trang-chu.html`, 
 
 ## Cướp tàu hoàng hôn (`/cuop-tau`)
 
-Game cướp tàu theo lượt, 2–6 người online (thiếu người thì thêm bot) hoặc chơi một mình với bot. Nằm gọn trong thư mục `cuop-tau/`, dùng chung máy chủ nhưng có kênh Socket.io riêng nên không ảnh hưởng Cờ Tỷ Phú.
+Game cướp tàu theo lượt, 2–7 người online (thiếu người thì thêm bot) hoặc chơi một mình với bot. Nằm gọn trong thư mục `cuop-tau/`, dùng chung máy chủ nhưng có kênh Socket.io riêng nên không ảnh hưởng Cờ Tỷ Phú.
 
 - Mở `http://localhost:3000/cuop-tau/`. Link mời dạng `/cuop-tau/?phong=MÃ`.
 - **Luật chạy trên máy chủ** (`cuop-tau/engine.js`), khác với hai trò kia: chủ phòng thoát thì ván vẫn tiếp tục, và máy người chơi chỉ nhận những lá bài họ được thấy.

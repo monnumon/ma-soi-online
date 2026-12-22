@@ -3,6 +3,7 @@
 const CH={
  skye:{n:'Veronica',c:'#4fa9e0',t:'Đánh úp mở màn',d:'Lá hành động đầu tiên của mỗi vòng được đặt úp mặt, trừ khi lượt đầu bạn chọn rút thêm bài.'},
  pins:{n:'Mona',c:'#ec6fa9',t:'Khó bị nhắm bắn',d:'Không thể bị chọn làm mục tiêu bắn nếu người bắn còn mục tiêu hợp lệ khác.'},
+ lisa:{n:'Lisa',c:'#a855d8',t:'Khó bị đấm',d:'Em sinh đôi của Mona. Không thể bị chọn làm mục tiêu đấm nếu người đấm còn mục tiêu hợp lệ khác.'},
  barrow:{n:'Gamble',c:'#c98a4b',t:'Tích lũy bài trên tay',d:'Đầu mỗi vòng rút 7 lá thay vì 6.'},
  murk:{n:'Bill',c:'#8b7be0',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
  dirge:{n:'Dawn',c:'#8fa3a8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Cướp tàu hoàng hôn</title>
-<meta name="description" content="Game cướp tàu theo lượt, 2 đến 6 người chơi online qua link phòng, hoặc chơi với bot.">
+<meta name="description" content="Game cướp tàu theo lượt, 2 đến 7 người chơi online qua link phòng, hoặc chơi với bot.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Be+Vietnam+Pro:wght@400;600;800&display=swap&subset=vietnamese">
 <style>
@@ -52,7 +52,7 @@ details li{margin:6px 0;max-width:75ch}
 #allbox .rv{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.rv.ev2>div{grid-template-columns:112px 1fr}.rv svg.art{width:112px;height:auto;border-radius:9px}@media(max-width:480px){.rv.ev2>div{grid-template-columns:92px 1fr}.rv svg.art{width:92px}}
 </style>
 <main id="setup">
- <div class="hero"><a class="homelk" href="/">← Chọn trò khác</a><img id="poster" src="img/poster.webp" alt="Sáu tay cướp đứng trên nóc tàu giữa rừng phong đỏ"><h1>Cướp tàu hoàng hôn</h1></div>
+ <div class="hero"><a class="homelk" href="/">← Chọn trò khác</a><img id="poster" src="img/poster.webp" alt="Bảy tay cướp đứng trên nóc tàu giữa rừng phong đỏ"><h1>Cướp tàu hoàng hôn</h1></div>
  <div class="wrap">
   <div id="mode"><button data-m="net" aria-pressed="true">Chơi online</button><button data-m="bot" aria-pressed="false">Chơi với bot</button></div>
   <section id="netbox">
@@ -69,7 +69,7 @@ details li{margin:6px 0;max-width:75ch}
   <div id="pick" class="pick"></div>
   <h2 style="margin-top:24px;font-size:24px">Chuyến tàu của bạn</h2>
   <div id="cfg" class="cfgbox"><svg id="mini" class="minit" role="img" aria-label="Hình đoàn tàu theo số toa đã chọn"></svg>
-   <div class="cf"><label for="foes">Số đối thủ bot</label><output id="foesO"></output><input type="range" id="foes" min="2" max="5" value="3"></div>
+   <div class="cf"><label for="foes">Số đối thủ bot</label><output id="foesO"></output><input type="range" id="foes" min="2" max="6" value="3"></div>
    <div class="cf"><label for="cars">Số toa</label><output id="carsO"></output><input type="range" id="cars" min="2" max="8" value="4"></div>
    <div class="cf"><label for="cash">Tổng tiền trên tàu</label><output id="cashO"></output><input type="range" id="cash" step="500" min="2000" max="16000" value="6000"></div></div>
   <div class="start"><button class="btn go" id="go">Lên tàu</button><button class="btn" id="resume" hidden>Chơi tiếp ván dở</button><button class="btn" id="all1">Xem thẻ kịch bản</button></div></div>
@@ -82,7 +82,7 @@ details li{margin:6px 0;max-width:75ch}
    <li><b>Bắn:</b> trong toa bắn sang toa kề. Trên nóc bắn người gần nhất ở mỗi hướng. Người trúng nhận 1 lá đạn vô dụng vào bộ bài, trên lá có hình người đã bắn. Bị hành khách nổi loạn ném đồ cũng nhận 1 lá vô dụng.</li>
    <li><b>Đấm:</b> người cùng ô rơi 1 món đồ và văng sang toa kề, bạn chọn món rơi và hướng văng. <b>Cướp:</b> nhặt 1 món ở ô đang đứng.</li>
    <li><b>Báo cảnh sát:</b> gọi cảnh trưởng đi sang 1 toa kề. Ai đứng trong toa với ông ta sẽ trúng đạn và phải chạy lên nóc.</li>
-   <li><b>Chơi online:</b> 2 đến 6 người, kể cả bot. Nếu chủ phòng bật đếm giờ, hết giờ thì máy chọn thay lượt đó. Mất mạng thì máy đi thay, mở lại link phòng là chơi tiếp.</li>
+   <li><b>Chơi online:</b> 2 đến 7 người, kể cả bot. Nếu chủ phòng bật đếm giờ, hết giờ thì máy chọn thay lượt đó. Mất mạng thì máy đi thay, mở lại link phòng là chơi tiếp.</li>
    <li><b>Thẻ kịch bản:</b> đầu mỗi vòng lật 1 thẻ, cho biết vòng đó có những loại lượt nào và sự kiện gì ở cuối vòng. Xem giải thích từng kí hiệu ngay dưới đây.</li></ul>
    <div id="scx"><h3>Các loại lượt trên thẻ kịch bản</h3><p>Đọc hàng kí hiệu trên thẻ từ trái sang phải. Mỗi kí hiệu là một lượt đặt bài của cả bàn, một vòng có 3 đến 5 lượt.</p><div class="rv" data-tx></div>
    <h3>Sự kiện cuối vòng</h3><p>Xảy ra sau khi lật và thực hiện hết chồng bài của vòng đó. Biết trước sự kiện thì bạn chọn được chỗ đứng có lợi.</p><div class="rv ev2" data-ex></div></div></details>
@@ -95,7 +95,7 @@ details li{margin:6px 0;max-width:75ch}
   <h2>Chọn nhân vật của bạn</h2><div id="lpick" class="pick"></div>
   <h2>Chuyến tàu</h2><p class="soft" id="lnote">Chỉ chủ phòng đổi được các mục này.</p>
   <div class="cfgbox"><svg id="lmini" class="minit" role="img" aria-label="Hình đoàn tàu theo số toa đã chọn"></svg>
-   <div class="cf"><label for="lbots">Số bot thêm vào</label><output id="lbotsO"></output><input type="range" id="lbots" min="0" max="5"></div>
+   <div class="cf"><label for="lbots">Số bot thêm vào</label><output id="lbotsO"></output><input type="range" id="lbots" min="0" max="6"></div>
    <div class="cf"><label for="lcars">Số toa</label><output id="lcarsO"></output><input type="range" id="lcars" min="2" max="8"></div>
    <div class="cf"><label for="lcash">Tổng tiền trên tàu</label><output id="lcashO"></output><input type="range" id="lcash" step="500" min="2000" max="30000"></div>
    <div class="cf"><label class="tick"><input type="checkbox" id="ltimer"> Đếm giờ mỗi lượt</label><output id="lsecO"></output><input type="range" id="lsec" min="10" max="180" step="5" aria-label="Số giây mỗi lượt"></div></div>
@@ -205,6 +205,7 @@ dialog::backdrop{background:#1a0822d9}
 const CH={
  skye:{n:'Veronica',c:'#4fa9e0',t:'Đánh úp mở màn',d:'Lá hành động đầu tiên của mỗi vòng được đặt úp mặt, trừ khi lượt đầu bạn chọn rút thêm bài.'},
  pins:{n:'Mona',c:'#ec6fa9',t:'Khó bị nhắm bắn',d:'Không thể bị chọn làm mục tiêu bắn nếu người bắn còn mục tiêu hợp lệ khác.'},
+ lisa:{n:'Lisa',c:'#a855d8',t:'Khó bị đấm',d:'Em sinh đôi của Mona. Không thể bị chọn làm mục tiêu đấm nếu người đấm còn mục tiêu hợp lệ khác.'},
  barrow:{n:'Gamble',c:'#c98a4b',t:'Tích lũy bài trên tay',d:'Đầu mỗi vòng rút 7 lá thay vì 6.'},
  murk:{n:'Bill',c:'#8b7be0',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
  dirge:{n:'Dawn',c:'#8fa3a8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
