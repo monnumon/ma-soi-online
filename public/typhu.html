@@ -557,14 +557,16 @@ function payTo(p,to,amt,why='tiền'){
   if(paid<amt)bankrupt(p,to&&typeof to!=='function'?to:null);
   return paid;
 }
+// bán lại đúng giá đã trả: tầng xây lúc có thẻ Thợ quen thì trả lại giá đã giảm
+const lvPaid=i=>{const o=S.own[i];return(o.paid&&o.paid[o.lv])||CELLS[i].house};
 function liquidate(p,need){
   const got=[];
   while(p.money<need){
     const mine=Object.entries(S.own).filter(([i,o])=>o.o===p.id).map(([i,o])=>[+i,o]);
     if(!mine.length)break;
     const built=mine.filter(([i,o])=>o.lv>0).sort((a,b)=>b[1].lv-a[1].lv);
-    if(built.length){const[i,o]=built[0];o.lv--;p.money+=CELLS[i].house/2;flow('bank',p.id,CELLS[i].house/2);got.push(`1 tầng ở ${CELLS[i].n}`);continue}
-    const[i]=mine.sort((a,b)=>CELLS[a[0]].price-CELLS[b[0]].price)[0];delete S.own[i];p.money+=CELLS[i].price/2;flow('bank',p.id,CELLS[i].price/2);got.push(CELLS[i].n);
+    if(built.length){const[i,o]=built[0],v=lvPaid(i);o.lv--;p.money+=v;flow('bank',p.id,v);got.push(`1 tầng ở ${CELLS[i].n}`);continue}
+    const[i]=mine.sort((a,b)=>CELLS[a[0]].price-CELLS[b[0]].price)[0];delete S.own[i];p.money+=CELLS[i].price;flow('bank',p.id,CELLS[i].price);got.push(CELLS[i].n);
   }
   if(got.length)log(`${p.name} thiếu tiền nên bán lại: ${got.join(', ')}.`);
 }
@@ -775,14 +777,14 @@ function act(pid,a,arg){
       {const w=S.mode==='honloan'&&winBy(pid);if(w){log(`🏆 ${p.name} ${w}!`);return gameOver(p)}}
       const f=S.cfx[c.i];if(f&&f.broker&&f.broker.by!==pid){const b=S.players[f.broker.by],cut=r10(c.price*.3);endBroker(c.i);log(`🤝 Cò ${b.name} được Bank chia ${fm(cut)} (30%) tiền bán ${c.n}.`);gain(b,cut,'tiền cò')}}
     const o=S.own[c.i];
-    if(o&&o.o===pid&&o.lv<t&&canBuild(pid,c.i)){const lv0=o.lv;let k=0;const hc=hcost(p,c);while(o.lv<Math.min(t,buyMax(pid,c.i))&&p.money>=hc){o.lv++;k++;p.money-=hc}   // xây nhiều cấp một lần
+    if(o&&o.o===pid&&o.lv<t&&canBuild(pid,c.i)){const lv0=o.lv;let k=0;const hc=hcost(p,c);while(o.lv<Math.min(t,buyMax(pid,c.i))&&p.money>=hc){o.lv++;(o.paid=o.paid||{})[o.lv]=hc;k++;p.money-=hc}   // xây nhiều cấp một lần
       if(k){S.built=true;flow(pid,'bank',k*hc);log(`🔨 ${p.name} xây ${k>1?`từ ${lv0?lv0+' tầng':'đất trống'} lên `:''}${o.lv===4?'khách sạn':o.lv+' tầng'} ở ${c.n} (${fm(k*hc)}${p.halfBuild?', giảm 50% nhờ thẻ Thợ quen':''}).`);delete p.halfBuild}}
     return finish(p)}
   if(a==='skip'&&S.phase==='buy'){if(!S.own[p.pos])log(`${p.name} không mua ${CELLS[p.pos].n}.`);return finish(p)}
-  if(a==='build'&&myTurnPhase()&&+arg===p.pos&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i],hc=hcost(p,c);o.lv++;S.built=true;p.money-=hc;flow(pid,'bank',hc);delete p.halfBuild;log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(hc)}).`);return sync()}
+  if(a==='build'&&myTurnPhase()&&+arg===p.pos&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i],hc=hcost(p,c);o.lv++;(o.paid=o.paid||{})[o.lv]=hc;S.built=true;p.money-=hc;flow(pid,'bank',hc);delete p.halfBuild;log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(hc)}).`);return sync()}
   if(a==='sell'&&myTurnPhase()&&canSell(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i];
-    if(o.lv>0){o.lv--;p.money+=c.house/2;flow('bank',pid,c.house/2);log(`${p.name} bán 1 tầng ở ${c.n} được ${fm(c.house/2)}.`)}
-    else{delete S.own[c.i];p.money+=c.price/2;flow('bank',pid,c.price/2);log(`${p.name} bán lại ${c.n} cho Bank được ${fm(c.price/2)}.`)}return sync()}
+    if(o.lv>0){const v=lvPaid(c.i);o.lv--;p.money+=v;flow('bank',pid,v);log(`${p.name} bán 1 tầng ở ${c.n} được ${fm(v)}.`)}
+    else{delete S.own[c.i];p.money+=c.price;flow('bank',pid,c.price);log(`${p.name} bán lại ${c.n} cho Bank được ${fm(c.price)}.`)}return sync()}
   if(a==='end'&&S.phase==='end')return endTurn();
 }
 
@@ -1198,7 +1200,7 @@ function cellInfo(i){
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt (tăng dần theo số lần vào tù), dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
   if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
-    if(o.o===NET.me&&S.turn===NET.me){h+=`<div class="row"><button data-a="sell" data-i="${i}" ${canSell(NET.me,i)?'':'disabled'}>${o.lv?'Bán 1 tầng':'Bán đất'}</button></div>`}}
+    if(o.o===NET.me&&S.turn===NET.me){h+=`<div class="row"><button data-a="sell" data-i="${i}" ${canSell(NET.me,i)?'':'disabled'}>${o.lv?`Bán 1 tầng (+${fm(lvPaid(i))})`:`Bán đất (+${fm(c.price)})`}</button></div>`}}
   else if(c.price)h+='<p class="mut">Chưa có chủ.</p>';
   h+='<button data-a="close" style="width:100%;margin-top:8px">Đóng</button>';
   modal(h);
@@ -1215,8 +1217,8 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Phí công ty cố định, không tăng theo vòng. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Chế độ Thường: mọi khoản thưởng/phạt cố định (thuế thu nhập ${fm(INCOME_FIX)}, thuế xa xỉ 1.000, ra tù 500), không đổi theo vòng. Hỗn loạn: tăng dần theo vòng.</li><li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
-<li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đi liên tiếp 3 lần trong một lượt thì đi xong lần thứ 3 sẽ vào tù. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500${HL()?' (Hỗn loạn: +100 mỗi 10 vòng)':''}, thẻ ân xá, hoặc gieo được đôi (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
-<li>Thiếu tiền thì tự bán nhà, rồi bán đất (nửa giá). Vẫn thiếu là phá sản.</li>
+<li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đã đi 2 lần liên tiếp mà lần thứ 3 lại ra đôi hoặc 1-6 thì vào tù ngay. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500${HL()?' (Hỗn loạn: +100 mỗi 10 vòng)':''}, thẻ ân xá, hoặc gieo được đôi hay 1-6 (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
+<li>Khi phải trả tiền, bạn được nợ tới <b>-500</b>. Vượt quá mức đó thì game tự bán nhà, hết nhà thì bán đất, <b>đúng giá đã mua</b>. Bán hết vẫn thiếu là phá sản.</li>
 <li>Thắng: người cuối cùng còn trụ lại, hoặc người có tổng tài sản lớn nhất khi hết số vòng.</li>
 <li>Nếu chủ phòng bật <b>Thời gian chờ</b>: mỗi lượt có số giây đã chọn để gieo (hết giờ tự gieo) và để quyết định mua đất (hết giờ coi như không mua). Đất có chủ thì tự trả tiền và qua lượt.</li></ul>
 <h3 class="sec">Thẻ đặc biệt (chỉ có ở chế độ Hỗn loạn)</h3><ul class="rules">${['chance','chest'].flatMap(t=>CARDS[t].filter(c=>c.n).map(c=>`<li><b>${t==='chance'?'🎁':'✉️'} ${esc(c.n)}:</b> ${esc(c.x)}</li>`)).join('')}</ul>
