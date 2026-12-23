@@ -185,7 +185,7 @@ dialog::backdrop{background:#1a0822d9}
 .sc{background:#fff3ea;color:#2b1136;border-radius:18px;padding:9px;text-align:center;box-shadow:0 0 0 4px var(--hot),0 14px 0 #1a0822}
 #cardbox .sc{margin:6px;animation:flip .55s ease-out}@keyframes flip{from{transform:perspective(900px) rotateY(88deg)}}
 .sc .art{display:block;width:100%;height:auto;border-radius:11px}
-.sc .nhac{margin:9px 8px 2px;font-size:14px}.sc h3{font-size:24px;margin:12px 0 4px}.sc p{margin:0 6px 10px;font-size:15px;line-height:1.4}
+img[src$="p-dirge.webp"],img[src$="f-dirge.webp"]{background:radial-gradient(circle at 50% 35%,#93a8bd,#55697f)!important}.sc .nhac{margin:9px 8px 2px;font-size:14px}.sc h3{font-size:24px;margin:12px 0 4px}.sc p{margin:0 6px 10px;font-size:15px;line-height:1.4}
 .seq{display:flex;justify-content:center;gap:6px;background:#f7d8c4;border-radius:11px;padding:9px 6px}
 .seq span{flex:0 1 62px;font-size:13px;font-weight:800;line-height:1.2}.seq img{display:block;width:100%;max-width:48px;margin:0 auto 4px}
 #allbox{width:min(1060px,calc(100vw - 20px));height:min(900px,94dvh);overflow:auto;background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:0 18px 22px}
@@ -207,8 +207,8 @@ const CH={
  pins:{n:'Mona',c:'#ec6fa9',t:'Khó bị nhắm bắn',d:'Không thể bị chọn làm mục tiêu bắn nếu người bắn còn mục tiêu hợp lệ khác.'},
  lisa:{n:'Lisa',c:'#a855d8',t:'Khó bị đấm',d:'Em sinh đôi của Mona. Không thể bị chọn làm mục tiêu đấm nếu người đấm còn mục tiêu hợp lệ khác.'},
  barrow:{n:'Gamble',c:'#c98a4b',t:'Tích lũy bài trên tay',d:'Đầu mỗi vòng rút 7 lá thay vì 6.'},
- murk:{n:'Bill',c:'#8b7be0',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
- dirge:{n:'Dawn',c:'#8fa3a8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
+ murk:{n:'Bill',c:'#6fc264',t:'Bắn đẩy lùi',d:'Bắn trúng thì đẩy nạn nhân sang toa kề theo hướng bắn, nếu còn toa.'},
+ dirge:{n:'Dawn',c:'#eef2f8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
  garnet:{n:'Fiona',c:'#e2574c',t:'Cướp đồ trực tiếp',d:'Đấm trúng ai thì cướp ngẫu nhiên 1 món trong chiến lợi phẩm của người đó, thay vì làm món đồ rơi xuống sàn.'}};
 const ACT={move:'Di chuyển',climb:'Leo trèo',shoot:'Bắn',rob:'Cướp',punch:'Đấm',marshal:'Báo cảnh sát',bullet:'Đạn'};
 const LOOT={purse:'túi tiền',gem:'đá quý',box:'két sắt'};
