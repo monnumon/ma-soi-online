@@ -9,6 +9,16 @@ const CH={
  dirge:{n:'Dawn',c:'#eef2f8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
  garnet:{n:'Fiona',c:'#e2574c',t:'Cướp đồ trực tiếp',d:'Đấm trúng ai thì cướp ngẫu nhiên 1 món trong chiến lợi phẩm của người đó, thay vì làm món đồ rơi xuống sàn.'}};
 const ACT={move:'Di chuyển',climb:'Leo trèo',shoot:'Bắn',rob:'Cướp',punch:'Đấm',marshal:'Báo cảnh sát',bullet:'Đạn'};
+// nhiệm vụ riêng: [tên ngắn, số lần cần khi có n người chơi, mô tả]. Đủ số lần thì được thưởng NVT khi tổng kết
+const NVT=500,NV={
+ skye:['Gọi bắt',()=>2,'Dùng lá Báo cảnh sát khiến cảnh trưởng phát hiện người khác đủ {k} lần. Một lá phát hiện 2 người thì tính 2 lần.'],
+ pins:['Né đạn',n=>(n-2)*2,'Kích hoạt năng lực đủ {k} lần: kẻ bắn nhắm được Mona nhưng phải bắn người khác.'],
+ lisa:['Né đấm',n=>n-2,'Kích hoạt năng lực đủ {k} lần: kẻ đấm đứng cùng ô với Lisa nhưng phải đấm người khác.'],
+ barrow:['Giữ bài',()=>3,'Đủ {k} vòng đặt bài xong mà trên tay vẫn còn từ 3 lá hành động. Lá đạn và lá bị ném đồ không tính.'],
+ murk:['Bắn văng',()=>4,'Bắn và đẩy người khác văng sang toa kề đủ {k} lần. Bắn trúng mà không văng thì không tính.'],
+ dirge:['Bắn đạn',()=>6,'Bắn hết {k} viên đạn trong ván.'],
+ garnet:['Đấm cướp',()=>3,'Kích hoạt năng lực đủ {k} lần: đấm trúng và cướp được đồ.']};
+const nvK=(id,n)=>NV[id][1](n),nvD=(id,n)=>NV[id][2].replace('{k}',nvK(id,n));
 const LOOT={purse:'túi tiền',gem:'đá quý',box:'két sắt'};
 const TURN={N:'Thường',T:'Hầm tối',S:'Đảo chiều',D:'Tăng tốc'};
 const EV={
@@ -21,7 +31,8 @@ const EV={
 const ROUNDS=['NNTN','NTNS','NNTNN','DNT','NTDN','NNSN','NTTNN','NDS'];
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 class Game{
- constructor({ids,seed,ask,emit,cars,cash}){
+ constructor({ids,seed,ask,emit,cars,cash,quest}){
+  this.quest=!!quest&&ids.length>2; // bàn 2 người: Mona và Lisa không thể kích hoạt năng lực nên không có nhiệm vụ
   this.old=false; // true: luật Fiona (garnet) bản cũ (móc túi khi cướp), chỉ dùng để dựng lại ván lưu trước khi đổi luật
   this.old3=false; // true: Mona (pins) và Gamble (barrow) chưa hoán đổi kỹ năng (chỉ để dựng lại ván lưu cũ)
   this.r=mulberry(seed);this.ask=ask;this.emit=emit||(async()=>{});
@@ -36,7 +47,7 @@ class Game{
    for(let d=cash-sum();d;){const l=this.any(bags),k=Math.sign(d)*50;if(l.v+k>=50){l.v+=k;d-=k}}
   }
   this.total=this.left();
-  this.p=ids.map((id,i)=>({id,i,car:i%2,lvl:0,ammo:6,hits:0,loot:[{t:'purse',v:250}],hand:[],deck:[],own:['move','move','climb','climb','shoot','shoot','rob','rob','punch','marshal'],got:[]}));
+  this.p=ids.map((id,i)=>({id,i,car:i%2,lvl:0,ammo:6,hits:0,nv:0,loot:[{t:'purse',v:250}],hand:[],deck:[],own:['move','move','climb','climb','shoot','shoot','rob','rob','punch','marshal'],got:[]}));
   const ev=this.mix(['brake','rage','hook','riot','lone','calm']);
   this.rounds=this.mix(ROUNDS).slice(0,5).map((t,i)=>({t:[...t],e:ev[i]}));
  }
@@ -60,6 +71,7 @@ class Game{
     for(const i of ord)for(let k=0;k<(t==='D'?2:1);k++)await this.planOne(this.p[i],t,this.turn===0&&k===0);
    }
    this.phase='act';this.active=-1;this.turn=-1;await this.emit('phase',{});
+   for(const p of this.p)if(p.id==='barrow'&&p.hand.filter(c=>!c.startsWith('bullet')).length>=3)await this.tally(p);
    for(this.cur=0;this.cur<this.pile.length;this.cur++){
     const x=this.pile[this.cur];x.down=false;this.active=x.p;
     await this.emit('reveal',x);await this.doCard(this.p[x.p],x.c);
@@ -68,7 +80,7 @@ class Game{
   }
   this.round=4;this.phase='end';
   const top=Math.min(...this.p.map(p=>p.ammo));
-  this.result=this.p.map(p=>({p,loot:this.money(p),bonus:p.ammo===top&&top<6?1000:0})).map(x=>({...x,sum:x.loot+x.bonus})).sort((a,b)=>b.sum-a.sum||a.p.hits-b.p.hits);
+  this.result=this.p.map(p=>({p,loot:this.money(p),bonus:p.ammo===top&&top<6?1000:0,quest:this.quest&&p.nv>=nvK(p.id,this.p.length)?NVT:0})).map(x=>({...x,sum:x.loot+x.bonus+x.quest})).sort((a,b)=>b.sum-a.sum||a.p.hits-b.p.hits);
   await this.emit('end',{});return this.result;
  }
  async planOne(p,t,first){
@@ -83,9 +95,11 @@ class Game{
   this.pile.push({p:p.i,c:o.c,down});
   await this.emit('planned',{p,c:o.c,down});
  }
+ // thêm 1 lần vào nhiệm vụ của p
+ async tally(p){if(!this.quest||++p.nv!==nvK(p.id,this.p.length))return;await this.fx('quest',{p});await this.say('hoàn thành nhiệm vụ nhân vật',p)}
  fx(k,d){return this.emit('fx',{k,...d})}
  async hurt(p,from,quiet,src='marshal'){const b='bullet:'+(from?from.id:src);p.hits++;p.got.push(b);p.deck.unshift(b);await this.emit('hurt',{p,from,quiet})}
- async law(){for(const p of this.at(this.marshal,0)){p.lvl=1;await this.fx('law',{p});await this.hurt(p,null,true);await this.say('bị cảnh trưởng bắn và chạy lên nóc',p)}}
+ async law(by){for(const p of this.at(this.marshal,0)){p.lvl=1;await this.fx('law',{p});await this.hurt(p,null,true);await this.say('bị cảnh trưởng bắn và chạy lên nóc',p);if(by&&by!==p&&by.id==='skye')await this.tally(by)}}
  near(c){return[c-1,c+1].filter(x=>x>=0&&x<=this.last)}
  targets(p){
   let a=[];
@@ -110,8 +124,9 @@ class Game{
    const o=this.targets(p).map(q=>({q:q.i})),charm=this.charm;if(!o.length)return this.say('không có ai để bắn',p);
    const q=this.p[(await this.choose(p,'shoot',o)).q];p.ammo--;await this.fx('shoot',{p,q,charm});
    await this.hurt(q,p);await this.say('bắn trúng '+this.name(q),p);
+   if(p.id==='dirge')await this.tally(p);if(charm&&charm.id==='pins')await this.tally(charm);
    const d=Math.sign(q.car-p.car),to=q.car+d;
-   if(p.id==='murk'&&d&&to>=0&&to<=this.last){q.car=to;await this.fx('fling',{q});await this.say('bị đẩy lùi sang '+this.cn(to),q);await this.law()}
+   if(p.id==='murk'&&d&&to>=0&&to<=this.last){q.car=to;await this.fx('fling',{q});await this.say('bị đẩy lùi sang '+this.cn(to),q);await this.tally(p);await this.law()}
   }else if(c==='rob'){
    const o=this.robs(p);if(!o.length)return this.say('không có gì để cướp',p);
    const x=await this.choose(p,'rob',o);
@@ -128,10 +143,11 @@ class Game{
    else if(l.length){const t=(await this.choose(p,'drop',l)).t;const x=this.take(q.loot,t);this.loot[q.car][q.lvl].push(x);m=', rơi '+LOOT[t];await this.fx('punch',{p,q,l:x})}
    else await this.fx('punch',{p,q});
    q.car=(await this.choose(p,'push',this.near(q.car).map(car=>({car,lvl:q.lvl})))).car;await this.fx('fling',{q});
-   await this.say('đấm '+this.name(q)+' văng sang '+this.cn(q.car)+m,p);await this.law();
+   await this.say('đấm '+this.name(q)+' văng sang '+this.cn(q.car)+m,p);
+   if(dodge)await this.tally(dodge);if(p.id==='garnet'&&l.length)await this.tally(p);await this.law();
   }else if(c==='marshal'){
    this.marshal=(await this.choose(p,'marshal',this.near(this.marshal).map(car=>({car,lvl:0})))).car;await this.fx('lawmove',{});
-   await this.say('báo cảnh sát, cảnh trưởng đi sang '+this.cn(this.marshal),p);await this.law();
+   await this.say('báo cảnh sát, cảnh trưởng đi sang '+this.cn(this.marshal),p);await this.law(p);
   }
  }
  cn(c){return c===this.last?'đầu máy':'toa '+(c+1)}
@@ -177,4 +193,4 @@ function bot(g,p,type,opts){
  return 0;
 }
 
-module.exports = { Game, bot, CH, ACT };
+module.exports = { Game, bot, CH, ACT, NV, nvK };

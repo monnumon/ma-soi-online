@@ -29,7 +29,7 @@ let listT = null;
 const pushList = () => { if (!listT) listT = setTimeout(() => { listT = null; if (nsp) nsp.to('xem').emit('rooms', list()); }, 100); };
 
 class Room {
-  constructor(code) { this.code = code; this.m = []; this.cfg = { bots: 2, cars: 0, cash: 0, timer: true, sec: 45 }; this.g = null; this.playing = false; this.emptyAt = Date.now(); this.qid = 0; }
+  constructor(code) { this.code = code; this.m = []; this.cfg = { bots: 2, cars: 0, cash: 0, timer: true, sec: 45, quest: false }; this.g = null; this.playing = false; this.emptyAt = Date.now(); this.qid = 0; }
   get host() { return this.m.find(x => x.host); }
   total() { return this.m.length + this.bots(); }
   bots() { return Math.min(this.cfg.bots, IDS.length - this.m.length); }
@@ -45,7 +45,7 @@ class Room {
   send(m, ev, d) { if (m.sock) m.sock.emit(ev, d); }
   all(ev, d) { for (const m of this.m) this.send(m, ev, d); }
   lobby() {
-    const base = { code: this.code, max: IDS.length, playing: this.playing, why: this.why(), lan: lan()[0] || '', cfg: { bots: this.bots(), maxBots: IDS.length - this.m.length, cars: this.cars(), cash: this.cash(), timer: this.cfg.timer, sec: this.cfg.sec } };
+    const base = { code: this.code, max: IDS.length, playing: this.playing, why: this.why(), lan: lan()[0] || '', cfg: { bots: this.bots(), maxBots: IDS.length - this.m.length, cars: this.cars(), cash: this.cash(), timer: this.cfg.timer, sec: this.cfg.sec, quest: this.cfg.quest } };
     const list = this.m.map(x => ({ id: x.id, name: x.name, ch: x.ch, ready: x.ready, host: !!x.host, on: x.on, seat: x.seat }));
     for (const m of this.m) this.send(m, 'room', { ...base, players: list, you: m.id });
     pushList();
@@ -82,7 +82,7 @@ class Room {
     this.names = ids.map(c => this.m.find(x => x.ch === c)?.name || CH[c].n);
     this.m.forEach(x => { x.seat = ids.indexOf(x.ch); x.ready = false; x.miss = 0; x.atT = x.hear = Date.now(); });
     this.playing = true; this.seq = 0; this.q = null; this.lastE = null; this.deco = crypto.randomInt(1e6);
-    const me = this, g = this.g = new Game({ ids, seed: crypto.randomInt(2 ** 31), cars: this.cars(), cash: this.cash(), ask: (p, t, o) => me.ask(g, p, t, o), emit: (t, d) => me.emit(g, t, d) });
+    const me = this, g = this.g = new Game({ ids, seed: crypto.randomInt(2 ** 31), cars: this.cars(), cash: this.cash(), quest: this.cfg.quest, ask: (p, t, o) => me.ask(g, p, t, o), emit: (t, d) => me.emit(g, t, d) });
     g.name = p => this.names[p.i];
     let k = 0; for (const l of [...g.loot.flat(2), ...g.p.flatMap(p => p.loot)]) l.id = ++k;
     this.lobby();
@@ -96,12 +96,12 @@ class Room {
   view(g, v) {
     const own = (l, i) => i === v ? [l.id, l.t, l.v] : [l.id, l.t];
     return {
-      round: g.round, turn: g.turn, cur: g.cur, phase: g.phase, active: g.active, marshal: g.marshal, last: g.last, total: g.total,
+      round: g.round, turn: g.turn, cur: g.cur, phase: g.phase, active: g.active, marshal: g.marshal, last: g.last, total: g.total, quest: g.quest,
       rounds: g.rounds.slice(0, g.round + 1),
-      p: g.p.map(q => { const m = this.seat(q.i); return { id: q.id, i: q.i, n: this.names[q.i], bot: !m, off: !!m && !m.on, car: q.car, lvl: q.lvl, ammo: q.ammo, hits: q.hits, deck: q.deck.length, hand: q.i === v ? [...q.hand] : q.hand.length, loot: q.loot.map(l => own(l, q.i)) }; }),
+      p: g.p.map(q => { const m = this.seat(q.i); return { id: q.id, i: q.i, n: this.names[q.i], bot: !m, off: !!m && !m.on, car: q.car, lvl: q.lvl, ammo: q.ammo, hits: q.hits, nv: q.nv, deck: q.deck.length, hand: q.i === v ? [...q.hand] : q.hand.length, loot: q.loot.map(l => own(l, q.i)) }; }),
       loot: g.loot.map(c => c.map(l => l.map(x => [x.id, x.t]))),
       pile: g.pile.map(x => ({ p: x.p, down: x.down, c: x.down && x.p !== v ? null : x.c })),
-      ...(g.phase === 'end' && g.result ? { left: g.left(), result: g.result.map(r => ({ p: r.p.i, loot: r.loot, bonus: r.bonus, sum: r.sum })) } : {}),
+      ...(g.phase === 'end' && g.result ? { left: g.left(), result: g.result.map(r => ({ p: r.p.i, loot: r.loot, bonus: r.bonus, quest: r.quest, sum: r.sum })) } : {}),
     };
   }
   // đổi dữ liệu của luật thành dạng gửi được, bỏ phần bí mật
@@ -198,6 +198,7 @@ function connect(sock) {
     if ('cars' in d && n(d.cars, 2, 8) != null) c.cars = n(d.cars, 2, 8);
     if ('cash' in d && n(d.cash, 0, 30000) != null) c.cash = Math.round(n(d.cash, 2000, 30000) / 500) * 500;
     if ('timer' in d) c.timer = !!d.timer;
+    if ('quest' in d) c.quest = !!d.quest;
     if ('sec' in d && n(d.sec, 10, 180) != null) c.sec = n(d.sec, 10, 180);
     room.lobby();
   });

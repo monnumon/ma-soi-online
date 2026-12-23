@@ -36,7 +36,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 #lobby{padding-bottom:110px}.lhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:18px 0 4px}.lhead div{margin-right:auto}.lhead small{display:block;color:var(--soft)}#lcode{font:800 38px/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:6px;color:var(--hot)}#llink{color:var(--soft);overflow-wrap:anywhere;margin:4px 0 0;font-size:15px}
 @media(min-width:701px){#lobby .cfgbox{grid-template-columns:repeat(2,1fr)}}@media(min-width:1000px){#lobby .cfgbox{grid-template-columns:repeat(4,1fr)}}
 #lobby h2{font-size:22px;margin:22px 0 10px}#lplayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.lp{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;background:var(--panel);border-radius:13px;padding:9px;border:2px solid transparent}.lp.me{border-color:var(--teal)}.lp img,.lp i{width:54px;height:58px;object-fit:cover;border-radius:9px;background:var(--c,#64366f)}.lp i{display:grid;place-items:center;font:800 20px/1 inherit;font-family:inherit}.lp b{display:block}.lp small{display:block;font-size:14px;color:var(--soft)}.lp .ok{color:var(--teal);font-weight:700}.lp .bad{color:#ff9a8a;font-weight:700}
-.pick button:disabled{opacity:.5;cursor:default}.cfgbox input:disabled{cursor:default;filter:grayscale(.7)}.cf .tick{display:flex;align-items:center;gap:9px;cursor:pointer}.cf .tick input{grid-column:auto;width:22px;height:22px;flex:none}
+.pick button:disabled{opacity:.5;cursor:default}.cfgbox input:disabled{cursor:default;filter:grayscale(.7)}
 .lbar{position:fixed;left:0;right:0;bottom:0;background:#241030f2;border-top:2px solid var(--line);z-index:5}.lbar .wrap{display:flex;gap:14px;align-items:center;padding-block:12px}.lbar .btn{min-height:52px;font-size:18px;padding-inline:26px;flex:none}.lbar .btn:disabled{opacity:.5;cursor:default}.lbar p{margin:0}
 #toast,#lost{position:fixed;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 24px);padding:12px 20px;border-radius:12px;font-weight:700;text-align:center;box-shadow:0 8px 30px #000a}#toast{bottom:100px;background:#fff3ea;color:#2b1136}#lost{top:10px;background:#a62a55;color:#fff}
 #clock{position:relative;height:26px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:12px}#clock i{position:absolute;inset:0 auto 0 0;background:#2c8f86;transition:width .2s linear}#clock b{position:relative;display:block;text-align:center;font-size:14px;line-height:26px}#clock.hot i{background:#c2304e}
@@ -71,7 +71,8 @@ details li{margin:6px 0;max-width:75ch}
   <div id="cfg" class="cfgbox"><svg id="mini" class="minit" role="img" aria-label="Hình đoàn tàu theo số toa đã chọn"></svg>
    <div class="cf"><label for="foes">Số đối thủ bot</label><output id="foesO"></output><input type="range" id="foes" min="2" max="6" value="3"></div>
    <div class="cf"><label for="cars">Số toa</label><output id="carsO"></output><input type="range" id="cars" min="2" max="8" value="4"></div>
-   <div class="cf"><label for="cash">Tổng tiền trên tàu</label><output id="cashO"></output><input type="range" id="cash" step="500" min="2000" max="16000" value="6000"></div></div>
+   <div class="cf"><label for="cash">Tổng tiền trên tàu</label><output id="cashO"></output><input type="range" id="cash" step="500" min="2000" max="16000" value="6000"></div>
+   <div class="cf nvc"><label class="tick"><input type="checkbox" id="quest"> Nhiệm vụ nhân vật</label><p>Mỗi nhân vật có một nhiệm vụ riêng, làm xong được thưởng 500 $ khi tổng kết.</p></div></div>
   <div class="start"><button class="btn go" id="go">Lên tàu</button><button class="btn" id="resume" hidden>Chơi tiếp ván dở</button><button class="btn" id="all1">Xem thẻ kịch bản</button></div></div>
   <details open><summary>Luật chơi</summary><p style="margin:12px 0 6px;font-weight:800">Kí hiệu trên thẻ hành động</p><div class="key" id="key"></div><ul>
    <li><b>Mục tiêu:</b> sau 5 vòng, ai nhiều tiền nhất thắng. Túi tiền có giá trị khác nhau, đá quý thường đáng giá hơn túi tiền, két sắt ở đầu máy đáng giá gấp đôi đá quý. Người bắn nhiều đạn nhất được thưởng 1.000 $.</li>
@@ -82,6 +83,7 @@ details li{margin:6px 0;max-width:75ch}
    <li><b>Bắn:</b> trong toa bắn sang toa kề. Trên nóc bắn người gần nhất ở mỗi hướng. Người trúng nhận 1 lá đạn vô dụng vào bộ bài, trên lá có hình người đã bắn. Bị hành khách nổi loạn ném đồ cũng nhận 1 lá vô dụng.</li>
    <li><b>Đấm:</b> người cùng ô rơi 1 món đồ và văng sang toa kề, bạn chọn món rơi và hướng văng. <b>Cướp:</b> nhặt 1 món ở ô đang đứng.</li>
    <li><b>Báo cảnh sát:</b> gọi cảnh trưởng đi sang 1 toa kề. Ai đứng trong toa với ông ta sẽ trúng đạn và phải chạy lên nóc.</li>
+   <li><b>Nhiệm vụ nhân vật (tùy chọn):</b> bật ô này trước khi vào ván thì mỗi nhân vật có một nhiệm vụ riêng, ai làm xong được thưởng 500 $ khi tổng kết. Tiến độ của cả bàn hiện ở phần Băng cướp. Bàn 2 người không có nhiệm vụ.<ul id="nvl"></ul></li>
    <li><b>Chơi online:</b> 2 đến 7 người, kể cả bot. Nếu chủ phòng bật đếm giờ, hết giờ thì máy chọn thay lượt đó. Mất mạng thì máy đi thay, mở lại link phòng là chơi tiếp.</li>
    <li><b>Thẻ kịch bản:</b> đầu mỗi vòng lật 1 thẻ, cho biết vòng đó có những loại lượt nào và sự kiện gì ở cuối vòng. Xem giải thích từng kí hiệu ngay dưới đây.</li></ul>
    <div id="scx"><h3>Các loại lượt trên thẻ kịch bản</h3><p>Đọc hàng kí hiệu trên thẻ từ trái sang phải. Mỗi kí hiệu là một lượt đặt bài của cả bàn, một vòng có 3 đến 5 lượt.</p><div class="rv" data-tx></div>
@@ -98,7 +100,8 @@ details li{margin:6px 0;max-width:75ch}
    <div class="cf"><label for="lbots">Số bot thêm vào</label><output id="lbotsO"></output><input type="range" id="lbots" min="0" max="6"></div>
    <div class="cf"><label for="lcars">Số toa</label><output id="lcarsO"></output><input type="range" id="lcars" min="2" max="8"></div>
    <div class="cf"><label for="lcash">Tổng tiền trên tàu</label><output id="lcashO"></output><input type="range" id="lcash" step="500" min="2000" max="30000"></div>
-   <div class="cf"><label class="tick"><input type="checkbox" id="ltimer"> Đếm giờ mỗi lượt</label><output id="lsecO"></output><input type="range" id="lsec" min="10" max="180" step="5" aria-label="Số giây mỗi lượt"></div></div>
+   <div class="cf"><label class="tick"><input type="checkbox" id="ltimer"> Đếm giờ mỗi lượt</label><output id="lsecO"></output><input type="range" id="lsec" min="10" max="180" step="5" aria-label="Số giây mỗi lượt"></div>
+   <div class="cf nvc"><label class="tick"><input type="checkbox" id="lquest"> Nhiệm vụ nhân vật</label><p id="lquestn"></p></div></div>
  </div>
  <div class="lbar"><div class="wrap"><button class="btn go" id="lgo">Sẵn sàng</button><p id="lwhy" aria-live="polite"></p></div></div>
 </main>
@@ -110,6 +113,8 @@ details li{margin:6px 0;max-width:75ch}
 @media(max-width:700px){.cfgbox{grid-template-columns:1fr}}
 .minit{grid-column:1/-1;display:block;width:100%;height:clamp(64px,13vw,128px)}
 .cf{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}.cf label{font-weight:700}.cf output{font-weight:800;color:var(--hot);font-size:19px}.cf input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--hot);cursor:pointer}
+.cf .tick{display:flex;align-items:center;gap:9px;cursor:pointer}.cf .tick input{grid-column:auto;width:22px;height:22px;flex:none}.cf.nvc{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}.nvc p{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+#pick .nv,.pick .nv{margin-top:6px;color:var(--ink)}.nv b{color:var(--hot)}#nv{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:var(--panel);border-radius:13px;padding:10px 14px;margin-top:10px;font-size:15px}#nv p{margin:0}#nv[hidden]{display:none}#nv strong{font-size:18px;color:var(--hot)}#nv>i{grid-column:1/-1;height:8px;border-radius:9px;background:#2b1136;overflow:hidden}#nv>i:before{content:"";display:block;height:100%;width:var(--w);background:var(--hot);transition:width .4s}#nv.ok strong{color:var(--teal)}#nv.ok>i:before{background:var(--teal)}#who .ok{color:var(--teal);font-weight:700}#nvl{list-style:none;padding:0;margin:8px 0 0}
 #bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:10px}
 #bar h2{font-size:20px;margin-right:auto}
 #sum{position:absolute;right:12px;top:10px;padding:4px 13px;border-radius:99px;background:#2b1136cc;font-size:14px;font-weight:800;color:var(--hot)}@media(max-width:600px){#sum{right:auto;left:12px;top:44px}}
@@ -169,7 +174,7 @@ button.card:disabled{opacity:.72}button.card.dead:disabled{opacity:.92}
  <div class="wrap">
   <div id="over" hidden></div>
   <div id="clock" hidden><i></i><b></b></div><div id="say" aria-live="polite"></div><div id="opts"></div>
-  <div id="mine"><div class="sec" id="handt">Bài trên tay</div><div id="hand"></div></div>
+  <div id="nv" hidden></div><div id="mine"><div class="sec" id="handt">Bài trên tay</div><div id="hand"></div></div>
   <div class="sec">Chồng hành động chung</div><div id="pile"></div>
   <div class="sec">Băng cướp</div><div id="who"></div>
   <details><summary>Nhật ký</summary><ol id="log"></ol></details>
@@ -211,6 +216,16 @@ const CH={
  dirge:{n:'Dawn',c:'#eef2f8',t:'Bắn xuyên tầng',d:'Có thể bắn xuyên giữa trong toa và nóc của cùng một toa.'},
  garnet:{n:'Fiona',c:'#e2574c',t:'Cướp đồ trực tiếp',d:'Đấm trúng ai thì cướp ngẫu nhiên 1 món trong chiến lợi phẩm của người đó, thay vì làm món đồ rơi xuống sàn.'}};
 const ACT={move:'Di chuyển',climb:'Leo trèo',shoot:'Bắn',rob:'Cướp',punch:'Đấm',marshal:'Báo cảnh sát',bullet:'Đạn'};
+// nhiệm vụ riêng: [tên ngắn, số lần cần khi có n người chơi, mô tả]. Đủ số lần thì được thưởng NVT khi tổng kết
+const NVT=500,NV={
+ skye:['Gọi bắt',()=>2,'Dùng lá Báo cảnh sát khiến cảnh trưởng phát hiện người khác đủ {k} lần. Một lá phát hiện 2 người thì tính 2 lần.'],
+ pins:['Né đạn',n=>(n-2)*2,'Kích hoạt năng lực đủ {k} lần: kẻ bắn nhắm được Mona nhưng phải bắn người khác.'],
+ lisa:['Né đấm',n=>n-2,'Kích hoạt năng lực đủ {k} lần: kẻ đấm đứng cùng ô với Lisa nhưng phải đấm người khác.'],
+ barrow:['Giữ bài',()=>3,'Đủ {k} vòng đặt bài xong mà trên tay vẫn còn từ 3 lá hành động. Lá đạn và lá bị ném đồ không tính.'],
+ murk:['Bắn văng',()=>4,'Bắn và đẩy người khác văng sang toa kề đủ {k} lần. Bắn trúng mà không văng thì không tính.'],
+ dirge:['Bắn đạn',()=>6,'Bắn hết {k} viên đạn trong ván.'],
+ garnet:['Đấm cướp',()=>3,'Kích hoạt năng lực đủ {k} lần: đấm trúng và cướp được đồ.']};
+const nvK=(id,n)=>NV[id][1](n),nvD=(id,n)=>NV[id][2].replace('{k}',nvK(id,n));
 const LOOT={purse:'túi tiền',gem:'đá quý',box:'két sắt'};
 const TURN={N:'Thường',T:'Hầm tối',S:'Đảo chiều',D:'Tăng tốc'};
 const EV={
@@ -223,7 +238,8 @@ const EV={
 const ROUNDS=['NNTN','NTNS','NNTNN','DNT','NTDN','NNSN','NTTNN','NDS'];
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 class Game{
- constructor({ids,seed,ask,emit,cars,cash}){
+ constructor({ids,seed,ask,emit,cars,cash,quest}){
+  this.quest=!!quest&&ids.length>2; // bàn 2 người: Mona và Lisa không thể kích hoạt năng lực nên không có nhiệm vụ
   this.old=false; // true: luật Fiona (garnet) bản cũ (móc túi khi cướp), chỉ dùng để dựng lại ván lưu trước khi đổi luật
   this.old3=false; // true: Mona (pins) và Gamble (barrow) chưa hoán đổi kỹ năng (chỉ để dựng lại ván lưu cũ)
   this.r=mulberry(seed);this.ask=ask;this.emit=emit||(async()=>{});
@@ -238,7 +254,7 @@ class Game{
    for(let d=cash-sum();d;){const l=this.any(bags),k=Math.sign(d)*50;if(l.v+k>=50){l.v+=k;d-=k}}
   }
   this.total=this.left();
-  this.p=ids.map((id,i)=>({id,i,car:i%2,lvl:0,ammo:6,hits:0,loot:[{t:'purse',v:250}],hand:[],deck:[],own:['move','move','climb','climb','shoot','shoot','rob','rob','punch','marshal'],got:[]}));
+  this.p=ids.map((id,i)=>({id,i,car:i%2,lvl:0,ammo:6,hits:0,nv:0,loot:[{t:'purse',v:250}],hand:[],deck:[],own:['move','move','climb','climb','shoot','shoot','rob','rob','punch','marshal'],got:[]}));
   const ev=this.mix(['brake','rage','hook','riot','lone','calm']);
   this.rounds=this.mix(ROUNDS).slice(0,5).map((t,i)=>({t:[...t],e:ev[i]}));
  }
@@ -262,6 +278,7 @@ class Game{
     for(const i of ord)for(let k=0;k<(t==='D'?2:1);k++)await this.planOne(this.p[i],t,this.turn===0&&k===0);
    }
    this.phase='act';this.active=-1;this.turn=-1;await this.emit('phase',{});
+   for(const p of this.p)if(p.id==='barrow'&&p.hand.filter(c=>!c.startsWith('bullet')).length>=3)await this.tally(p);
    for(this.cur=0;this.cur<this.pile.length;this.cur++){
     const x=this.pile[this.cur];x.down=false;this.active=x.p;
     await this.emit('reveal',x);await this.doCard(this.p[x.p],x.c);
@@ -270,7 +287,7 @@ class Game{
   }
   this.round=4;this.phase='end';
   const top=Math.min(...this.p.map(p=>p.ammo));
-  this.result=this.p.map(p=>({p,loot:this.money(p),bonus:p.ammo===top&&top<6?1000:0})).map(x=>({...x,sum:x.loot+x.bonus})).sort((a,b)=>b.sum-a.sum||a.p.hits-b.p.hits);
+  this.result=this.p.map(p=>({p,loot:this.money(p),bonus:p.ammo===top&&top<6?1000:0,quest:this.quest&&p.nv>=nvK(p.id,this.p.length)?NVT:0})).map(x=>({...x,sum:x.loot+x.bonus+x.quest})).sort((a,b)=>b.sum-a.sum||a.p.hits-b.p.hits);
   await this.emit('end',{});return this.result;
  }
  async planOne(p,t,first){
@@ -285,9 +302,11 @@ class Game{
   this.pile.push({p:p.i,c:o.c,down});
   await this.emit('planned',{p,c:o.c,down});
  }
+ // thêm 1 lần vào nhiệm vụ của p
+ async tally(p){if(!this.quest||++p.nv!==nvK(p.id,this.p.length))return;await this.fx('quest',{p});await this.say('hoàn thành nhiệm vụ nhân vật',p)}
  fx(k,d){return this.emit('fx',{k,...d})}
  async hurt(p,from,quiet,src='marshal'){const b='bullet:'+(from?from.id:src);p.hits++;p.got.push(b);p.deck.unshift(b);await this.emit('hurt',{p,from,quiet})}
- async law(){for(const p of this.at(this.marshal,0)){p.lvl=1;await this.fx('law',{p});await this.hurt(p,null,true);await this.say('bị cảnh trưởng bắn và chạy lên nóc',p)}}
+ async law(by){for(const p of this.at(this.marshal,0)){p.lvl=1;await this.fx('law',{p});await this.hurt(p,null,true);await this.say('bị cảnh trưởng bắn và chạy lên nóc',p);if(by&&by!==p&&by.id==='skye')await this.tally(by)}}
  near(c){return[c-1,c+1].filter(x=>x>=0&&x<=this.last)}
  targets(p){
   let a=[];
@@ -312,8 +331,9 @@ class Game{
    const o=this.targets(p).map(q=>({q:q.i})),charm=this.charm;if(!o.length)return this.say('không có ai để bắn',p);
    const q=this.p[(await this.choose(p,'shoot',o)).q];p.ammo--;await this.fx('shoot',{p,q,charm});
    await this.hurt(q,p);await this.say('bắn trúng '+this.name(q),p);
+   if(p.id==='dirge')await this.tally(p);if(charm&&charm.id==='pins')await this.tally(charm);
    const d=Math.sign(q.car-p.car),to=q.car+d;
-   if(p.id==='murk'&&d&&to>=0&&to<=this.last){q.car=to;await this.fx('fling',{q});await this.say('bị đẩy lùi sang '+this.cn(to),q);await this.law()}
+   if(p.id==='murk'&&d&&to>=0&&to<=this.last){q.car=to;await this.fx('fling',{q});await this.say('bị đẩy lùi sang '+this.cn(to),q);await this.tally(p);await this.law()}
   }else if(c==='rob'){
    const o=this.robs(p);if(!o.length)return this.say('không có gì để cướp',p);
    const x=await this.choose(p,'rob',o);
@@ -330,10 +350,11 @@ class Game{
    else if(l.length){const t=(await this.choose(p,'drop',l)).t;const x=this.take(q.loot,t);this.loot[q.car][q.lvl].push(x);m=', rơi '+LOOT[t];await this.fx('punch',{p,q,l:x})}
    else await this.fx('punch',{p,q});
    q.car=(await this.choose(p,'push',this.near(q.car).map(car=>({car,lvl:q.lvl})))).car;await this.fx('fling',{q});
-   await this.say('đấm '+this.name(q)+' văng sang '+this.cn(q.car)+m,p);await this.law();
+   await this.say('đấm '+this.name(q)+' văng sang '+this.cn(q.car)+m,p);
+   if(dodge)await this.tally(dodge);if(p.id==='garnet'&&l.length)await this.tally(p);await this.law();
   }else if(c==='marshal'){
    this.marshal=(await this.choose(p,'marshal',this.near(this.marshal).map(car=>({car,lvl:0})))).car;await this.fx('lawmove',{});
-   await this.say('báo cảnh sát, cảnh trưởng đi sang '+this.cn(this.marshal),p);await this.law();
+   await this.say('báo cảnh sát, cảnh trưởng đi sang '+this.cn(this.marshal),p);await this.law(p);
   }
  }
  cn(c){return c===this.last?'đầu máy':'toa '+(c+1)}
@@ -453,7 +474,9 @@ $('all1').onclick=document.querySelector('[data-cards]').onclick=allCards;$('thi
 // ---- màn hình chọn ----
 let me='skye',G=null,run=0,save=null,wait=null;
 const KEY='cuop-tau-v1',put=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}},get=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
-function drawPick(){$('pick').innerHTML=Object.entries(CH).map(([id,c])=>`<button data-id="${id}" aria-pressed="${id===me}" style="--c:${c.c}">${full(id)}<span><h3>${c.n}</h3><b>${c.t}</b><p>${c.d}</p></span></button>`).join('')}
+const nvT=(id,n)=>`<p class="nv"><b>Nhiệm vụ:</b> ${nvD(id,n)}</p>`;
+$('nvl').innerHTML=Object.keys(CH).map(id=>`<li><b>${CH[id].n}:</b> ${NV[id][2].replace('đủ {k} lần',id==='pins'?'đủ số lần (4 người chơi: 4 lần, thêm hoặc bớt mỗi người thì thêm hoặc bớt 2)':id==='lisa'?'đủ số lần (4 người chơi: 2 lần, thêm hoặc bớt mỗi người thì thêm hoặc bớt 1)':'đủ {k} lần').replace('{k}',nvK(id,4))}</li>`).join('');
+function drawPick(){$('pick').innerHTML=Object.entries(CH).map(([id,c])=>`<button data-id="${id}" aria-pressed="${id===me}" style="--c:${c.c}">${full(id)}<span><h3>${c.n}</h3><b>${c.t}</b><p>${c.d}</p>${$('quest').checked?nvT(id,+$('foes').value+1):''}</span></button>`).join('')}
 drawPick();
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b){me=b.dataset.id;drawPick();$('pick').querySelector(`[data-id=${me}]`).focus()}};
 const vn=x=>x.toLocaleString('vi-VN'),usual=n=>Math.round((n*1250+1000)/500)*500;let ownCars=false,ownCash=false;
@@ -467,10 +490,10 @@ function drawCfg(){
  $('foesO').textContent=f;$('carsO').textContent=n+' toa';$('cashO').textContent=vn(v)+' $';
  drawTrain($('mini'),n,v);
 }
-$('foes').oninput=drawCfg;$('cars').oninput=()=>{ownCars=true;drawCfg()};$('cash').oninput=()=>{ownCash=true;drawCfg()};drawCfg();
+$('foes').oninput=()=>{drawCfg();if($('quest').checked)drawPick()};$('quest').onchange=drawPick;$('cars').oninput=()=>{ownCars=true;drawCfg()};$('cash').oninput=()=>{ownCash=true;drawCfg()};drawCfg();
 $('go').onclick=()=>{
  const o=Object.keys(CH).filter(x=>x!==me).sort(()=>Math.random()-.5).slice(0,Math.min(+$('foes').value,Object.keys(CH).length-1));
- start({ids:[me,...o].sort(()=>Math.random()-.5),me,seed:Math.random()*2**31|0,rec:[],v:3,sw:0,sw3:0,cars:+$('cars').value,cash:+$('cash').value});
+ start({ids:[me,...o].sort(()=>Math.random()-.5),me,seed:Math.random()*2**31|0,rec:[],v:3,sw:0,sw3:0,cars:+$('cars').value,cash:+$('cash').value,quest:$('quest').checked});
 };
 $('resume').onclick=()=>start(get());
 function home(){run++;for(const d of['cardbox','allbox'])if($(d).open)$(d).close();G=null;save=null;$('play').hidden=true;$('setup').hidden=false;const s=get();$('resume').hidden=!(s&&s.rec);scrollTo(0,0)}
@@ -483,7 +506,7 @@ let FAST=false;const SL=new Set,NOFF=()=>!!(save&&save.net)&&(FAST||document.hid
 async function start(s){
  const id=++run;if(!s.v){s.v=2;s.sw=s.rec.length}if(s.v<3){s.v=3;s.sw3=s.rec.length}save=s;put();let k=0;const live=()=>k>=s.rec.length;
  $('setup').hidden=true;$('play').hidden=false;$('over').hidden=true;$('mine').hidden=false;$('log').innerHTML='';$('opts').innerHTML='';scrollTo(0,0);
- G=new Game({ids:s.ids,seed:s.seed,cars:s.cars,cash:s.cash,
+ G=new Game({ids:s.ids,seed:s.seed,cars:s.cars,cash:s.cash,quest:s.quest,
   ask:async(p,type,opts,g)=>{
    if(id!==run)return never;
    if(p.id!==s.me)return bot(g,p,type,opts);
@@ -696,6 +719,7 @@ const FX={
  async hook({ps}){const h=add('',px({width:300,height:169}),'hook'),s=spots(),done=new Set;await tw(2.2,t=>{const X=W0+40-(W0+330)*t;h.style.transform=`translate(${X}px,22px)`;for(const p of ps){const a=AC[p.i];if(!done.has(p)&&X+58<a.x+16){done.add(p);a.set('hit');a.say('star',2);a.tx=null}if(done.has(p)&&a.x>s[p.i][0]){a.x=Math.max(s[p.i][0],Math.min(a.x,X+44));a.rot=-16}}});h.remove();for(const p of ps){const a=AC[p.i];a.rot=0;a.x=s[p.i][0];a.set('idle')}},
  async riot({ps}){PS.forEach(p=>p.fear=2);await Promise.all(ps.map(async(p,i)=>{const a=AC[p.i];await pause(i*.12);const near=PS.filter(q=>Math.abs(18+q.c*222+110-a.x)<130);for(let k=0;k<3;k++){const x0=near.length?near[k%near.length].e.offsetLeft+30:a.x+90,e=add('',px({width:19,height:19}),'th-'+['shoe','apple','book'][k]);tw(.5,t=>e.style.transform=`translate(${x0+(a.x-x0)*t-9}px,${a.y-48-Math.sin(t*3.14)*26}px) rotate(${t*500}deg)`).then(()=>e.remove());await pause(.14)}await react(a,'hit',1.4)}))},
  async rage({ps}){const m=AC.m;cam([{x:m.x,y:(FLOOR+ROOF)/2}],1.7);m.say('alert',1);for(const p of ps){const a=AC[p.i];m.dir=a.x>=m.x?1:-1;m.set('shoot');await pause(.42);scare(m.x,FLOOR);const z=react(a,'shot',1.1,a.x+a.dir*9);await fire(m.x+m.dir*22,m.y-40,a.x,ROOF-30);await z}m.set('idle');await pause(.3)},
+ async quest({p}){const a=AC[p.i];cam([a],2);hearts(a,5);a.say('Xong nhiệm vụ!',1.7);await pause(1.3)},
  async secret({p}){const a=AC[p.i],e=cardEl(1);await tw(.3,t=>e.style.transform=`translate(${a.x-7}px,${a.y-52-t*36}px) scale(${1+t})`);await pause(.45);await tw(.35,t=>{e.style.transform=`translate(${a.x-7}px,${a.y-88+t*62}px) scale(${2-t*.9}) rotateY(${t*180}deg)`;e.style.opacity=1-t*t});e.remove()},
  async fan({p}){const a=AC[p.i],C=Array.from({length:7},()=>cardEl(0));await tw(.55,t=>C.forEach((c,i)=>{const r=(i-3)*.27*t,R=20+50*t;c.style.transform=`translate(${a.x-7+Math.sin(r)*R}px,${a.y-28-Math.cos(r)*R}px) rotate(${r}rad) scale(${1+.15*t})`}));await pause(.8);await tw(.25,t=>C.forEach(c=>c.style.opacity=1-t));C.forEach(c=>c.remove())}
 };
@@ -734,17 +758,20 @@ function render(snap){
  // ô và người có thể chọn
  for(const k in AC){const a=AC[k],j=w&&(w.type==='shoot'||w.type==='punch')?w.opts.findIndex(o=>o.q===+k):-1;a.e.className='sp'+(j>=0?' can':+k===G.active?' toi':'');a.rg.className='rg'+(j>=0?' can':+k===G.active?' now':'');a.e.dataset.o=j>=0?j:''}
  $('hits').innerHTML=w&&w.type!=='plan'&&'car' in w.opts[0]?w.opts.map((o,i)=>`<button class="hit" data-o="${i}" aria-label="${label(w.type,o)}" style="position:absolute;left:${carL(o.car)+(o.car===G.last?14:8)}px;top:${o.lvl?122:248}px;width:204px;height:${o.lvl?92:96}px"></button>`).join(''):'';
+ // nhiệm vụ của mình
+ const m=G.p.find(isMe),qk=G.quest&&nvK(m.id,G.p.length),qo=m.nv>=qk;$('nv').hidden=!G.quest||G.phase==='end';
+ if(G.quest){$('nv').className=qo?'ok':'';$('nv').style.setProperty('--w',Math.min(1,m.nv/qk)*100+'%');$('nv').innerHTML=`<p class="nv"><b>Nhiệm vụ của bạn:</b> ${nvD(m.id,G.p.length)}</p><strong>${qo?'Xong, +500 $':m.nv+'/'+qk}</strong><i></i>`}
  // bài
- const m=G.p.find(isMe),plan=w&&w.type==='plan',c=CH[m.id].c;
+ const plan=w&&w.type==='plan',c=CH[m.id].c;
  $('handt').textContent=`Bài trên tay (còn ${m.deck.length} lá để rút)`;
  $('hand').innerHTML=G.phase==='plan'?m.hand.map((x,i)=>{const j=plan?w.opts.findIndex(o=>o.i===i):-1;if(x.startsWith('bullet')){const f=shooter(x);return`<button class="card dead" style="--c:${hue(f)}" disabled title="${f==='pass'?'Lá vô dụng, do hành khách nổi loạn ném đồ trúng bạn':'Lá đạn vô dụng, do '+who(f)+' bắn trúng bạn'}">${pic('c-'+f+'-bullet')}${sign(f==='pass'?'riot':'bullet')}<b>${f==='pass'?'Bị ném đồ':'Đạn: '+who(f)}</b></button>`}return`<button class="card" style="--c:${c}" ${j<0?'disabled':`data-o="${j}"`}>${face2(m.id,x)}<b>${ACT[x]}</b></button>`}).join('')+(plan&&w.opts.at(-1).k==='draw'?`<button class="card draw" data-o="${w.opts.length-1}">Rút thêm 3 lá</button>`:''):'<p style="color:var(--soft);margin:0">Đang thực hiện kế hoạch. Bài mới sẽ được chia ở vòng sau.</p>';
  $('pile').innerHTML=G.pile.map((x,i)=>{const own=isMe(G.p[x.p]),hid=x.down&&!own,t=nm(G.p[x.p])+': '+(hid?'lá úp':ACT[x.c]+(x.down?' (úp)':''));return`<span class="mini ${hid?'back':''} ${i<G.cur?'done':i===G.cur?'cur':''}" style="--c:${CH[G.p[x.p].id].c}${x.down&&own?';border-style:dashed':''}" role="img" aria-label="${t}" title="${t}">${hid?'':face2(G.p[x.p].id,x.c)}</span>`}).join('')||'<span style="color:var(--soft)">Chưa có lá nào.</span>';
- $('who').innerHTML=G.p.map(p=>{const k=t=>p.loot.filter(l=>l.t===t).length,l=['purse','gem','box'].filter(k).map(t=>k(t)+' '+LOOT[t]).join(', ')||'tay trắng';return`<div class="${p.i===G.active?'on':''}" style="--c:${CH[p.id].c}">${face(p.id)}<span><b>${full2(p)}</b><small>${isMe(p)?vn(G.money(p))+' $ · ':''}${l}</small><small>Còn ${p.ammo} đạn · trúng ${p.hits}</small></span></div>`}).join('');
+ $('who').innerHTML=G.p.map(p=>{const k=t=>p.loot.filter(l=>l.t===t).length,l=['purse','gem','box'].filter(k).map(t=>k(t)+' '+LOOT[t]).join(', ')||'tay trắng';return`<div class="${p.i===G.active?'on':''}" style="--c:${CH[p.id].c}">${face(p.id)}<span><b>${full2(p)}</b><small>${isMe(p)?vn(G.money(p))+' $ · ':''}${l}</small><small>Còn ${p.ammo} đạn · trúng ${p.hits}</small>${G.quest?(k=>`<small class="${p.nv>=k?'ok':''}" title="${nvD(p.id,G.p.length)}">Nhiệm vụ: ${p.nv>=k?'xong':p.nv+'/'+k}</small>`)(nvK(p.id,G.p.length)):''}</span></div>`}).join('');
 }
 function finish(){
  const r=G.result,win=isMe(r[0].p);if(!save.net)try{localStorage.removeItem(KEY)}catch{}
  $('say').textContent='';
- $('over').innerHTML=`<h2>${win?'Bạn thắng!':nm(r[0].p)+' thắng ván này'}</h2><ol>${r.map(x=>`<li style="--c:${CH[x.p.id].c}">${face(x.p.id)}<span><b>${nm(x.p)}</b>${x.p.n?' <small>('+(x.p.bot?'máy':CH[x.p.id].n)+')</small>':''}<br>Chiến lợi phẩm ${vn(x.loot)} $${x.bonus?' + thưởng xạ thủ 1.000 $':''}</span><strong>${vn(x.sum)} $</strong></li>`).join('')}</ol><p style="color:var(--soft)">Tổng tiền trên tàu lúc đầu là ${vn(G.total)} $, cuối ván còn sót lại ${vn(G.left())} $.</p><button class="btn go" id="again">${save.net?'Về phòng chờ':'Chơi ván mới'}</button>`;
+ $('over').innerHTML=`<h2>${win?'Bạn thắng!':nm(r[0].p)+' thắng ván này'}</h2><ol>${r.map(x=>`<li style="--c:${CH[x.p.id].c}">${face(x.p.id)}<span><b>${nm(x.p)}</b>${x.p.n?' <small>('+(x.p.bot?'máy':CH[x.p.id].n)+')</small>':''}<br>Chiến lợi phẩm ${vn(x.loot)} $${x.bonus?' + thưởng xạ thủ 1.000 $':''}${x.quest?' + nhiệm vụ 500 $':G.quest?`<br><small style="color:var(--soft)">Nhiệm vụ ${NV[x.p.id][0].toLowerCase()} mới được ${x.p.nv}/${nvK(x.p.id,G.p.length)}</small>`:''}</span><strong>${vn(x.sum)} $</strong></li>`).join('')}</ol><p style="color:var(--soft)">Tổng tiền trên tàu lúc đầu là ${vn(G.total)} $, cuối ván còn sót lại ${vn(G.left())} $.</p><button class="btn go" id="again">${save.net?'Về phòng chờ':'Chơi ván mới'}</button>`;
  $('over').hidden=false;$('mine').hidden=true;$('again').onclick=save.net?NET.back:home;$('over').scrollIntoView({block:'center',behavior:'smooth'});save=null;
 }
 const NET=(()=>{
@@ -764,7 +791,7 @@ class Mirror{
  left(){return this.l}
  item(x){let o=this.L.get(x[0]);if(!o)this.L.set(x[0],o={t:x[1],v:0});if(x[2]!=null)o.v=x[2];return o}
  apply(s){
-  for(const k of['round','turn','cur','phase','active','marshal','last','total','rounds','pile'])this[k]=s[k];
+  for(const k of['round','turn','cur','phase','active','marshal','last','total','rounds','pile','quest'])this[k]=s[k];
   this.rounds=s.rounds;this.loot=s.loot.map(c=>c.map(l=>l.map(x=>this.item(x))));
   s.p.forEach((q,i)=>{const o=this.p[i]||(this.p[i]={got:[]});Object.assign(o,q,{loot:q.loot.map(x=>this.item(x)),deck:Array(q.deck),hand:Array.isArray(q.hand)?q.hand:Array(q.hand).fill('')})});
   if(s.result){this.l=s.left;this.result=s.result.map(r=>({...r,p:this.p[r.p]}))}
@@ -813,12 +840,13 @@ $('rulebox').addEventListener('click',e=>{if(e.target===$('rulebox')||e.target.c
 
 // ---- phòng chờ ----
 function drawLobby(){
- if(!R)return;const m=R.players.find(x=>x.id===you),host=m.host,c=R.cfg,idle=!R.playing;
+ if(!R)return;const m=R.players.find(x=>x.id===you),host=m.host,c=R.cfg,idle=!R.playing,all=R.players.length+c.bots;
  $('lcode').textContent=R.code;$('llink').textContent=link();$('lcount').textContent=`${R.players.length}/${R.max}`;
  $('lplayers').innerHTML=R.players.map(p=>`<div class="lp ${p.id===you?'me':''}" style="--c:${CH[p.ch].c}">${face(p.ch)}<span><b>${p.name}${p.id===you?' (bạn)':''}</b><small>${CH[p.ch].n}</small><small class="${!p.on?'bad':p.host||p.ready?'ok':''}">${!p.on?'Mất mạng':p.host?'Chủ phòng':p.ready?'Đã sẵn sàng':'Chưa sẵn sàng'}</small></span>${host&&p.id!==you&&idle?`<button class="btn" data-kick="${p.id}" aria-label="Mời ${p.name} ra khỏi phòng">Mời ra</button>`:''}</div>`).join('')+(c.bots?`<div class="lp bot"><i>+${c.bots}</i><span><b>${c.bots} bot</b><small>Nhân vật ngẫu nhiên</small></span></div>`:'');
- $('lpick').innerHTML=Object.entries(CH).map(([id,h])=>{const o=R.players.find(x=>x.ch===id),mine=o&&o.id===you;return`<button data-id="${id}" aria-pressed="${!!mine}" ${o&&!mine?'disabled':''} style="--c:${h.c}">${full(id)}<span><h3>${h.n}</h3><b>${o&&!mine?o.name+' đã chọn':h.t}</b><p>${h.d}</p></span></button>`}).join('');
+ $('lpick').innerHTML=Object.entries(CH).map(([id,h])=>{const o=R.players.find(x=>x.ch===id),mine=o&&o.id===you;return`<button data-id="${id}" aria-pressed="${!!mine}" ${o&&!mine?'disabled':''} style="--c:${h.c}">${full(id)}<span><h3>${h.n}</h3><b>${o&&!mine?o.name+' đã chọn':h.t}</b><p>${h.d}</p>${c.quest&&all>2?nvT(id,all):''}</span></button>`}).join('');
  const set=(id,v,o,x={})=>{const e=$(id);Object.assign(e,x);if(document.activeElement!==e||!host||!idle)e.value=v;e.disabled=!host||!idle;if($(id+'O'))$(id+'O').textContent=o};
- set('lbots',c.bots,c.bots,{max:c.maxBots,min:0});set('lcars',c.cars,c.cars+' toa');set('lcash',c.cash,vn(c.cash)+' $',{min:c.cars*500+1000,max:c.cars*3500+2000});set('lsec',c.sec,c.timer?c.sec+' giây':'Tắt',{hidden:!c.timer});$('ltimer').checked=c.timer;$('ltimer').disabled=!host||!idle;
+ set('lbots',c.bots,c.bots,{max:c.maxBots,min:0});set('lcars',c.cars,c.cars+' toa');set('lcash',c.cash,vn(c.cash)+' $',{min:c.cars*500+1000,max:c.cars*3500+2000});set('lsec',c.sec,c.timer?c.sec+' giây':'Tắt',{hidden:!c.timer});$('ltimer').checked=c.timer;$('ltimer').disabled=!host||!idle;$('lquest').checked=c.quest;$('lquest').disabled=!host||!idle;
+ $('lquestn').textContent='Mỗi nhân vật có một nhiệm vụ riêng, làm xong được thưởng 500 $ khi tổng kết.'+(all<3?' Bàn 2 người không có nhiệm vụ, cần từ 3 người kể cả bot.':'');
  drawTrain($('lmini'),c.cars,c.cash);$('lnote').hidden=host;
  const b=$('lgo');b.textContent=host?'Bắt đầu ván':m.ready?'Bỏ sẵn sàng':'Sẵn sàng';b.className='btn '+(host||!m.ready?'go':'');b.disabled=host?!!R.why:!idle;
  $('lwhy').textContent=!idle?'Ván đang chơi. Bạn sẽ vào được ván sau.':host?R.why||'Mọi người đã sẵn sàng.':m.ready?'Đang chờ chủ phòng bắt đầu.':'Bấm Sẵn sàng khi bạn chọn xong nhân vật.';
@@ -829,7 +857,7 @@ $('lgo').onclick=()=>{const m=R.players.find(x=>x.id===you);if(m.host)sock.emit(
 $('lcopy').onclick=async()=>{try{await navigator.clipboard.writeText(link());toast('Đã chép link mời.')}catch{const g=getSelection();g.removeAllRanges();const a=document.createRange();a.selectNodeContents($('llink'));g.addRange(a);toast('Trình duyệt không cho chép tự động. Link đã được bôi đen, bạn chép giúp nhé.')}};
 $('lleave').onclick=()=>sock.emit('leave',{},()=>gone());
 let cfT=0,cfV={};const cfg=(k,id)=>{const f=()=>{cfV[k]=+$(id).value;clearTimeout(cfT);cfT=setTimeout(()=>{sock.emit('cfg',cfV);cfV={}},120)};$(id).oninput=f};
-$('ltimer').onchange=e=>sock.emit('cfg',{timer:e.target.checked});
+$('ltimer').onchange=e=>sock.emit('cfg',{timer:e.target.checked});$('lquest').onchange=e=>sock.emit('cfg',{quest:e.target.checked});
 cfg('bots','lbots');cfg('cars','lcars');cfg('cash','lcash');cfg('sec','lsec');
 
 // ---- trong ván ----
