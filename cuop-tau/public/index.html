@@ -221,7 +221,7 @@ const NVT=500,NV={
  skye:['Gọi bắt',()=>2,'Dùng lá Báo cảnh sát khiến cảnh trưởng phát hiện người khác đủ {k} lần. Một lá phát hiện 2 người thì tính 2 lần.'],
  pins:['Né đạn',n=>(n-2)*2,'Kích hoạt năng lực đủ {k} lần: kẻ bắn nhắm được Mona nhưng phải bắn người khác.'],
  lisa:['Né đấm',n=>n-2,'Kích hoạt năng lực đủ {k} lần: kẻ đấm đứng cùng ô với Lisa nhưng phải đấm người khác.'],
- barrow:['Giữ bài',()=>3,'Đủ {k} vòng đặt bài xong mà trên tay vẫn còn từ 3 lá hành động. Lá đạn và lá bị ném đồ không tính.'],
+ barrow:['Đủ bài',()=>3,'Đủ {k} vòng không rút thêm lá nào mà vẫn cướp được đồ bằng lá Cướp trong vòng đó.'],
  murk:['Bắn văng',()=>4,'Bắn và đẩy người khác văng sang toa kề đủ {k} lần. Bắn trúng mà không văng thì không tính.'],
  dirge:['Bắn đạn',()=>6,'Bắn hết {k} viên đạn trong ván.'],
  garnet:['Đấm cướp',()=>3,'Kích hoạt năng lực đủ {k} lần: đấm trúng và cướp được đồ.']};
@@ -270,7 +270,7 @@ class Game{
  async run(){
   for(this.round=0;this.round<5;this.round++){
    const R=this.rounds[this.round];this.pile=[];this.cur=-1;this.phase='plan';this.turn=0;
-   for(const p of this.p){p.deck=this.mix([...p.own,...p.got]);p.hand=[];p.plan={car:p.car,lvl:p.lvl,took:0};this.draw(p,p.id===(this.old3?'pins':'barrow')?7:6)}
+   for(const p of this.p){p.deck=this.mix([...p.own,...p.got]);p.hand=[];p.dr=0;p.plan={car:p.car,lvl:p.lvl,took:0};this.draw(p,p.id===(this.old3?'pins':'barrow')?7:6)}
    await this.emit('round',{});
    const n=this.p.length,fwd=[...Array(n)].map((_,i)=>(i+this.round)%n);
    for(this.turn=0;this.turn<R.t.length;this.turn++){
@@ -278,7 +278,6 @@ class Game{
     for(const i of ord)for(let k=0;k<(t==='D'?2:1);k++)await this.planOne(this.p[i],t,this.turn===0&&k===0);
    }
    this.phase='act';this.active=-1;this.turn=-1;await this.emit('phase',{});
-   for(const p of this.p)if(p.id==='barrow'&&p.hand.filter(c=>!c.startsWith('bullet')).length>=3)await this.tally(p);
    for(this.cur=0;this.cur<this.pile.length;this.cur++){
     const x=this.pile[this.cur];x.down=false;this.active=x.p;
     await this.emit('reveal',x);await this.doCard(this.p[x.p],x.c);
@@ -296,7 +295,7 @@ class Game{
   if(p.deck.length)opts.push({k:'draw'});
   if(!opts.length)return this.say('không còn bài để đặt',p);
   const o=await this.choose(p,'plan',opts);
-  if(o.k==='draw'){const h=p.hand.length;this.draw(p,3);return this.emit('drew',{p,got:p.hand.slice(h)})}
+  if(o.k==='draw'){const h=p.hand.length;p.dr=1;this.draw(p,3);return this.emit('drew',{p,got:p.hand.slice(h)})}
   p.hand.splice(o.i,1);
   const down=t==='T'||(first&&p.id==='skye');
   this.pile.push({p:p.i,c:o.c,down});
@@ -338,7 +337,7 @@ class Game{
    const o=this.robs(p);if(!o.length)return this.say('không có gì để cướp',p);
    const x=await this.choose(p,'rob',o);
    if('steal' in x){const q=this.p[x.steal];const l=this.take(q.loot,'purse');p.loot.push(l);await this.fx('steal',{p,q,l});await this.say('móc túi tiền của '+this.name(q),p)}
-   else{const l=this.take(this.loot[p.car][p.lvl],x.t);p.loot.push(l);await this.fx('rob',{p,l});await this.say('lấy được '+LOOT[x.t],p)}
+   else{const l=this.take(this.loot[p.car][p.lvl],x.t);p.loot.push(l);await this.fx('rob',{p,l});await this.say('lấy được '+LOOT[x.t],p);if(p.id==='barrow'&&!p.dr){p.dr=1;await this.tally(p)}}
   }else if(c==='punch'){
    let a=this.at(p.car,p.lvl,p),dodge=null; // Lisa chỉ bị đấm khi không còn ai khác cùng ô
    if(a.length>1&&a.some(q=>q.id==='lisa')){dodge=a.find(q=>q.id==='lisa');a=a.filter(q=>q!==dodge)}
