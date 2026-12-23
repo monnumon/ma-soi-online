@@ -212,7 +212,8 @@ function connect(sock) {
 
 module.exports = (app, io) => {
   const pub = path.join(__dirname, 'public');
-  app.use('/cuop-tau/img', express.static(path.join(pub, 'img'), { maxAge: '1d' }));
+  // hình có mã phiên bản (?v=...) thì trình duyệt giữ luôn, lần sau vào không phải tải lại
+  app.use('/cuop-tau/img', express.static(path.join(pub, 'img'), { maxAge: '1h', setHeaders: res => { if (res.req.query.v) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); } }));
   app.use('/cuop-tau', express.static(pub));
   nsp = io.of('/cuop-tau'); nsp.on('connection', connect);
 };
