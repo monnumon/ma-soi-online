@@ -329,7 +329,8 @@ function create(stage,opt){
 
   // ---------- chuột ----------
   const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
-  const pick=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);const h=ray.intersectObjects(cells.map(c=>c.g),true).find(h=>h.object.visible&&!h.object.isSprite);if(!h)return null;let o=h.object;while(o&&o.parent!==boardG)o=o.parent;return cells.find(c=>c.g===o)};
+  const pick=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);const hit=ray.intersectObjects(cells.map(c=>c.g),true).filter(h=>h.object.visible&&!h.object.isSprite).map(h=>{let o=h.object;while(o&&o.parent!==boardG)o=o.parent;return cells.find(c=>c.g===o)});
+    return hit.find(c=>c&&c.glow.visible)||hit[0]||null};   // đang chọn ô: nhà của ô không sáng đứng phía trước không cản cú bấm
   cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
   cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>7)return;const c=pick(e);if(c)opt.onCell(c.i)});
   let hov=0;cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'||performance.now()-hov<60)return;hov=performance.now();cv.style.cursor=btn.on&&onBtn(e)||pick(e)?'pointer':'grab'});

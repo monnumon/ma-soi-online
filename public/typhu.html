@@ -46,6 +46,7 @@ header h1{font-size:26px;color:var(--moon)}
 #order{position:absolute;right:10px;bottom:10px;z-index:24;background:rgba(10,14,36,.85);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;max-width:46%}#order .or{display:flex;align-items:center;flex-wrap:wrap;gap:4px}#order .ob{display:flex;flex-direction:column;align-items:center;width:46px;font-size:10.5px;color:#dfe3f5;opacity:.85}#order .ob span{max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#order img{width:34px;height:34px;border-radius:50%;background:#1b2350;border:3px solid var(--pc,#555);box-sizing:border-box}#order .ob.on{opacity:1;color:var(--moon);font-weight:800}#order .ob.on img{border-color:#ffe066;box-shadow:0 0 0 3px #ffd34a88,0 0 14px 4px #ffd34acc;animation:oglow 1.2s ease-in-out infinite alternate}#order .ob.out{opacity:.35;filter:grayscale(1)}#order .oa{color:var(--mut);font-size:12px}@keyframes oglow{from{box-shadow:0 0 0 2px #ffd34a66,0 0 8px 2px #ffd34a99}to{box-shadow:0 0 0 4px #ffd34aaa,0 0 18px 6px #ffd34add}}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:25;background:rgba(10,14,36,.85);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 16px;font-size:14px;max-width:80%;text-align:center;transition:opacity .5s;pointer-events:none}
 #toast.hide{opacity:0}
+#pkHint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:25;background:#23804b;color:#fff;border:2px solid #5dff9c;border-radius:14px;padding:7px 16px;font-size:15px;font-weight:700;line-height:1.3;max-width:80%;text-align:center;pointer-events:none}#pkHint[hidden]{display:none}#pkHint small{display:block;font-size:12.5px;font-weight:500;opacity:.92}#pkHint:not([hidden])~#toast,#pkHint:not([hidden])~#order{display:none}#stage:has(#pkHint:not([hidden])) #hudInfo{pointer-events:none}
 /* bàn cờ vẽ bằng ban3d.js; msg3: báo đang tải hoặc không mở được 3D */
 #g3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#g3:active{cursor:grabbing}
 #msg3{position:absolute;left:50%;top:42%;translate:-50% -50%;width:min(420px,86%);text-align:center;color:var(--mut)}#msg3[hidden]{display:none}#msg3 b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}#msg3 button{margin-top:10px}
@@ -53,7 +54,7 @@ header h1{font-size:26px;color:var(--moon)}
 #mid .go{position:absolute;left:50%;bottom:92px;translate:-50% 0;z-index:19;min-width:110px;border-radius:99px;background:#d42a1c;color:#fff;font:800 20px 'Baloo 2';opacity:0;pointer-events:none}#mid[hidden],#mid .go:disabled{display:none}#mid .go:focus-visible,#msg3:not([hidden])~#mid .go{opacity:1;pointer-events:auto}
 #cam3{position:absolute;right:10px;top:10px;z-index:22}#cam3[hidden]{display:none}
 #cam3 select{min-height:36px;padding:4px 10px;font-size:13px;border-radius:10px;color:var(--ink);background:#182044;border:1px solid rgba(255,255,255,.18);cursor:pointer}#cam3 select:hover{background:#26316a}
-@media(max-width:900px){#toast{left:8px;top:8px;transform:none;max-width:calc(100% - 125px);border-radius:12px;font-size:12px;padding:5px 10px;text-align:left}#cam3{right:8px;top:8px}#cam3 select{font-size:12px;padding:4px 6px}}
+@media(max-width:900px){#toast{left:8px;top:8px;transform:none;max-width:calc(100% - 125px);border-radius:12px;font-size:12px;padding:5px 10px;text-align:left}#pkHint{left:8px;top:8px;transform:none;max-width:calc(100% - 125px);font-size:13px;padding:5px 10px;text-align:left}#pkHint small{font-size:11.5px}#cam3{right:8px;top:8px}#cam3 select{font-size:12px;padding:4px 6px}}
 /* bảng lựa chọn (mua đất, chọn thẻ, bán nhà, kéo búa bao, ra tù): luôn nằm giữa bàn, xoay 1 vòng khi hiện. Cỡ do fitAsk() tính theo khung bàn cờ */
 #stage.kin #order{display:none}
 #hud:has(.askP){left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:visible}
@@ -192,7 +193,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
   <button id="lobbyBtn" hidden style="min-height:34px;padding:4px 12px">Sảnh chờ</button>
 </header>
 <div class="wrap">
-  <div id="stage"><div id="msg3">Đang tải bàn cờ…</div><div id="mid" hidden></div><div id="hud"><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="cam3" hidden><select id="camSel" aria-label="Góc camera" title="Góc camera"><option value="follow">🎥 Theo người chơi</option><option value="all">🎥 Toàn bàn</option><option value="top">🎥 Từ trên</option><option value="free">🎥 Tự do</option></select></div><div id="order" hidden></div><div id="ann" hidden></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
+  <div id="stage"><div id="msg3">Đang tải bàn cờ…</div><div id="mid" hidden></div><div id="hud"><div id="hudInfo"></div></div><div id="pkHint" hidden></div><div id="toast" class="hide"></div><div id="cam3" hidden><select id="camSel" aria-label="Góc camera" title="Góc camera"><option value="follow">🎥 Theo người chơi</option><option value="all">🎥 Toàn bàn</option><option value="top">🎥 Từ trên</option><option value="free">🎥 Tự do</option></select></div><div id="order" hidden></div><div id="ann" hidden></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
   <aside>
     <div class="aTop"><nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="cards">🃏 Thẻ của tôi</button><button data-tab="log">📜 Lịch sử</button></nav>
     <div class="pane card" id="pane-pl"><div id="plist"></div></div>
@@ -971,7 +972,7 @@ function pickPanel(){const K=S.pick,one=o=>{
     if(K.kind!=='cell')return esc(o.l);
     const c=CELLS[o.v],w=S.own[o.v],q=w&&S.players[w.o];
     return`${q?`<i style="background:${q.color}"></i>`:''}<span>${c.ic} ${esc(c.n)}<small>${q?`${w.o===NET.me?'của bạn':esc(q.name)}${c.t==='prop'?' · '+(w.lv===KS?'khách sạn':w.lv?w.lv+' tầng':'đất trống'):''} · ${c.r||'thuê '+fm(rentOf(o.v))}`:c.price?`chưa có chủ · giá ${fm(c.price)}`:`cách ${(o.v-S.players[K.pid].pos+N)%N} bước`}</small></span>`};
-  return askBox(esc(K.prompt),`${K.kind==='cell'?'<div class="mut askS">Chọn ở đây, hoặc bấm ô đang sáng trên bàn cờ.</div>':''}<div id="pickBox">${K.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${one(o)}</button>`).join('')}</div>`)}
+  return askBox(esc(K.prompt),`<div id="pickBox">${K.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${one(o)}</button>`).join('')}</div>`)}
 const ownsGroupAfter=(pid,i)=>groupCells(CELLS[i].g).every(j=>j===i||(S.own[j]&&S.own[j].o===pid));
 // ---------- thẻ Cơ hội / Khí vận dạng khung tranh, lật khi rút ----------
 let cardShown=null,cardT=null;
@@ -1030,6 +1031,8 @@ function render(left){
   $('roundChip').textContent=(NET.spec?'👁️ Đang xem · ':'')+(S.mode==='honloan'?'🔥 Hỗn loạn · ':'')+(S.phase==='over'?'Hết ván':`Vòng ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`);
   const pkCells=picking&&S.pick.kind==='cell'?S.pick.opts.map(x=>x.v):[];
   if(G3)draw3D(pkCells);
+  const onBoard=pkCells.length&&G3&&$('msg3').hidden;   // thẻ chọn ô: bấm thẳng trên bàn, chỉ mở bảng khi bàn 3D không dùng được
+  $('pkHint').hidden=!onBoard;if(onBoard)setHTML($('pkHint'),`${esc(S.pick.prompt)}<small>Bấm vào ô đang sáng trên bàn cờ</small>`);
   // khu giữa
   let h='',go=null;   // go: nút gieo đặt ở giữa bàn cờ
   if(S.phase==='rps'){if(S.card&&!S.card.wait)$('cardPop').hidden=true;const R=S.rps,inIt=R.alive.includes(NET.me),picked=R.done.includes(NET.me);
@@ -1051,7 +1054,7 @@ function render(left){
     else if(S.phase==='debt'){const d=S.players[S.debt.pid];
       if(d.id!==NET.me)h+=`<div class="mut">${esc(d.name)} thiếu ${fm(-d.money)}, đang chọn nhà đất để bán…</div>`;
       else h+=askBox(`💸 Bạn còn thiếu ${fm(-d.money)}`,`<div class="mut askS">Chọn nhà hoặc đất để bán, đúng giá đã mua.</div><div id="pickBox">${Object.keys(S.own).map(Number).filter(i=>S.own[i].o===d.id).map(i=>{const c=CELLS[i],o=S.own[i];return`<button data-a="sell" data-i="${i}"><span>${c.ic} ${esc(c.n)}<small>${o.lv===KS?'hạ khách sạn':o.lv?'bán 1 tầng':c.t==='co'?'bán công ty':c.t==='dock'?'bán nhà ga':'bán đất'} <b style="color:#1f7a43">+${fm(o.lv?lvPaid(i):c.price)}</b></small></span></button>`}).join('')}</div>`)}
-    else if(picking)h+=pickPanel();
+    else if(picking){if(!onBoard)h+=pickPanel()}
     else if(mine){
       if(S.phase==='roll'){go=['roll',p.jail?'tìm đôi':S.dbl?'tiếp':''];
         if(p.jail)h+=askBox('🔒 Bạn đang ở tù, chọn cách ra',`<div class="askRow"><button class="pri" data-a="roll">🎲 Gieo tìm đôi hoặc 1-6</button><button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>💵 Nộp ${fm(bailOf(me))} ra tù</button>${me.free?'<button data-a="pass">📜 Dùng thẻ ân xá</button>':''}</div>`)}
