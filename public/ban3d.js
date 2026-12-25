@@ -64,7 +64,7 @@ function flagMesh(color,ch){const key=color+ch;if(!flagTex[key]){const [x,t]=can
 // biển chữ; set(t) để đổi chữ
 function sign(t,w,h,bg,fg,fs){const [x,tx]=canvasTex(512,Math.round(512*h/w)),H=x.canvas.height,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,roughness:.6}));let cur=t;
   m.set=(s=cur)=>{cur=s;x.fillStyle=bg;x.fillRect(0,0,512,H);x.fillStyle=fg;let f=fs;x.font=`800 ${f}px "Baloo 2",sans-serif`;const tw=x.measureText(s).width;if(tw>480){f*=480/tw;x.font=`800 ${f}px "Baloo 2",sans-serif`}x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,H*.54);tx.needsUpdate=true};m.set();return m}
-const CO_COL={tima:'#d8374a',fbt:'#f0802c',vngi:'#2f6fe0',vietteo:'#159a78'};
+const CO_COL={grab:'#00a84a',fbt:'#f0802c',vngi:'#2f6fe0',vietteo:'#159a78'};
 
 // ---------- đồ trang trí trên ô ----------
 const P={
