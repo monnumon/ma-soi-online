@@ -10,6 +10,7 @@ const MIN_PLAYERS = +process.env.MIN_PLAYERS || 5;
 const GAMES = { masoi: { min: MIN_PLAYERS, max: 10 }, typhu: { min: +process.env.MIN_TYPHU || 2, max: 8 } };
 const gameOf = g => 'typhu';   // bản chỉ có Cờ Tỷ Phú
 const app = express();
+app.use(require('./nen')(path.join(__dirname, 'public')));   // nén trang và mã nguồn cho nhẹ
 app.get(['/', '/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get(['/typhu', '/typhu/room/:code'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'typhu.html')));

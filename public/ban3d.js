@@ -21,12 +21,17 @@ class Kit{
     g.applyMatrix4(M4.compose(V(...p),Q4.setFromEuler(E3.set(...r)),V(...s)));
     const n=g.attributes.position.count,a=new Float32Array(n*3);col.set(color);for(let i=0;i<n;i++)col.toArray(a,i*3);
     g.setAttribute('color',new THREE.BufferAttribute(a,3));(this.b[mat]??=[]).push(g);return this}
-  box(w,h,d,c,x,y,z,o={}){return this.add(o.r?new THREE.RoundedBoxGeometry(w,h,d,2,o.r):new THREE.BoxGeometry(w,h,d),c,[x,y,z],o.rot,o.s,o.mat)}
-  ball(r,c,p,s,mat='gloss'){return this.add(new THREE.SphereGeometry(r,20,14),c,p,[0,0,0],s,mat)}
+  box(w,h,d,c,x,y,z,o={}){return this.add(o.r?new THREE.RoundedBoxGeometry(w,h,d,o.r<.05?1:2,o.r):new THREE.BoxGeometry(w,h,d),c,[x,y,z],o.rot,o.s,o.mat)}
+  ball(r,c,p,s,mat='gloss'){return this.add(new THREE.SphereGeometry(r,...r<.04?[8,6]:r<.1?[14,10]:[20,14]),c,p,[0,0,0],s,mat)}
   tube(r1,r2,h,c,p,rot,mat,seg=20){return this.add(new THREE.CylinderGeometry(r1,r2,h,seg),c,p,rot,undefined,mat)}
   geos(){return Object.entries(this.b).map(([k,l])=>[k,THREE.mergeGeometries(l)])}
 }
 const meshes=geos=>{const g=new THREE.Group();for(const [k,geo] of geos){const m=new THREE.Mesh(geo,MAT[k]);m.castShadow=k!=='lit';m.receiveShadow=true;g.add(m)}return g};
+// gộp các lưới con cùng chất liệu thành một để giảm số lần vẽ; bỏ qua lưới có ảnh riêng (chữ, cờ)
+const nameOf=new Map(Object.entries(MAT).map(([k,m])=>[m,k]));
+function mergeInto(list,root){const by={};root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  for(const o of list){const k=nameOf.get(o.material),g=o.geometry.clone();for(const a of Object.keys(g.attributes))if(!['position','normal','color'].includes(a))g.deleteAttribute(a);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));(by[k]??=[]).push(g)}
+  return Object.entries(by).map(([k,l])=>[k,THREE.mergeGeometries(l)])}
 const cache={},kit=(key,fn)=>meshes(cache[key]??=(()=>{const k=new Kit();fn(k);return k.geos()})());
 // mái nhà / trán mái: khối lăng trụ tam giác, đỉnh chạy dọc trục x
 function prism(w,h,d){const s=new THREE.Shape([new THREE.Vector2(-d/2,0),new THREE.Vector2(d/2,0),new THREE.Vector2(0,h)]);const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(PI/2);return g}
@@ -48,11 +53,13 @@ const hotelKit=c=>kit('hotel'+c,k=>{const h=1.5;
   k.box(.66,.06,.5,c,0,1.75,0,{r:.02}).box(.4,.16,.3,shade(c,.7),0,1.85,0,{r:.015}).box(.46,.04,.36,c,0,1.94,0,{r:.015}).tube(.008,.014,.34,'#d8dcec',[0,2.12,0]).ball(.03,'#ff4040',[0,2.3,0],[1,1,1],'lit');
   for(const z of [1,-1]){k.box(.22,.15,.02,'#3a2a55',0,.08,.282*z).box(.18,.12,.02,'#ffe9a0',0,.075,.287*z,{mat:'lit'}).box(.34,.025,.14,'#ffd34a',0,.18,.33*z,{mat:'gold'});for(const x of [-.14,.14])k.tube(.012,.012,.17,'#ffd34a',[x,.085,.38*z],[0,0,0],'gold',10);
     for(const x of [-.3,.3])k.ball(.055,'#3fae5e',[x,.05,.31*z],[1,1.2,1],'m')}});
-const poleKit=()=>kit('pole',k=>k.tube(.02,.024,.86,'#f3f4ff',[0,.43,0],undefined,'gloss',12).ball(.04,'#ffd34a',[0,.88,0],[1,1,1],'gold').tube(.09,.11,.04,'#cfd4e8',[0,.02,0]));
-const canvasTex=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return[c.getContext('2d'),t]};
+const poleKit=()=>kit('pole',k=>k.tube(.02,.024,.86,'#f3f4ff',[0,.43,0],undefined,'gloss',10).ball(.04,'#ffd34a',[0,.88,0]).tube(.09,.11,.04,'#cfd4e8',[0,.02,0],undefined,'gloss'));
+const canvasTex=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return[c.getContext('2d'),t]};
+// lấy bản ảnh nét hơn một bậc khi thu nhỏ, để chữ trên ô không bị nhòe
+const sharp=m=>{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','diffuseColor *= texture2D( map, vMapUv, -0.9 );')};m.customProgramCacheKey=()=>'net';return m};
 const flagTex={};
 function flagMesh(color,ch){const key=color+ch;if(!flagTex[key]){const [x,t]=canvasTex(96,64);x.fillStyle=color;x.fillRect(0,0,96,64);x.fillStyle='rgba(255,255,255,.94)';x.beginPath();x.arc(48,32,18,0,7);x.fill();x.fillStyle=color;x.font='800 28px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,48,35);flagTex[key]=t}
-  const g=new THREE.PlaneGeometry(.5,.32,10,3);g.translate(.25,0,0);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:flagTex[key],side:THREE.DoubleSide,roughness:.7}));m.castShadow=true;m.position.set(.02,.69,0);m.userData.x=[...g.attributes.position.array];return m}
+  const g=new THREE.PlaneGeometry(.5,.32,10,3);g.translate(.25,0,0);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:flagTex[key],side:THREE.DoubleSide,roughness:.7}));m.position.set(.02,.69,0);m.userData.x=[...g.attributes.position.array];return m}
 // biển chữ; set(t) để đổi chữ
 function sign(t,w,h,bg,fg,fs){const [x,tx]=canvasTex(512,Math.round(512*h/w)),H=x.canvas.height,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,roughness:.6}));let cur=t;
   m.set=(s=cur)=>{cur=s;x.fillStyle=bg;x.fillRect(0,0,512,H);x.fillStyle=fg;let f=fs;x.font=`800 ${f}px "Baloo 2",sans-serif`;const tw=x.measureText(s).width;if(tw>480){f*=480/tw;x.font=`800 ${f}px "Baloo 2",sans-serif`}x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,H*.54);tx.needsUpdate=true};m.set();return m}
@@ -118,7 +125,8 @@ const dieKit=()=>kit('die',k=>{k.box(DS,DS,DS,'#fffdf6',0,0,0,{r:.09,mat:'gloss'
 function create(stage,opt){
   let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return null}
   const cv=R.domElement;cv.id='g3';cv.setAttribute('aria-label','Bàn cờ 3D: kéo để xoay, cuộn để phóng to');stage.prepend(cv);
-  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;let shade2=3;   // số hình tới cần vẽ lại bóng
+  R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#0e1328');scene.fog=new THREE.Fog('#0e1328',50,100);
   {const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;pm.dispose()}
   scene.add(new THREE.HemisphereLight('#dfe8ff','#3b2f55',.9));
@@ -162,23 +170,25 @@ function create(stage,opt){
   // ---------- các ô ----------
   const TOP=.13;let cells=[],boardG=null,frame=null,half=6,quad=0,key='',floaters=[],siren=null,flags=[],fresh=true;
   function setBoard(list,k){if(k===key)return;key=k;fresh=true;floaters=[];flags=[];siren=null;clearTokens();
-    if(boardG){scene.remove(boardG);cells.forEach(c=>{c.tex.dispose();c.top.material.dispose();c.top.geometry.dispose()})}
+    if(boardG){scene.remove(boardG);boardG.children[boardG.children.length-1].children.forEach(m=>m.geometry.dispose());cells.forEach(c=>{c.tex.dispose();c.top.material.dispose();c.top.geometry.dispose()})}
     boardG=new THREE.Group();scene.add(boardG);const n=list.length,L=n/4;half=(L-1)/2+1.5;
     if(frame)scene.remove(frame);const W=half*2;frame=kit('frame'+L,q=>q.box(W+1.1,.56,W+1.1,'#7a4a26',0,-.33,0,{r:.16}).box(W+.5,.06,W+.5,'#e9b949',0,-.04,0,{mat:'gold',r:.03}).box(W+.3,.06,W+.3,'#4b2c14',0,-.02,0));scene.add(frame);
     felt.scale.setScalar(W-3);const s=half*1.72;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:2,far:40});sun.shadow.camera.updateProjectionMatrix();
-    cells=list.map((d,i)=>{const s=Math.floor(i/L),j=i%L,g=new THREE.Group(),c={i,d,s,g,corner:j===0,st:''};
+    const fixed=[];cells=list.map((d,i)=>{const s=Math.floor(i/L),j=i%L,g=new THREE.Group(),c={i,d,s,g,corner:j===0,st:''};
       g.position.copy(V(j?half-1-j:half-.75,0,half-.75).applyAxisAngle(Y,-s*PI/2));g.rotation.y=-s*PI/2;boardG.add(g);
       const w=c.corner?1.5:1;[c.x,c.tex]=canvasTex(c.corner?384:256,384);
-      const base=new THREE.Mesh(baseGeo[+c.corner]??=new THREE.RoundedBoxGeometry(w-.035,.12,1.465,2,.03),baseMat);base.position.y=.06;base.castShadow=base.receiveShadow=true;
-      const top=new THREE.Mesh(new THREE.PlaneGeometry(w-.07,1.43),new THREE.MeshStandardMaterial({map:c.tex,roughness:.62,envMapIntensity:.7}));top.rotation.x=-PI/2;top.position.y=TOP-.006;top.receiveShadow=true;c.top=top;
+      const base=kit('de'+c.corner,q=>q.box(w-.035,.12,1.465,'#e9dfc6',0,.06,0,{r:.03}));fixed.push(...base.children);
+      const top=new THREE.Mesh(new THREE.PlaneGeometry(w-.07,1.43),sharp(new THREE.MeshStandardMaterial({map:c.tex,roughness:.8,envMapIntensity:.6})));top.rotation.x=-PI/2;top.position.y=TOP-.006;top.receiveShadow=true;c.top=top;
       const fx=new THREE.Group();fx.position.set(0,TOP,0);c.fx=fx;
       // khung sáng khi được chọn làm mục tiêu
       const glow=new THREE.Mesh(glowGeo[+c.corner]??=ringBox(w-.02,1.47,.13),new THREE.MeshBasicMaterial({color:'#5dff9c',transparent:true,opacity:.9,depthWrite:false}));glow.position.y=TOP+.02;glow.visible=false;c.glow=glow;const arrow=new THREE.Mesh(arrowGeo,arrowMat);c.arrow=arrow;glow.add(arrow);
-      g.add(base,top,fx,glow);c.bld=new THREE.Group();c.bld.position.set(0,TOP-.01,-.48);g.add(c.bld);decor(c);paint(c);return c});
+      g.add(base,top,fx,glow);c.bld=new THREE.Group();c.bld.position.set(0,TOP-.01,-.48);g.add(c.bld);decor(c,fixed);paint(c);return c});
+    // đế 40 ô và đồ trang trí đứng yên: gộp thành vài lưới
+    {const g=meshes(mergeInto(fixed,boardG)),ps=new Set(fixed.map(m=>m.parent));for(const p of ps)p.removeFromParent();boardG.add(g)}shade2=3;
     fit(true)}
-  const arrowGeo=new THREE.ConeGeometry(.2,.42,4).rotateX(PI),arrowMat=new THREE.MeshBasicMaterial({color:'#5dff9c'}),baseGeo=[],glowGeo=[],baseMat=new THREE.MeshStandardMaterial({color:'#e9dfc6',roughness:.7});
+  const arrowGeo=new THREE.ConeGeometry(.2,.42,4).rotateX(PI),arrowMat=new THREE.MeshBasicMaterial({color:'#5dff9c'}),glowGeo=[];
   function ringBox(w,h,t){const s=new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.closePath();const i=new THREE.Shape();const a=w/2-t,b=h/2-t;i.moveTo(-a,-b);i.lineTo(-a,b);i.lineTo(a,b);i.lineTo(a,-b);i.closePath();s.holes.push(i);const g=new THREE.ShapeGeometry(s);g.rotateX(-PI/2);return g}
-  function decor(c){const t=c.d.t,put=(m,x,y,z,r=0,s=1)=>{m.position.set(x,TOP+y,z);m.rotation.y=r;m.scale.setScalar(s);c.g.add(m);return m},p=n=>kit('p_'+n,P[n]);
+  function decor(c,fixed){const t=c.d.t,put=(m,x,y,z,r=0,s=1)=>{if(m.isGroup&&t!=='chance'&&t!=='chest')fixed.push(...m.children);m.position.set(x,TOP+y,z);m.rotation.y=r;m.scale.setScalar(s);c.g.add(m);return m},p=n=>kit('p_'+n,P[n]);
     if(t==='dock')put(p('dock'),0,0,-.48);
     else if(t==='chance'||t==='chest')floaters.push(put(p(t),0,.08,-.48));
     else if(t==='tax')put(p(c.d.lux?'taxlux':'tax'),0,0,-.48);
@@ -193,11 +203,14 @@ function create(stage,opt){
     if(c.own){x.strokeStyle=c.own;x.lineWidth=16;x.strokeRect(8,8,W-16,H-16)}
     // chữ nằm trong hình vuông phía mép ngoài và luôn quay về phía người xem
     x.translate(W/2,c.corner?H/2:256);x.rotate((quad-c.s)*PI/2);x.fillStyle=dark?'#fff':'#231c33';x.textAlign='center';x.textBaseline='middle';
-    const name=d.park?'Bãi đỗ xe':d.n,words=name.split(' '),pr=d.price?fm(d.price):d.rt?'-'+(d.lux?'1.000':d.rt*100+'% TS'):'';let lines=[name],fs=46;x.font=`800 ${fs}px "Baloo 2",sans-serif`;
-    if(x.measureText(name).width>208&&words.length>1){let best=1e9;for(let k=1;k<words.length;k++){const a=words.slice(0,k).join(' '),b=words.slice(k).join(' '),m=Math.max(x.measureText(a).width,x.measureText(b).width);if(m<best){best=m;lines=[a,b]}}}
-    fs=Math.min(c.corner?58:50,fs*212/Math.max(...lines.map(l=>x.measureText(l).width)));x.font=`800 ${fs}px "Baloo 2",sans-serif`;
-    const lh=fs*.92,h=lines.length*lh+(pr?38:0);let y=-h/2+lh/2+4+(c.corner?84:0);for(const l of lines){x.fillText(l,0,y);y+=lh}
-    if(pr){x.font='800 40px "Baloo 2",sans-serif';x.fillStyle='#7a5a2a';x.fillText(pr,0,y+2)}
+    const name=d.park?'Bãi đỗ xe':d.n,words=name.split(' '),pr=d.price?fm(d.price):d.rt?'-'+(d.lux?'1.000':d.rt*100+'% TS'):'',F=n=>`800 ${n}px "Baloo 2",sans-serif`;
+    // thử 1 dòng và mọi cách ngắt 2 dòng, lấy cách cho chữ to nhất vừa ô
+    const mw=c.corner?300:238,mh=(c.corner?90:252)-(pr?50:0);let best=null;x.font=F(100);
+    for(let k=c.corner?words.length:1;k<=words.length;k++){const l=k===words.length?[name]:[words.slice(0,k).join(' '),words.slice(k).join(' ')],n=Math.min(74,100*mw/Math.max(...l.map(t=>x.measureText(t).width)),mh/(l.length*1.0));if(!best||n>best.n+(l.length>best.l.length?4:0))best={n,l}}
+    const fs=best.n,lh=fs*1.0,h=best.l.length*lh+(pr?48:0);let y=-h/2+lh/2+4+(c.corner?92:0);x.lineJoin='round';
+    const put=(t,n,col,yy)=>{x.font=F(n);x.fillStyle=x.strokeStyle=col;x.lineWidth=n*.02;x.strokeText(t,0,yy);x.fillText(t,0,yy)};
+    for(const l of best.l){put(l,fs,dark?'#fff':'#0d0a18',y);y+=lh}
+    if(pr)put(pr,Math.min(54,54*mw/(x.font=F(54),x.measureText(pr).width)),'#8a2f08',y-lh/2+30);
     c.tex.needsUpdate=true}
   // dựng lại công trình trên ô; phần mới mọc lên từ dưới
   function build(c,o,grow){flags=flags.filter(f=>f.userData.c!==c);c.bld.clear();if(!o)return;const t=c.d.t,g=new THREE.Group();c.bld.add(g);
@@ -206,7 +219,9 @@ function create(stage,opt){
     if(o.lv===4){const h=hotelKit(o.color);g.add(h);if(grow)anim(1.1,t=>h.scale.set(lerp(.7,1,back(t)),Math.max(.01,out(t)),lerp(.7,1,back(t))));return}
     const fl=[];for(let f=0;f<o.lv;f++){const m=floorKit(o.color,f===0);g.add(m);fl.push(m)}const roof=roofKit(o.color);g.add(roof);
     const lay=e=>{let y=0;fl.forEach((m,f)=>{const s=f===o.lv-1?e:1;m.position.y=y;m.scale.y=Math.max(.01,s);y+=FH*s});roof.position.y=y+(1-Math.min(1,e))*.35};lay(1);
-    if(grow)anim(.75,t=>lay(back(t)))}
+    const done=()=>{if(g.parent!==c.bld)return;g.clear();g.add(meshes(cache['nha'+o.color+o.lv]))};
+    if(!cache['nha'+o.color+o.lv]){const l=[];g.traverse(m=>m.isMesh&&l.push(m));cache['nha'+o.color+o.lv]=mergeInto(l,g)}
+    if(grow)anim(.75,t=>lay(back(t))).then(done);else done()}
   // biểu tượng hiệu ứng (mắm tôm, rào đường, môi giới) lơ lửng trên ô
   function setFx(c,t){if(c.fxs===t)return;c.fxs=t;c.fx.clear();if(!t)return;const [x,tx]=canvasTex(256,128);x.font='84px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.92)';const w=Math.min(250,x.measureText(t).width+36);x.beginPath();x.roundRect(128-w/2,8,w,112,30);x.fill();x.fillStyle='#231c33';x.fillText(t,128,68);
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false}));s.renderOrder=5;s.scale.set(1.1,.55,1);s.position.set(0,c.lv===4?2.6:1.5,.1);c.fx.add(s)}
@@ -226,7 +241,7 @@ function create(stage,opt){
   async function run(t){if(t.busy)return;t.busy=true;t.set=null;while(t.path.length&&toks.includes(t)){const st=t.path.shift(),a=t.g.position.clone(),s0=t.g.scale.x,c=cells[st.pos];if(!c)break;t.pos=st.pos;t.jail=st.jail;t.busy=false;const S=st.hop&&t.path.length?{p:c.g.localToWorld(V(c.corner?.1:0,TOP,c.corner?.3:.26)),s:.72}:spot(t);t.busy=true;
       if(S.p.distanceTo(a)>.05)t.yaw=Math.atan2(S.p.x-a.x,S.p.z-a.z);const hi=st.hop?.36:clamp(S.p.distanceTo(a)*.32,.6,3.2);
       await anim(st.hop?Math.max(.075,.15-.02*t.path.length):.75,e=>{t.g.position.lerpVectors(a,S.p,st.hop?e:io(e));t.g.position.y=lerp(a.y,S.p.y,e)+Math.sin(e*PI)*hi;t.g.scale.setScalar(lerp(s0,S.s,e));const q=e<.15?1-.16*(e/.15):e>.85?1-.14*((e-.85)/.15):1.06;t.b.scale.set(1/Math.sqrt(q),q,1/Math.sqrt(q));if(!st.hop)t.b.rotation.x=io(e)*PI*2});
-      t.b.scale.set(1,1,1);t.b.rotation.x=0;t.g.position.copy(S.p);c.top.parent.userData.dip=1}
+      t.b.scale.set(1,1,1);t.b.rotation.x=0;t.g.position.copy(S.p)}
     t.busy=false;settle()}
 
   // ---------- xúc xắc ----------
@@ -255,6 +270,14 @@ function create(stage,opt){
     return{g,cap,hit,red,on:false,held:false,kick:0,y:.02,c:0,text,set(on,t=''){this.on=on;if(!on){this.held=false;t=''}if(t!==sub){sub=t;text()}},
       tick(dt,az){this.kick=Math.max(0,this.kick-dt);const to=this.held||this.kick>0?-.1:this.on?.1:-.01;this.y=lerp(this.y,to,1-Math.exp(-dt*(to<this.y?34:16)));cap.position.y=this.y;g.rotation.y=az;
         this.c=lerp(this.c,this.on?1:0,1-Math.exp(-dt*9));const c=this.c,p=c*(calm?.5:.5+.5*Math.sin(clock*4));MIX(base_,BASE,c);MIX(red,CAP,c);MIX(rim,RIM,c);red.emissiveIntensity=c*.06+p*.2;rim.emissiveIntensity=p*.55;base_.emissiveIntensity=p*.3;lab.material.opacity=lerp(.8,1,c)}}})();
+  // ---------- bảng tiền của mình: khối đứng cố định trên bàn, phía sau xúc xắc ----------
+  const money=(()=>{const g=new THREE.Group(),lean=new THREE.Group(),W=2.75,H=1.2;g.add(kit('btde',k=>k.box(W+.3,.1,.62,'#6b3a14',0,.05,0,{r:.04}).box(W+.2,.05,.5,'#a8622a',0,.115,0,{r:.02})));
+    lean.add(kit('btkhung',k=>k.box(W,H,.1,'#9fc4c9',0,H/2,0,{r:.05}).box(W-.4,.08,.34,'#6b3a14',0,.1,-.2,{r:.02})));lean.position.set(0,.12,.1);lean.rotation.x=-.72;g.add(lean);
+    const [x,tx]=canvasTex(640,276),face=new THREE.Mesh(new THREE.PlaneGeometry(W-.1,H-.1),sharp(new THREE.MeshBasicMaterial({map:tx})));face.position.set(0,H/2,.052);lean.add(face);g.position.set(-.3,.02,-.3);g.visible=false;scene.add(g);
+    let cur='';const text=()=>{x.fillStyle='#f3ead2';x.fillRect(0,0,640,276);x.fillStyle='#17414d';x.fillRect(0,0,640,92);x.textAlign='center';x.textBaseline='middle';x.font='800 58px "Baloo 2",sans-serif';x.fillStyle='#ffe07a';x.fillText('Tiền của bạn',320,51);
+      let n=142;x.font=`800 ${n}px "Baloo 2",sans-serif`;const w=x.measureText(cur).width;if(w>600){n*=600/w;x.font=`800 ${n}px "Baloo 2",sans-serif`}x.fillStyle=cur[0]==='-'?'#c0201a':'#6b3410';x.fillText(cur,320,194);tx.needsUpdate=true};
+    let hop=0;return{g,text,set(t,show){if(g.visible!==show){g.visible=show;shade2=2}if(t!==cur){if(cur&&show)hop=1;cur=t;text()}},
+      tick(dt,az){g.rotation.y=az;if(hop>0){hop=Math.max(0,hop-dt*2.4);lean.scale.setScalar(1+.13*Math.sin(hop*PI));shade2=2}}}})();
   // bấm nút: bắt trước OrbitControls để giữ nút không làm xoay bàn
   const onBtn=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);return ray.intersectObject(btn.hit).length>0};
   stage.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button||!btn.on||!onBtn(e))return;e.stopPropagation();e.preventDefault();btn.held=true},true);
@@ -266,13 +289,10 @@ function create(stage,opt){
   function coins(f,t,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(coinGeo,coinMat);m.visible=false;m.castShadow=true;scene.add(m);const dl=i*.075,D=.9+dl;let a=null;anim(D,e=>{const u=clamp((e*D-dl)/.9,0,1);if(e*D<dl)return;a??=at(f);m.visible=true;m.position.lerpVectors(a,at(t),io(u));m.position.y+=Math.sin(u*PI)*2;m.rotation.set(u*9+i,u*5,0)}).then(()=>scene.remove(m))}}
   function point(x){const p=at(x).project(cam);return{x:(p.x+1)/2*vw,y:(1-p.y)/2*vh}}
 
-  // báo ra ngoài chỗ đặt tiền của bạn (phía trên xúc xắc) và vị trí nút gieo trên màn hình; far: nút 3D đang ở ngoài khung nhìn hoặc quá nhỏ
-  const midV=V(0,0,0),midC=V(0,0,0);
-  function mid(){if(!opt.onMid)return;let k=1,far=false;
-    const at=v=>{midV.copy(v).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z;k=vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,1))/52;if(d<.5){far=true;return[vw/2,vh/2]}midV.applyMatrix4(cam.projectionMatrix);return[(midV.x+1)/2*vw,(1-midV.y)/2*vh]};
-    const b=at(btn.g.position);far=far||b[0]<25||b[0]>vw-25||b[1]<45||b[1]>vh-25||k<.3;const f=far;
-    midC.copy(cam.position).sub(ctl.target).setY(0).normalize().multiplyScalar(-1.75).add(DICE_AT);const m=at(midC),dy=at(midC.copy(DICE_AT).setY(.75))[1];k=clamp(k,.6,1.15);m[1]=clamp(Math.min(m[1],dy-31*k),80,vh-120);m[0]=clamp(m[0],80,Math.max(vw/2,vw-(m[1]<190?200:80)));
-    opt.onMid(m,b,k,f)}
+  // báo ra ngoài vị trí nút gieo trên màn hình (để đặt nút nộp phạt ra tù bên dưới); far: nút đang ở ngoài khung nhìn
+  const midV=V(0,0,0);
+  function mid(){if(!opt.onMid)return;midV.copy(btn.g.position).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z,k=vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,.5));let x=vw/2,y=vh/2,far=d<.5;
+    if(!far){midV.applyMatrix4(cam.projectionMatrix);x=(midV.x+1)/2*vw;y=(1-midV.y)/2*vh;far=x<15||x>vw-15||y<15||y>vh-10}opt.onMid(x,y+k*.85,far)}
 
   // ---------- camera ----------
   let vw=1,vh=1,zoom=1,hold=0,d0=0,follow=true,focus=null,strong=false,first=true;const off=V(0,0,0),sph=new THREE.Spherical(),tgt=V(0,0,0);
@@ -296,12 +316,12 @@ function create(stage,opt){
   ctl.addEventListener('end',()=>{hold=.4});
   function view(k){free=focus=null;follow=false;opt.onFree&&opt.onFree();vel.set(0,0,0);zoom=1;hold=0;const az=k==='top'?Math.round(ctl.getAzimuthalAngle()/(PI/2))*PI/2:PI/4,pol=k==='top'?.13:.86,s0=new THREE.Spherical().setFromVector3(off.copy(cam.position).sub(ctl.target));let da=az-s0.theta;da-=Math.round(da/(2*PI))*2*PI;
     anim(calm?.01:.7,t=>{const e=io(t);sph.set(cam.position.distanceTo(ctl.target),lerp(s0.phi,pol,e),s0.theta+da*e);cam.position.setFromSpherical(sph).add(ctl.target)})}
-  function fit(reset){if(!vw||!vh)return;R.setPixelRatio(level>0?1:Math.min(devicePixelRatio||1,2));R.setSize(vw,vh,false);cam.aspect=vw/vh;shift(padNow);
+  function fit(reset){if(!vw||!vh)return;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.4,1.2,.85][level]));R.setSize(vw,vh,false);cam.aspect=vw/vh;shift(padNow);
     if(reset||first){first=false;zoom=1;focus=null;free=null;ctl.target.set(0,0,0);cam.position.setFromSpherical(sph.set(fitDist(),.86,PI/4));ctl.update()}}
   // dời khung nhìn sang phải khi bảng mua / chọn che góc trái
   let pad=0,padNow=0;const shift=p=>{cam.setViewOffset(vw,vh,-Math.round(p/2),Math.round(vh*.055),vw,vh);cam.updateProjectionMatrix()};
-  let level=0;
-  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;vw=w;vh=h;fit();R.render(scene,cam);mid()});ro.observe(stage);
+  let level=0;try{level=clamp(+sessionStorage.getItem('typhu-muc')||0,0,3)}catch(e){}if(level>=2)sun.shadow.intensity=0;
+  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;vw=w;vh=h;fit();draw()});ro.observe(stage);
 
   // ---------- chuột ----------
   const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
@@ -319,40 +339,46 @@ function create(stage,opt){
       if(!t){t=toks[i]=token(p);t.on=!p.out;const s=spot(t);t.g.position.copy(s.p);t.g.scale.setScalar(s.s)}
       t.on=!p.out;t.g.visible=t.on;const last=t.path.length?t.path[t.path.length-1]:t,jail=!!p.jail;
       if(t.on&&(last.pos!==p.pos||last.jail!==jail)){t.path.push({pos:p.pos,jail,hop:!jail&&!last.jail&&(last.pos+1)%n===p.pos});run(t)}});
-    fresh=false;curId=v.phase==='over'?-1:v.cur;settle();
+    fresh=false;shade2=Math.max(shade2,1);curId=v.phase==='over'?-1:v.cur;settle();
     focus=follow&&!calm&&['moving','landing','buy','card'].includes(v.phase)&&toks[v.cur]?toks[v.cur]:null;strong=v.cur===v.me;
     const b='BANK '+fm(v.bank||0);if(b!==bankTxt){bankTxt=b;bankSign.set(b)}}
   let curId=-1,bankTxt='BANK 0';
 
   // ---------- vòng lặp vẽ ----------
-  let clock=0,last=0,on=false,skip=0;
-  function tick(dt){clock+=dt;
+  let clock=0,last=0,on=false;
+  function tick(dt){clock+=dt;if(anims.length)shade2=2;
     for(const a of anims.slice()){a.t+=dt;const t=Math.min(1,a.t/a.dur);a.fn(t);if(t>=1){anims.splice(anims.indexOf(a),1);a.ok()}}
     walk(dt);
     if(hold>0){if(!free&&off.copy(cam.position).sub(ctl.target).distanceTo(from)>d0*.012)goFree();hold-=dt;if(hold<=0&&hold>-1e8){const k=cam.position.distanceTo(ctl.target)/(d0||1);if(Math.abs(k-1)>.02)zoom=clamp(cam.position.distanceTo(ctl.target)/want()*zoom,.25,1.8)}}
     else if(!free){const k=1-Math.exp(-dt*2.8);tgt.copy(focus?focus.g.position:ZERO);if(focus&&!strong)tgt.multiplyScalar(.6);tgt.y=0;off.copy(cam.position).sub(ctl.target);ctl.target.lerp(tgt,k);off.setLength(lerp(off.length(),want(),k));cam.position.copy(ctl.target).add(off)}
     if(!free&&Math.abs(pad-padNow)>.5){padNow=lerp(padNow,pad,1-Math.exp(-dt*5));shift(padNow)}
     ctl.update();
-    btn.tick(dt,ctl.getAzimuthalAngle());
+    btn.tick(dt,ctl.getAzimuthalAngle());money.tick(dt,ctl.getAzimuthalAngle());
     const az=ctl.getAzimuthalAngle(),q=-az/(PI/2);let d=q-quad;d-=Math.round(d/4)*4;if(Math.abs(d)>.62){quad=Math.round(q);cells.forEach(paint)}
     toks.forEach((t,i)=>{const yaw=t.busy?t.yaw:az;let y=yaw-t.b.rotation.y;y-=Math.round(y/(2*PI))*2*PI;t.b.rotation.y+=y*(1-Math.exp(-dt*14));const me=i===curId;t.ring.scale.setScalar(me?1.12+Math.sin(clock*5)*.07:1);t.b.position.y=me&&!t.busy&&!t.jail&&!calm?Math.abs(Math.sin(clock*4))*.12:0});
-    for(const c of cells){const u=c.g.userData;if(u.dip){u.dip=Math.max(0,u.dip-dt*5);c.g.position.y=-.05*Math.sin(u.dip*PI)}if(c.glow.visible){c.glow.material.opacity=.6+.4*Math.sin(clock*6);c.arrow.position.set(0,(c.lv===4?2.55:1.45)+Math.sin(clock*5)*.12,-.45);c.arrow.rotation.y=clock*2}}
+    for(const c of cells){if(c.glow.visible){c.glow.material.opacity=.6+.4*Math.sin(clock*6);c.arrow.position.set(0,(c.lv===4?2.55:1.45)+Math.sin(clock*5)*.12,-.45);c.arrow.rotation.y=clock*2}}
     if(!calm){floaters.forEach((m,i)=>{m.position.y=TOP+.09+Math.sin(clock*2+i)*.05;m.rotation.y=clock*.9+i});
       if(level<2)flags.forEach((m,n)=>{const a=m.geometry.attributes.position,o=m.userData.x;for(let i=0;i<a.count;i++){const x=o[i*3];a.array[i*3+2]=Math.sin(x*13-clock*6+n)*.05*x*2.4}a.needsUpdate=true})}
     if(siren){const b=Math.sin(clock*7)>0;siren.material.color.set(b?'#ff3b3b':'#3b6bff');siren.material.emissive.set(b?'#ff1f1f':'#1f4fff')}}
-  // máy yếu: tự giảm độ nét, rồi tắt bóng đổ; vẫn quá chậm thì chỉ báo ra ngoài để gợi ý, không tự đổi đồ họa.
-  // Dùng trung vị của nhiều hình nên vài lần khựng (lúc dựng cảnh, đổi tab) không bị tính là máy yếu
+  // vẽ một hình; bóng đổ chỉ tính lại khi có vật vừa di chuyển
+  function draw(){if(shade2>0&&level<2){shade2--;R.shadowMap.needsUpdate=true}R.render(scene,cam);mid()}
+  // máy yếu: giảm độ nét, rồi tắt bóng đổ, rồi giảm nét thêm; vẫn quá chậm thì chỉ báo ra ngoài để gợi ý, không tự đổi đồ họa.
+  // Dùng trung vị của nhiều hình nên vài lần khựng (lúc dựng cảnh, đổi tab) không bị tính là máy yếu. Mức đã chọn được nhớ trong tab này
   let times=[],warm=3;
-  function quality(dt){if(document.hidden||dt>1.5){times=[];return}if(warm>0){warm-=dt;return}times.push(dt);if(times.length<60&&times.reduce((a,b)=>a+b)<6)return;
+  function setLevel(n){level=n;if(n>=2)sun.shadow.intensity=0;fit();shade2=2}
+  function quality(dt){if(document.hidden||dt>1.5){times=[];return}if(warm>0){warm-=dt;return}times.push(dt);if(times.length<50&&times.reduce((a,b)=>a+b)<5)return;
     const m=times.sort((a,b)=>a-b)[times.length>>1];times=[];
-    if(level===2){if(m>.12&&opt.onSlow){opt.onSlow();warm=1e9}return}
-    if(m>.036){level++;warm=2;if(level===2){sun.shadow.intensity=0;R.shadowMap.autoUpdate=false}fit()}}
-  const loop=t=>{if(!on)return;requestAnimationFrame(loop);const dt=(t-last)/1000;if(opt.idle&&opt.idle()&&++skip%4)return;last=t;if(!(opt.idle&&opt.idle()))quality(dt);tick(Math.min(.1,Math.max(0,dt)));R.render(scene,cam);mid()};
-  function show(v){if(v===on)return;on=v;cv.hidden=!v;if(v){last=performance.now();times=[];requestAnimationFrame(loop)}}
+    if(level===3){if(m>.12&&opt.onSlow){opt.onSlow();warm=1e9}return}
+    if(m>.026){setLevel(level===0&&devicePixelRatio<=1.25?2:level+1);warm=2;try{sessionStorage.setItem('typhu-muc',level)}catch(e){}}}
+  // có chuyển động (quân đi, xúc xắc, camera, đang giữ chuột / phím) thì vẽ hết tốc độ; bàn đứng yên chỉ cần 30 hình/giây, ở sảnh chờ 15
+  const seen=V(0,0,0);let was=false;
+  const loop=t=>{if(!on)return;requestAnimationFrame(loop);const lobby=opt.idle&&opt.idle(),busy=!lobby&&(anims.length>0||keys.size>0||hold>0||btn.held||btn.kick>0||seen.distanceToSquared(cam.position)>1e-6),el=t-last;
+    if(el<(lobby?64:busy?9.5:31))return;last=t;seen.copy(cam.position);if(busy&&was)quality(el/1000);was=busy;tick(clamp(el/1000,0,.1));draw()};
+  function show(v){if(v===on)return;on=v;cv.hidden=!v;cv.style.display=v?'block':'none';if(v){last=performance.now();times=[];shade2=3;requestAnimationFrame(loop)}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
-  if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set());btn.text()}).catch(()=>{});
-  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
-    test:{btn,tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:()=>{R.render(scene,cam);mid()},stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
+  if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set());btn.text();money.text()}).catch(()=>{});
+  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setFree:()=>goFree(),setMoney:(t,show)=>money.set(t,show),setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
+    test:{btn,tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:draw,stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
 return{create,has:id=>!!CHAR[id]};
 })();
