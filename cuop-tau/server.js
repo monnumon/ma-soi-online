@@ -125,7 +125,7 @@ class Room {
     if (this.q) this.tell(m);
   }
   tell(m) { // báo đang chờ ai, và hỏi nếu tới lượt người này
-    const q = this.q, base = { id: q.id, p: q.p, type: q.type, left: q.end ? Math.max(0, q.end - Date.now()) : 0, sec: this.secs(q.m) };
+    const q = this.q, base = { id: q.id, p: q.p, turn: q.g.turn, type: q.type, left: q.end ? Math.max(0, q.end - Date.now()) : 0, sec: this.secs(q.m) };
     this.send(m, 'ask', m === q.m ? { ...base, opts: q.opts } : base);
   }
   secs(m) { return !this.cfg.timer ? 0 : m && m.miss >= 2 ? Math.min(10, this.cfg.sec) : this.cfg.sec; } // bỏ lượt 2 lần liền thì chỉ chờ 10 giây
