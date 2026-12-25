@@ -1140,13 +1140,15 @@ function draw2D(p,pkCells){
 function draw3D(p,pkCells){G3.one(!!S.one);
   G3.update({cur:S.turn,me:NET.me,phase:S.phase,bank:S.bankIn||0,players:S.players.map(q=>({id:q.id,avatar:q.avatar,color:q.color,pos:q.pos,jail:q.jail,out:q.out})),
     cells:CELLS.map(c=>{const o=S.own[c.i],q=o&&S.players[o.o];return{own:q?q.color:null,ch:q?q.name.trim()[0].toUpperCase():'',lv:o?o.lv:0,fx:fxText(c.i),pk:pkCells.includes(c.i)}})})}
+function tell(t){const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),9000)}
 // bật / tắt 3D; nhớ lựa chọn trên máy này
 function set3D(on,save){
   if(on&&!G3&&typeof BAN3D!=='undefined'&&BAN3D){G3=BAN3D.create($('stage'),{groups:GROUPS.map(g=>g.c),idle:()=>!$('lobby').hidden,
       onCell:i=>{if(!S)return;if(S.phase==='pick'&&S.pick&&S.pick.pid===NET.me&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===i))return doAct('pick',i);cellInfo(i)},
-      onLost:()=>set3D(false),onSlow:()=>{set3D(false);const el=$('toast');el.textContent='Máy chạy 3D bị chậm nên game chuyển sang đồ họa nhẹ. Bấm "Đồ họa 3D" ở trên để thử lại.';el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),7000)}});if(G3)G3.setBoard(CELLS,boardKey)}
-  use3d=!!(on&&G3);if(G3)G3.show(use3d);$('stage').classList.toggle('g3',use3d);$('cam3').hidden=!use3d;$('gfx').textContent=use3d?'Đồ họa nhẹ':'Đồ họa 3D';$('gfx').hidden=!G3&&on;
-  if(save)try{localStorage.setItem('typhu-do-hoa',on?'3d':'nhe')}catch(e){}
+      onLost:()=>set3D(false),onSlow:()=>tell('Máy chạy 3D hơi chậm. Nếu thấy giật, bấm "Đồ họa nhẹ" ở trên.')});if(G3)G3.setBoard(CELLS,boardKey)}
+  use3d=!!(on&&G3);if(G3)G3.show(use3d);$('stage').classList.toggle('g3',use3d);$('cam3').hidden=!use3d;$('gfx').textContent=use3d?'Đồ họa nhẹ':'Đồ họa 3D';
+  if(on&&!G3)tell('Trình duyệt chưa bật được 3D. Hãy bật "Tăng tốc đồ họa" (hardware acceleration) trong cài đặt trình duyệt rồi mở lại trang.');
+  if(save&&(G3||!on))try{localStorage.setItem('typhu-do-hoa',on?'3d':'nhe')}catch(e){}
   if(use3d)G3.setFollow($('cam3').querySelector('[data-cam="follow"]').classList.contains('on'));else fitBoard();
   if(S){showDice(S.dice,false);render(localDeadline-performance.now())}}
 $('gfx').onclick=()=>set3D(!use3d,true);
