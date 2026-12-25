@@ -76,6 +76,7 @@ header h1{font-size:26px;color:var(--moon)}
 .askP #pickBox small{display:block;font-size:11.5px;font-weight:500;color:#6a5d4d}
 .askRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.askRow button{flex:1 1 120px}.askP.nar .askRow button{flex-basis:88px}.askRow button.pri{background:var(--moon);border-color:#d9a92f}
 .askP .rpsRow{margin-top:10px}.askP .rpsRow span.ok{color:#1f7a43}
+.cod{display:flex;gap:12px;align-items:center;margin:10px 0;text-align:left}.cod p{margin:0 0 5px;font-size:14px;line-height:1.4}.cod p:last-child{margin:0}.coi{flex:none;width:72px;height:72px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;background:linear-gradient(#bfe3f5,#9ccf7e 70%);border:3px solid #e2b93b}.nar .coi{width:54px;height:54px;font-size:32px}
 .btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:8px 0}
 .bt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 4px;min-height:0;border-radius:10px;overflow:hidden;background:#e9eef7;color:#1d2440;border:3px solid #c9d3e6}
 .bt .bn{align-self:stretch;background:linear-gradient(#e6a548,#c27a1e);color:#fff;font-weight:700;font-size:12px;padding:2px 0}
@@ -291,17 +292,17 @@ const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=
 const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,CO_RENT={tima:400,fbt:425,vngi:400,vietteo:250};
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
-  {base:2,co:'tima',n:'Ti MA',ic:'💻',d:'Khách dừng chân: chủ chọn thu ngay 400, hoặc cho khách gieo 2 xúc xắc và trả tổng × 70.'},
-  {base:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250.'},
-  {base:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.'},
-  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).'},
+  {base:2,co:'tima',n:'Ti MA',ic:'💻',d:'Khách dừng chân: chủ chọn thu ngay 400, hoặc cho khách gieo 2 xúc xắc và trả tổng × 70.',r:'thu 400 hoặc xúc xắc × 70'},
+  {base:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250.',r:'thu 250 hoặc 600'},
+  {base:28,co:'vngi',n:'VNGi',ic:'🎮',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',r:'thu 400 hoặc phạt 1 xúc xắc'},
+  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).',r:'thu 250 trở lên'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
 let G3=null;   // bàn cờ 3D (ban3d.js); null = chưa tải xong hoặc máy không chạy được 3D
 const PARK={t:'fest',park:1,n:'Bãi đỗ xe miễn phí',ic:'🅿️',d:'Chỉ dừng nghỉ, không có gì xảy ra.'};   // chế độ Thường thay cho Ô Gacha
 function makeCells(mode,big){const out=[];
   BASE.forEach((c,bi)=>{const co=mode==='honloan'&&COMPANIES.find(x=>x.base===bi);
-    out.push(co?{t:'co',co:co.co,n:co.n,ic:co.ic,d:co.d,price:CO_PRICE}:mode==='honloan'&&c.n==='Phú Quốc'?{...KV}:mode!=='honloan'&&c.t==='fest'?{...PARK}:{...c});   // Hỗn loạn: Phú Quốc thành Khí vận
+    out.push(co?{t:'co',co:co.co,n:co.n,ic:co.ic,d:co.d,r:co.r,price:CO_PRICE}:mode==='honloan'&&c.n==='Phú Quốc'?{...KV}:mode!=='honloan'&&c.t==='fest'?{...PARK}:{...c});   // Hỗn loạn: Phú Quốc thành Khí vận
     if(big&&c.t==='prop'&&c.k===2)out.push({...EXTRA[c.g]})});
   out.forEach((c,i)=>{c.i=i;
     if(c.t==='prop'){const G=GROUPS[c.g];c.price=G.price+(c.k===2?200:c.k===3?300:0);c.house=G.house;const r=Math.round(c.price/12/10)*10;c.rent=LV_MUL.map(m=>m*r)}
@@ -948,21 +949,26 @@ function buyPanel(me){const c=CELLS[me.pos],o=S.own[c.i],base=o?o.lv:-1,G=c.t===
   const hc=c.house?hcost(me,c):0,cost=k=>(base<0?c.price:0)+Math.max(0,k-Math.max(base,0))*hc;
   let afford=base<0?0:base;while(afford<mx&&cost(afford+1)<=me.money)afford++;
   if(buySel==null||buySel>afford||buySel<Math.max(base,0)||(base>=0&&buySel===base&&afford>base))buySel=base<0?0:Math.min(base+1,afford);
-  const names=c.t==='dock'?['Nhà ga']:c.t==='co'?['Công ty']:['Đất trống','1 tầng','2 tầng','Khách sạn'];
+  const head=`<div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}<button class="bx" data-a="skip" aria-label="Bỏ qua, không ${base<0?'mua':'xây'}" title="Bỏ qua">×</button></div>`;
+  // công ty: không có cấp nhà hay tiền thuê cố định, nên ghi giá và cách hoạt động
+  if(c.t==='co')return`<div class="askP">${head}<div class="cod"><span class="coi">${c.ic}</span><div><p><b>Cách thu tiền.</b> ${esc(c.d)}</p><p><b>Phí duy trì.</b> Bạn nộp Bank ${fm(CO_FEE)} mỗi ${CO_EVERY} lượt.</p><p><b>Đủ 4 công ty</b> thì thắng ngay.</p></div></div>
+    <div class="bfoot"><div class="bsum"><div><span>Giá mua</span><b>${fm(c.price)}</b></div><div><span>Tiền còn lại</span><b>${fm(me.money-c.price)}</b></div></div>
+    <button class="pri bbuy" data-a="buy" data-i="0" ${c.price>me.money?'disabled':''}>Mua</button></div></div>`;
+  const names=c.t==='dock'?['Nhà ga']:['Đất trống','1 tầng','2 tầng','Khách sạn'];
   const why=c.t!=='prop'?'':(S.cfx[c.i]&&S.cfx[c.i].lock)?'Đang bị phong tỏa':!o?'Lần dừng sau':(o.vis||1)<3?'Lần dừng thứ 3':o.lv<2?'Cần nhà 2 tầng':'';
   const tiles=names.map((n,k)=>{const own=k<=base,ok=!own&&k<=afford,lock=!own&&k>mx,poor=!own&&!lock&&k>afford,on=k<=buySel&&!own;
-    const pic=c.t==='dock'?'<span style="font-size:26px">🚆</span>':c.t==='co'?`<span style="font-size:26px">${c.ic}</span>`:houseSVG(k,me.color,k===KS?35:50);
+    const pic=c.t==='dock'?'<span style="font-size:26px">🚆</span>':houseSVG(k,me.color,k===KS?35:50);
     return`<button class="bt ${own?'own':''} ${on?'on':''}" ${ok?`data-a="bsel" data-i="${k}"`:'disabled'}><span class="bn">${n}</span><span class="bp" style="--hc:${me.color}">${pic}</span><span class="bc">${own?'Đã có':lock?esc(why):poor?'Thiếu tiền':fm(k===0?c.price:hc)}</span></button>`}).join('');
-  const rent=c.t==='co'?rentOf(c.i)||coFee(CO_RENT[c.co]||300):c.t==='dock'?DOCK_RENT[Math.min(3,DOCKS.filter(d=>S.own[d]&&S.own[d].o===NET.me).length+(o?0:1))-1]:(buySel===0&&ownsGroupAfter(NET.me,c.i)?c.rent[0]*2:c.rent[buySel]);
-  return`<div class="askP"><div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}<button class="bx" data-a="skip" aria-label="Bỏ qua, không ${base<0?'mua':'xây'}" title="Bỏ qua">×</button></div><div class="btiles">${tiles}</div>
-    <div class="bfoot"><div class="bsum"><div><span>${base<0?'Giá mua + xây':'Phí xây dựng'}</span><b>${fm(cost(buySel))}</b></div><div><span>Tiền thuê thu được</span><b>${fm(rent)}</b></div><div><span>Tiền còn lại</span><b>${fm(me.money-cost(buySel))}</b></div></div>
+  const rent=c.t==='dock'?DOCK_RENT[Math.min(3,DOCKS.filter(d=>S.own[d]&&S.own[d].o===NET.me).length+(o?0:1))-1]:(buySel===0&&ownsGroupAfter(NET.me,c.i)?c.rent[0]*2:c.rent[buySel]);
+  return`<div class="askP">${head}<div class="btiles">${tiles}</div>
+    <div class="bfoot"><div class="bsum"><div><span>${base<0?'Giá mua':'Phí xây dựng'}</span><b>${fm(cost(buySel))}</b></div><div><span>Tiền thuê thu được</span><b>${fm(rent)}</b></div><div><span>Tiền còn lại</span><b>${fm(me.money-cost(buySel))}</b></div></div>
     <button class="pri bbuy" data-a="buy" data-i="${buySel}" ${cost(buySel)>me.money||(base>=0&&buySel<=base)?'disabled':''}>${base<0?'Mua':'Xây'}</button></div></div>`}
 // chọn người / ô đất / phương án của thẻ. Bảng che một phần bàn nên mỗi ô ghi rõ chủ, cấp nhà và tiền thuê
 function pickPanel(){const K=S.pick,one=o=>{
     if(K.kind==='player'){const q=S.players[o.v];return`<img alt="" src="${avOf(q)}"><i style="background:${q.color}"></i>${esc(o.l)}${o.v===NET.me?' (bạn)':''}`}
     if(K.kind!=='cell')return esc(o.l);
     const c=CELLS[o.v],w=S.own[o.v],q=w&&S.players[w.o];
-    return`${q?`<i style="background:${q.color}"></i>`:''}<span>${c.ic} ${esc(c.n)}<small>${q?`${w.o===NET.me?'của bạn':esc(q.name)}${c.t==='prop'?' · '+(w.lv===KS?'khách sạn':w.lv?w.lv+' tầng':'đất trống'):''} · thuê ${fm(rentOf(o.v))}`:`chưa có chủ · giá ${fm(c.price)}`}</small></span>`};
+    return`${q?`<i style="background:${q.color}"></i>`:''}<span>${c.ic} ${esc(c.n)}<small>${q?`${w.o===NET.me?'của bạn':esc(q.name)}${c.t==='prop'?' · '+(w.lv===KS?'khách sạn':w.lv?w.lv+' tầng':'đất trống'):''} · ${c.r||'thuê '+fm(rentOf(o.v))}`:`chưa có chủ · giá ${fm(c.price)}`}</small></span>`};
   return askBox(esc(K.prompt),`${K.kind==='cell'?'<div class="mut askS">Chọn ở đây, hoặc bấm ô đang sáng trên bàn cờ.</div>':''}<div id="pickBox">${K.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${one(o)}</button>`).join('')}</div>`)}
 const ownsGroupAfter=(pid,i)=>groupCells(CELLS[i].g).every(j=>j===i||(S.own[j]&&S.own[j].o===pid));
 // ---------- thẻ Cơ hội / Khí vận dạng khung tranh, lật khi rút ----------
@@ -1071,7 +1077,7 @@ function render(left){
   const stab=me.fx.stab&&!me.out?`<div class="mp" style="background:#3a1830"><span class="nm">🗡️ <b>Đâm sau lưng</b><br><span class="mut" style="font-size:12px">${me.fx.stab.armed?'Đã rút dao — sẽ cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao lúc nào cũng được.'}</span></span>${me.fx.stab.armed?'':'<button class="red" data-a="arm">Rút dao</button>'}</div>`:'';
   setHTML($('mine'),stab+(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
     const cs=sellTime(NET.me)&&canSell(NET.me,i);
-    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===KS?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<KS?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
+    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===KS?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">${c.r||'thuê '+fm(rentOf(i))}${c.t==='prop'&&o.lv<KS?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
     +'':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>'));
   {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<KS?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===KS).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
