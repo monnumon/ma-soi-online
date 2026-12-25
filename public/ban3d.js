@@ -30,8 +30,9 @@ const meshes=geos=>{const g=new THREE.Group();for(const [k,geo] of geos){const m
 // gộp các lưới con cùng chất liệu thành một để giảm số lần vẽ; bỏ qua lưới có ảnh riêng (chữ, cờ)
 const nameOf=new Map(Object.entries(MAT).map(([k,m])=>[m,k]));
 function mergeInto(list,root){const by={};root.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
-  for(const o of list){const k=nameOf.get(o.material),g=o.geometry.clone();for(const a of Object.keys(g.attributes))if(!['position','normal','color'].includes(a))g.deleteAttribute(a);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));(by[k]??=[]).push(g)}
-  return Object.entries(by).map(([k,l])=>[k,THREE.mergeGeometries(l)])}
+  for(const o of list){const k=nameOf.get(o.material),g=o.geometry.clone();for(const a of Object.keys(g.attributes))if(!['position','normal','color'].includes(a))g.deleteAttribute(a);g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));g.userData={cell:o.userData.cell};(by[k]??=[]).push(g)}
+  // parts: đoạn đỉnh nào thuộc ô nào, để ô vẫn lún riêng được sau khi gộp
+  return Object.entries(by).map(([k,l])=>{const m=THREE.mergeGeometries(l);let at=0;m.userData.parts=l.map(g=>{const n=g.attributes.position.count,q={cell:g.userData.cell,at,n};at+=n;return q});return[k,m]})}
 const cache={},kit=(key,fn)=>meshes(cache[key]??=(()=>{const k=new Kit();fn(k);return k.geos()})());
 // mái nhà / trán mái: khối lăng trụ tam giác, đỉnh chạy dọc trục x
 function prism(w,h,d){const s=new THREE.Shape([new THREE.Vector2(-d/2,0),new THREE.Vector2(d/2,0),new THREE.Vector2(0,h)]);const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(PI/2);return g}
@@ -174,7 +175,7 @@ function create(stage,opt){
     boardG=new THREE.Group();scene.add(boardG);const n=list.length,L=n/4;half=(L-1)/2+1.5;
     if(frame)scene.remove(frame);const W=half*2;frame=kit('frame'+L,q=>q.box(W+1.1,.56,W+1.1,'#7a4a26',0,-.33,0,{r:.16}).box(W+.5,.06,W+.5,'#e9b949',0,-.04,0,{mat:'gold',r:.03}).box(W+.3,.06,W+.3,'#4b2c14',0,-.02,0));scene.add(frame);
     felt.scale.setScalar(W-3);const s=half*1.72;Object.assign(sun.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:2,far:40});sun.shadow.camera.updateProjectionMatrix();
-    const fixed=[];cells=list.map((d,i)=>{const s=Math.floor(i/L),j=i%L,g=new THREE.Group(),c={i,d,s,g,corner:j===0,st:''};
+    const fixed=[];cells=list.map((d,i)=>{const s=Math.floor(i/L),j=i%L,g=new THREE.Group(),c={i,d,s,g,corner:j===0,st:'',dip:0,y:0,parts:[]},n0=fixed.length;
       g.position.copy(V(j?half-1-j:half-.75,0,half-.75).applyAxisAngle(Y,-s*PI/2));g.rotation.y=-s*PI/2;boardG.add(g);
       const w=c.corner?1.5:1;[c.x,c.tex]=canvasTex(c.corner?384:256,384);
       const base=kit('de'+c.corner,q=>q.box(w-.035,.12,1.465,'#e9dfc6',0,.06,0,{r:.03}));fixed.push(...base.children);
@@ -182,10 +183,14 @@ function create(stage,opt){
       const fx=new THREE.Group();fx.position.set(0,TOP,0);c.fx=fx;
       // khung sáng khi được chọn làm mục tiêu
       const glow=new THREE.Mesh(glowGeo[+c.corner]??=ringBox(w-.02,1.47,.13),new THREE.MeshBasicMaterial({color:'#5dff9c',transparent:true,opacity:.9,depthWrite:false}));glow.position.y=TOP+.02;glow.visible=false;c.glow=glow;const arrow=new THREE.Mesh(arrowGeo,arrowMat);c.arrow=arrow;glow.add(arrow);
-      g.add(base,top,fx,glow);c.bld=new THREE.Group();c.bld.position.set(0,TOP-.01,-.48);g.add(c.bld);decor(c,fixed);paint(c);return c});
+      g.add(base,top,fx,glow);c.bld=new THREE.Group();c.bld.position.set(0,TOP-.01,-.48);g.add(c.bld);decor(c,fixed);paint(c);for(let f=n0;f<fixed.length;f++)fixed[f].userData.cell=i;return c});
     // đế 40 ô và đồ trang trí đứng yên: gộp thành vài lưới
-    {const g=meshes(mergeInto(fixed,boardG)),ps=new Set(fixed.map(m=>m.parent));for(const p of ps)p.removeFromParent();boardG.add(g)}shade2=3;
+    {const g=meshes(mergeInto(fixed,boardG)),ps=new Set(fixed.map(m=>m.parent));for(const p of ps)p.removeFromParent();boardG.add(g);
+      for(const m of g.children)for(const q of m.geometry.userData.parts)cells[q.cell].parts.push([m.geometry.attributes.position,q.at*3,q.n*3])}shade2=3;
     fit(true)}
+  // ô lún xuống rồi nảy lên khi quân nhảy vào; phần đế đã gộp chung nên dời đúng các đỉnh của ô đó
+  function sink(c,y){const d=y-c.y;if(!d)return;c.y=c.g.position.y=y;for(const [a,from,n] of c.parts){for(let i=from+1;i<from+n;i+=3)a.array[i]+=d;a.addUpdateRange(from,n);a.needsUpdate=true}}
+  const onCell=(c,x,y,z)=>{const p=c.g.localToWorld(V(x,0,z));p.y=y;return p};   // chỗ đứng trên ô, không tính lúc ô đang lún
   const arrowGeo=new THREE.ConeGeometry(.2,.42,4).rotateX(PI),arrowMat=new THREE.MeshBasicMaterial({color:'#5dff9c'}),glowGeo=[];
   function ringBox(w,h,t){const s=new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.closePath();const i=new THREE.Shape();const a=w/2-t,b=h/2-t;i.moveTo(-a,-b);i.lineTo(-a,b);i.lineTo(a,b);i.lineTo(a,-b);i.closePath();s.holes.push(i);const g=new THREE.ShapeGeometry(s);g.rotateX(-PI/2);return g}
   function decor(c,fixed){const t=c.d.t,put=(m,x,y,z,r=0,s=1)=>{if(m.isGroup&&t!=='chance'&&t!=='chest')fixed.push(...m.children);m.position.set(x,TOP+y,z);m.rotation.y=r;m.scale.setScalar(s);c.g.add(m);return m},p=n=>kit('p_'+n,P[n]);
@@ -233,15 +238,15 @@ function create(stage,opt){
     return{g,b:body,ring,key:p.avatar+p.color,pos:p.pos,jail:!!p.jail,path:[],yaw:0,busy:false,id:p.id}}
   // chỗ đứng: ai đứng chung ô thì xếp hàng, đông thì thu nhỏ
   function spot(t){const c=cells[t.pos],same=toks.filter(q=>q.on&&!q.path.length&&!q.busy&&q.pos===t.pos&&q.jail===t.jail);if(!same.includes(t))same.push(t);const n=same.length,k=same.indexOf(t);
-    if(t.jail)return{p:c.g.localToWorld(V(-.24+(n>1?(k%2-.5)*.3:0),TOP+.07,-.24+(n>2?(Math.floor(k/2)-.5)*.3:0))),s:n>1?.36:.46};
+    if(t.jail)return{p:onCell(c,-.24+(n>1?(k%2-.5)*.3:0),TOP+.07,-.24+(n>2?(Math.floor(k/2)-.5)*.3:0)),s:n>1?.36:.46};
     const cols=n<=2?n:n<=4?2:3,rows=Math.ceil(n/cols),s=n<=1?.72:n<=2?.6:n<=4?.5:.4,dx=(c.corner?1.05:.86)/cols,x=(k%cols-(cols-1)/2)*dx,z=(Math.floor(k/cols)-(rows-1)/2)*Math.min(.44,.95/rows);
-    return{p:c.g.localToWorld(V(x+(c.corner?.1:0),TOP,(c.corner?.3:.26)+z)),s}}
+    return{p:onCell(c,x+(c.corner?.1:0),TOP,(c.corner?.3:.26)+z),s}}
   function settle(){for(const t of toks){if(!t.on||t.busy||t.path.length)continue;const s=spot(t),a=t.g.position.clone(),s0=t.g.scale.x;if(a.distanceTo(s.p)<.005&&Math.abs(s0-s.s)<.005||t.set&&t.set.distanceTo(s.p)<.005&&t.ss===s.s)continue;t.set=s.p;t.ss=s.s;const id=t.sid=(t.sid||0)+1;anim(.22,e=>{if(t.sid!==id||t.busy)return;t.g.position.lerpVectors(a,s.p,io(e));t.g.scale.setScalar(lerp(s0,s.s,e))})}}
   // chạy lần lượt các bước đã nhận; bị dồn nhiều bước thì nhảy nhanh hơn cho kịp máy chủ phòng
-  async function run(t){if(t.busy)return;t.busy=true;t.set=null;while(t.path.length&&toks.includes(t)){const st=t.path.shift(),a=t.g.position.clone(),s0=t.g.scale.x,c=cells[st.pos];if(!c)break;t.pos=st.pos;t.jail=st.jail;t.busy=false;const S=st.hop&&t.path.length?{p:c.g.localToWorld(V(c.corner?.1:0,TOP,c.corner?.3:.26)),s:.72}:spot(t);t.busy=true;
+  async function run(t){if(t.busy)return;t.busy=true;t.set=null;while(t.path.length&&toks.includes(t)){const st=t.path.shift(),a=t.g.position.clone(),s0=t.g.scale.x,c=cells[st.pos];if(!c)break;t.pos=st.pos;t.jail=st.jail;t.busy=false;const S=st.hop&&t.path.length?{p:onCell(c,c.corner?.1:0,TOP,c.corner?.3:.26),s:.72}:spot(t);t.busy=true;
       if(S.p.distanceTo(a)>.05)t.yaw=Math.atan2(S.p.x-a.x,S.p.z-a.z);const hi=st.hop?.36:clamp(S.p.distanceTo(a)*.32,.6,3.2);
       await anim(st.hop?Math.max(.075,.15-.02*t.path.length):.75,e=>{t.g.position.lerpVectors(a,S.p,st.hop?e:io(e));t.g.position.y=lerp(a.y,S.p.y,e)+Math.sin(e*PI)*hi;t.g.scale.setScalar(lerp(s0,S.s,e));const q=e<.15?1-.16*(e/.15):e>.85?1-.14*((e-.85)/.15):1.06;t.b.scale.set(1/Math.sqrt(q),q,1/Math.sqrt(q));if(!st.hop)t.b.rotation.x=io(e)*PI*2});
-      t.b.scale.set(1,1,1);t.b.rotation.x=0;t.g.position.copy(S.p)}
+      t.b.scale.set(1,1,1);t.b.rotation.x=0;t.g.position.copy(S.p);c.dip=1}
     t.busy=false;settle()}
 
   // ---------- xúc xắc ----------
@@ -353,7 +358,8 @@ function create(stage,opt){
     ctl.update();
     btn.tick(dt,ctl.getAzimuthalAngle());money.tick(dt,ctl.getAzimuthalAngle());
     const az=ctl.getAzimuthalAngle(),q=-az/(PI/2);let d=q-quad;d-=Math.round(d/4)*4;if(Math.abs(d)>.62){quad=Math.round(q);cells.forEach(paint)}
-    toks.forEach((t,i)=>{const yaw=t.busy?t.yaw:az;let y=yaw-t.b.rotation.y;y-=Math.round(y/(2*PI))*2*PI;t.b.rotation.y+=y*(1-Math.exp(-dt*14));const me=i===curId;t.ring.scale.setScalar(me?1.12+Math.sin(clock*5)*.07:1);t.b.position.y=me&&!t.busy&&!t.jail&&!calm?Math.abs(Math.sin(clock*4))*.12:0});
+    for(const c of cells)if(c.dip>0){c.dip=Math.max(0,c.dip-dt*3);const e=1-c.dip;sink(c,c.dip?-.1*(e<.3?out(e/.3):1-io((e-.3)/.7)):0);shade2=2}
+    toks.forEach((t,i)=>{const yaw=t.busy?t.yaw:az;let y=yaw-t.b.rotation.y;y-=Math.round(y/(2*PI))*2*PI;t.b.rotation.y+=y*(1-Math.exp(-dt*14));const me=i===curId;t.ring.scale.setScalar(me?1.12+Math.sin(clock*5)*.07:1);t.b.position.y=me&&!t.busy&&!t.jail&&!calm?Math.abs(Math.sin(clock*4))*.12:0;const y0=t.busy||!cells[t.pos]?0:cells[t.pos].y/t.g.scale.x;t.b.position.y+=y0;t.ring.position.y=.012+y0});
     for(const c of cells){if(c.glow.visible){c.glow.material.opacity=.6+.4*Math.sin(clock*6);c.arrow.position.set(0,(c.lv===3?2.55:1.45)+Math.sin(clock*5)*.12,-.45);c.arrow.rotation.y=clock*2}}
     if(!calm){floaters.forEach((m,i)=>{m.position.y=TOP+.09+Math.sin(clock*2+i)*.05;m.rotation.y=clock*.9+i});
       if(level<2)flags.forEach((m,n)=>{const a=m.geometry.attributes.position,o=m.userData.x;for(let i=0;i<a.count;i++){const x=o[i*3];a.array[i*3+2]=Math.sin(x*13-clock*6+n)*.05*x*2.4}a.needsUpdate=true})}
