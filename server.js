@@ -18,6 +18,8 @@ const io = new Server(server, { maxHttpBufferSize: 1e6 });
 
 const rooms = new Map();
 const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join(''); } while (rooms.has(c)); return c; };
+// tên cấm: màn hình gọi chính người chơi là "Bạn" nên không ai được đặt trùng (giữ giống public/typhu.html)
+const badName = n => ['bạn', 'ban', 'you'].includes(n.normalize('NFC').toLowerCase().replace(/[^\p{L}]/gu, ''));
 const clean = (s, n) => String(s || '').replace(/[<>]/g, '').trim().slice(0, n);
 
 function info(r) { return { code: r.code, name: r.name, count: r.members.length, max: r.max, playing: r.playing, game: r.game, mode: r.opt && r.opt.mode }; }
@@ -57,7 +59,9 @@ io.on('connection', sock => {
   const enter = (r, d) => {
     if (r.playing) return 'Phòng đang chơi, hãy chờ ván sau.';
     if (r.members.length >= r.max) return `Phòng đã đủ ${r.max} người.`;
-    const name = clean(d.name, 12) || 'Khách';
+    const name = clean(d.name, 12);
+    if (!name) return 'Hãy nhập tên của bạn trước.';
+    if (badName(name)) return `Không được đặt tên "${name}", hãy chọn tên khác.`;
     if (r.members.some(m => m.name.toLowerCase() === name.toLowerCase())) return 'Tên này đã có người dùng trong phòng — hãy đổi tên.';
     if (sock.data.room) leave(sock);
     r.members.push({ sid: sock.id, name, avatar: clean(d.avatar, 20) || 'shiba', ready: false });
