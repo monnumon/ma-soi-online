@@ -288,11 +288,11 @@ const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm 
 // cấp nhà: 0 đất trống, 1–2 số tầng, KS = 3 là khách sạn
 const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,55],KS=3;
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
-const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,fbt:425,tma:400,vietteo:250};
+const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:425,tma:400,vietteo:250};
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
   {base:2,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
-  {base:12,co:'fbt',n:'FBT',ic:'📱',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250.',r:'thu 250 hoặc 600'},
+  {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải kéo búa bao với chủ: thua trả 600, thắng vẫn trả 250.',r:'thu 250 hoặc 600'},
   {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',r:'thu 400 hoặc phạt 1 xúc xắc'},
   {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).',r:'thu 250 trở lên'},
 ];
@@ -425,7 +425,7 @@ const CARDS={
     {x:'Xe máy hỏng giữa đường: tiền sửa {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','👛','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','🛣️','🏠','📱'],
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','👛','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','🛣️','🏠','🏗️'],
   chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊','🏦','🧾','🏥','🎓','🔧']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
@@ -576,7 +576,7 @@ function payRent(p,i){
 // khách dừng ở công ty của người khác
 function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
   if(c.co==='grab'){p.fx.grab={to:ow.id};log(`🛵 ${p.name} đi xe ôm ${c.n}: lần gieo tới trả ${ow.name} tổng xúc xắc × ${GRAB_X}.`);return}
-  if(c.co==='fbt'){const r=duel(p,p.id,ow.id);S.rps.fbt={v:p.id,o:ow.id,i};S.rps.title=`${c.n}: ${p.name} ⚔ ${ow.name}`;return r}
+  if(c.co==='vin'){const r=duel(p,p.id,ow.id);S.rps.vin={v:p.id,o:ow.id,i};S.rps.title=`${c.n}: ${p.name} ⚔ ${ow.name}`;return r}
   if(c.co==='tma')return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:`Thu ${fm(coFee(400))}`},{v:1,l:'Khách chỉ được 1 xúc xắc lượt tiếp theo'}],'list',v=>v?(p.money>3000?350:450):coFee(400),v=>{
     if(!v){const f=coFee(400);log(`💻 ${ow.name} thu ${fm(f)} của ${p.name} ở ${c.n}.`);payTo(p,ow,f,c.n);return}
     p.oneDie=p.turns+1;log(`💻 ${ow.name} gắn hiệu ứng: ${p.name} chỉ được dùng 1 xúc xắc ở lượt tiếp theo.`)});
@@ -797,12 +797,12 @@ function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[
   const show=R.alive.map(id=>`${S.players[id].name} ${RPS_ICON[picks[id]]}`).join(' · ');
   if(kinds.length!==2){R.last={picks,text:'Hòa! Ra lại nào.'};log(`✊ Oẳn tù tì: ${show} → hòa.`)}
   else{const w=RPS_BEAT[kinds[0]]===kinds[1]?kinds[0]:kinds[1];R.alive=R.alive.filter(id=>picks[id]===w);
-    R.last={picks,text:R.alive.length>1?`${RPS_NAME[w]} thắng! ${R.alive.map(id=>S.players[id].name).join(', ')} ra tiếp.`:R.fbt?(R.alive[0]===R.fbt.o?`${S.players[R.fbt.o].name} thắng! ${S.players[R.fbt.v].name} thua, trả ${fm(coFee(600))}.`:`${S.players[R.fbt.v].name} thắng, nhưng vẫn trả ${fm(coFee(250))}.`):R.duel!=null&&R.out==='jailWin'?`${S.players[R.alive[0]].name} thắng nên phải vào tù! 🚨`:R.duel!=null&&R.out==='jailLose'?`${S.players[R.alive[0]].name} thắng kiện! ⚖️ ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua, phải vào tù.`:R.duel!=null?`${S.players[R.alive[0]].name} thắng! 🦵 ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua: lượt tiếp theo chỉ được dùng 1 xúc xắc.`:`${S.players[R.alive[0]].name} thắng, được đi trước!`};
+    R.last={picks,text:R.alive.length>1?`${RPS_NAME[w]} thắng! ${R.alive.map(id=>S.players[id].name).join(', ')} ra tiếp.`:R.vin?(R.alive[0]===R.vin.o?`${S.players[R.vin.o].name} thắng! ${S.players[R.vin.v].name} thua, trả ${fm(coFee(600))}.`:`${S.players[R.vin.v].name} thắng, nhưng vẫn trả ${fm(coFee(250))}.`):R.duel!=null&&R.out==='jailWin'?`${S.players[R.alive[0]].name} thắng nên phải vào tù! 🚨`:R.duel!=null&&R.out==='jailLose'?`${S.players[R.alive[0]].name} thắng kiện! ⚖️ ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua, phải vào tù.`:R.duel!=null?`${S.players[R.alive[0]].name} thắng! 🦵 ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua: lượt tiếp theo chỉ được dùng 1 xúc xắc.`:`${S.players[R.alive[0]].name} thắng, được đi trước!`};
     log(`✊ Oẳn tù tì: ${show} → ${RPS_NAME[w]} thắng.`)}
   sync();const gid=GID;
   setTimeout(()=>{if(gid!==GID||S.phase!=='rps')return;R.wait=false;R.round++;
-    if(R.fbt&&R.alive.length===1){const F=R.fbt,v=S.players[F.v],o=S.players[F.o],lose=R.alive[0]===F.o,amt=coFee(lose?600:250);S.rps=null;S.phase='landing';
-      log(`📱 ${v.name} ${lose?'thua':'thắng'} kéo búa bao ở ${CELLS[F.i].n}: trả ${o.name} ${fm(amt)}.`);payTo(v,o,amt,CELLS[F.i].n);return finish(cur())}
+    if(R.vin&&R.alive.length===1){const F=R.vin,v=S.players[F.v],o=S.players[F.o],lose=R.alive[0]===F.o,amt=coFee(lose?600:250);S.rps=null;S.phase='landing';
+      log(`🏗️ ${v.name} ${lose?'thua':'thắng'} kéo búa bao ở ${CELLS[F.i].n}: trả ${o.name} ${fm(amt)}.`);payTo(v,o,amt,CELLS[F.i].n);return finish(cur())}
     if(R.duel!=null&&R.alive.length===1){const wi=S.players[R.alive[0]],lo=S.players[R.pair.find(id=>id!==R.alive[0])];
       if(R.out==='jailWin'){log(`⚖️ ${wi.name} thắng nên phải vào tù!`);toJail(wi)}
       else if(R.out==='jailLose'){log(`⚖️ ${lo.name} thua kiện, phải vào tù!`);toJail(lo)}
@@ -1159,7 +1159,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 2 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>, và chỉ khi nhà đang là <b>nhà 2 tầng</b>.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Grab, FBT, TMA, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Grab, VIN, TMA, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Cả hai chế độ: mọi khoản thưởng/phạt đều cố định (thuế thu nhập ${fm(INCOME_FIX)}, thuế xa xỉ 1.000, ra tù 500, tiền trên thẻ), không đổi theo vòng.</li><li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đã đi 2 lần liên tiếp mà lần thứ 3 lại ra đôi hoặc 1-6 thì vào tù ngay. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500, thẻ ân xá, hoặc gieo được đôi hay 1-6 (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
 <li>Không được nợ. Tiền xuống <b>dưới 0</b> thì bạn phải chọn nhà hoặc đất để bán ngay, <b>đúng giá đã mua</b>, tới khi hết nợ. Bán hết vẫn thiếu là phá sản.</li>
