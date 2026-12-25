@@ -247,23 +247,27 @@ function create(stage,opt){
   // ---------- camera ----------
   let vw=1,vh=1,zoom=1,hold=0,d0=0,follow=true,focus=null,strong=false,first=true;const off=V(0,0,0),sph=new THREE.Spherical(),tgt=V(0,0,0);
   const fitDist=()=>{const t=Math.tan(cam.fov*PI/360),r=(half+.55)*1.43;return clamp(Math.max(r/(t*cam.aspect)+half*.5,cam.aspect<1?0:half*1.17/t+half*.27),14,64)};
-  // W A S D: đi tới / trái / lùi / phải theo hướng đang nhìn. Đi bằng phím thì camera đứng yên ở đó (free), không chạy theo người chơi nữa.
+  // Người chơi tự chỉnh camera (xoay, phóng to, đi bằng phím) thì camera đứng yên đúng chỗ đó (free), không tự chạy đi đâu nữa,
+  // tới khi bấm "Camera theo", "Toàn bàn" hoặc "Từ trên"
+  let free=null;const from=V(0,0,0);
+  function goFree(){if(free)return;zoom=clamp(cam.position.distanceTo(ctl.target)/fitDist(),.25,1.8);free=ctl.target.clone();focus=null;follow=false;opt.onFree&&opt.onFree()}
+  // W A S D: đi tới / trái / lùi / phải theo hướng đang nhìn.
   // Dùng e.code (vị trí phím) nên bộ gõ tiếng Việt không ảnh hưởng
-  const KEYS={KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]},keys=new Set(),vel=V(0,0,0),dir=V(0,0,0);let free=null;
+  const KEYS={KeyW:[0,-1],KeyS:[0,1],KeyA:[-1,0],KeyD:[1,0]},keys=new Set(),vel=V(0,0,0),dir=V(0,0,0);
   addEventListener('keydown',e=>{if(!KEYS[e.code]||e.ctrlKey||e.metaKey||e.altKey||!on||(opt.idle&&opt.idle())||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;keys.add(e.code);e.preventDefault()});
   addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
   function walk(dt){dir.set(0,0,0);for(const k of keys){dir.x+=KEYS[k][0];dir.z+=KEYS[k][1]}
     if(!keys.size&&vel.lengthSq()<1e-4)return;
-    if(!free){zoom=clamp(cam.position.distanceTo(ctl.target)/fitDist(),.25,1.8);free=ctl.target.clone();focus=null;follow=false;opt.onFree&&opt.onFree()}
+    goFree();
     dir.normalize().applyAxisAngle(Y,ctl.getAzimuthalAngle()).multiplyScalar(clamp(cam.position.distanceTo(ctl.target)*.38,3,10));vel.lerp(dir,1-Math.exp(-dt*10));
     off.copy(ctl.target).addScaledVector(vel,dt);off.x=clamp(off.x,-half,half);off.z=clamp(off.z,-half,half);dir.copy(off).sub(ctl.target);ctl.target.add(dir);cam.position.add(dir);free.copy(ctl.target)}
   const want=()=>fitDist()*zoom*(focus?strong?.6:.76:1);
-  ctl.addEventListener('start',()=>{hold=1e9;d0=cam.position.distanceTo(ctl.target)});
+  ctl.addEventListener('start',()=>{hold=1e9;d0=cam.position.distanceTo(ctl.target);from.copy(cam.position).sub(ctl.target)});
   ctl.addEventListener('end',()=>{hold=.4});
-  function view(k){free=null;vel.set(0,0,0);zoom=1;hold=0;const az=k==='top'?Math.round(ctl.getAzimuthalAngle()/(PI/2))*PI/2:PI/4,pol=k==='top'?.13:.86,s0=new THREE.Spherical().setFromVector3(off.copy(cam.position).sub(ctl.target));let da=az-s0.theta;da-=Math.round(da/(2*PI))*2*PI;
+  function view(k){free=focus=null;follow=false;opt.onFree&&opt.onFree();vel.set(0,0,0);zoom=1;hold=0;const az=k==='top'?Math.round(ctl.getAzimuthalAngle()/(PI/2))*PI/2:PI/4,pol=k==='top'?.13:.86,s0=new THREE.Spherical().setFromVector3(off.copy(cam.position).sub(ctl.target));let da=az-s0.theta;da-=Math.round(da/(2*PI))*2*PI;
     anim(calm?.01:.7,t=>{const e=io(t);sph.set(cam.position.distanceTo(ctl.target),lerp(s0.phi,pol,e),s0.theta+da*e);cam.position.setFromSpherical(sph).add(ctl.target)})}
   function fit(reset){if(!vw||!vh)return;R.setPixelRatio(level>0?1:Math.min(devicePixelRatio||1,2));R.setSize(vw,vh,false);cam.aspect=vw/vh;shift(padNow);
-    if(reset||first){first=false;zoom=1;focus=null;ctl.target.set(0,0,0);cam.position.setFromSpherical(sph.set(fitDist(),.86,PI/4));ctl.update()}}
+    if(reset||first){first=false;zoom=1;focus=null;free=null;ctl.target.set(0,0,0);cam.position.setFromSpherical(sph.set(fitDist(),.86,PI/4));ctl.update()}}
   // dời khung nhìn sang phải khi bảng mua / chọn che góc trái
   let pad=0,padNow=0;const shift=p=>{cam.setViewOffset(vw,vh,-Math.round(p/2),Math.round(vh*.055),vw,vh);cam.updateProjectionMatrix()};
   let level=0;
@@ -295,9 +299,9 @@ function create(stage,opt){
   function tick(dt){clock+=dt;
     for(const a of anims.slice()){a.t+=dt;const t=Math.min(1,a.t/a.dur);a.fn(t);if(t>=1){anims.splice(anims.indexOf(a),1);a.ok()}}
     walk(dt);
-    if(hold>0){hold-=dt;if(hold<=0&&hold>-1e8){const k=cam.position.distanceTo(ctl.target)/(d0||1);if(Math.abs(k-1)>.02)zoom=clamp(cam.position.distanceTo(ctl.target)/want()*zoom,.25,1.8)}}
-    else{const k=1-Math.exp(-dt*2.8);tgt.copy(free||(focus?focus.g.position:ZERO));if(focus&&!strong)tgt.multiplyScalar(.6);tgt.y=0;off.copy(cam.position).sub(ctl.target);ctl.target.lerp(tgt,k);off.setLength(lerp(off.length(),want(),k));cam.position.copy(ctl.target).add(off)}
-    if(Math.abs(pad-padNow)>.5){padNow=lerp(padNow,pad,1-Math.exp(-dt*5));shift(padNow)}
+    if(hold>0){if(!free&&off.copy(cam.position).sub(ctl.target).distanceTo(from)>d0*.012)goFree();hold-=dt;if(hold<=0&&hold>-1e8){const k=cam.position.distanceTo(ctl.target)/(d0||1);if(Math.abs(k-1)>.02)zoom=clamp(cam.position.distanceTo(ctl.target)/want()*zoom,.25,1.8)}}
+    else if(!free){const k=1-Math.exp(-dt*2.8);tgt.copy(focus?focus.g.position:ZERO);if(focus&&!strong)tgt.multiplyScalar(.6);tgt.y=0;off.copy(cam.position).sub(ctl.target);ctl.target.lerp(tgt,k);off.setLength(lerp(off.length(),want(),k));cam.position.copy(ctl.target).add(off)}
+    if(!free&&Math.abs(pad-padNow)>.5){padNow=lerp(padNow,pad,1-Math.exp(-dt*5));shift(padNow)}
     ctl.update();
     const az=ctl.getAzimuthalAngle(),q=-az/(PI/2);let d=q-quad;d-=Math.round(d/4)*4;if(Math.abs(d)>.62){quad=Math.round(q);cells.forEach(paint)}
     toks.forEach((t,i)=>{const yaw=t.busy?t.yaw:az;let y=yaw-t.b.rotation.y;y-=Math.round(y/(2*PI))*2*PI;t.b.rotation.y+=y*(1-Math.exp(-dt*14));const me=i===curId;t.ring.scale.setScalar(me?1.12+Math.sin(clock*5)*.07:1);t.b.position.y=me&&!t.busy&&!t.jail&&!calm?Math.abs(Math.sin(clock*4))*.12:0});
