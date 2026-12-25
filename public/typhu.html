@@ -290,13 +290,14 @@ const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm 
 // cấp nhà: 0 đất trống, 1–2 số tầng, KS = 3 là khách sạn
 const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,55],KS=3;
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
-const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tma:400,vietteo:250};
+const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tma:280,vietteo:500}, // mức thu mỗi lần (Grab, TMA: trung bình) để bot tính
+  TMA_MIN=8,TMA_FEE=1000;
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
   {base:2,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
   {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 100 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 400).',r:'thu 300 trở lên'},
-  {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',r:'thu 400 hoặc phạt 1 xúc xắc'},
-  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).',r:'thu 250 trở lên'},
+  {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân gieo 2 xúc xắc: ra lớn hơn 8 phải trả 1.000, từ 8 trở xuống không mất gì.',r:'gieo trên 8 thu 1.000'},
+  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 500, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 550).',r:'thu 500 trở lên'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
 let G3=null;   // bàn cờ 3D (ban3d.js); null = chưa tải xong hoặc máy không chạy được 3D
@@ -578,13 +579,15 @@ function payRent(p,i){
 // khách dừng ở công ty của người khác
 function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
   if(c.co==='grab'){p.fx.grab={to:ow.id};log(`🛵 ${p.name} đi xe ôm ${c.n}: lần gieo tới trả ${ow.name} tổng xúc xắc × ${GRAB_X}.`);return}
-  if(c.co==='tma')return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:`Thu ${fm(coFee(400))}`},{v:1,l:'Khách chỉ được 1 xúc xắc lượt tiếp theo'}],'list',v=>v?(p.money>3000?350:450):coFee(400),v=>{
-    if(!v){const f=coFee(400);log(`💻 ${ow.name} thu ${fm(f)} của ${p.name} ở ${c.n}.`);payTo(p,ow,f,c.n);return}
-    p.oneDie=p.turns+1;log(`💻 ${ow.name} gắn hiệu ứng: ${p.name} chỉ được dùng 1 xúc xắc ở lượt tiếp theo.`)});
-  // VIN: khách nào cũng trả 300, thêm 100 mỗi ô từ ô thứ 5; Vietteo: dưới 4 ô đất thì miễn, 4 ô trả 250, thêm 50 mỗi ô từ ô thứ 5
+  // TMA: khách tự gieo; đợi xúc xắc dừng rồi mới tính tiền
+  if(c.co==='tma')return ask(p,`${c.n}: gieo ra trên ${TMA_MIN} thì trả ${fm(TMA_FEE)}`,[{v:0,l:'🎲 Gieo xúc xắc'}],'roll',null,()=>{
+    const a=d6(),b=d6(),sum=a+b,gid=GID;S.dice=[a,b];S.dseq++;S.by=p.id;S.one=false;S.phase='moving';
+    GOON=()=>{S.phase='landing';const lose=sum>TMA_MIN;log(`💻 ${p.name} gieo ${a}-${b} = ${sum} ở ${c.n}: ${lose?`trả ${ow.name} ${fm(TMA_FEE)}`:'không mất gì'}.`);if(lose)payTo(p,ow,TMA_FEE,c.n);finish(cur())};
+    MOVE_T=setTimeout(()=>{if(gid===GID)GOON()},DICE_MS+300);return true});
+  // VIN: khách nào cũng trả 300, thêm 100 mỗi ô từ ô thứ 5; Vietteo: dưới 4 ô đất thì miễn, 4 ô trả 500, thêm 50 mỗi ô từ ô thứ 5
   if(c.co==='vietteo'||c.co==='vin'){const n=Object.values(S.own).filter(o=>o.o===p.id).length,vin=c.co==='vin';
     if(!vin&&n<4){log(`${c.ic} ${p.name} có ${n} ô đất (dưới 4), không phải trả gì ở ${c.n}.`);return}
-    const amt=coFee((vin?300:250)+(vin?100:50)*Math.max(0,n-4));log(`${c.ic} ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
+    const amt=coFee(CO_RENT[c.co]+(vin?100:50)*Math.max(0,n-4));log(`${c.ic} ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
 // phí xe ôm Grab: tính theo lần gieo kế tiếp, trả khi đi xong để không lộ kết quả lúc xúc xắc còn lăn
 function diceMove(p,sum){if(p.fx.grab)p.fx.grab.due=sum;return moveBy(p,sum,DICE_MS)}
 function grabPay(p){const g=p.fx.grab,ow=S.players[g.to],amt=g.due*GRAB_X;delete p.fx.grab;if(ow.out)return;
@@ -730,7 +733,7 @@ function act(pid,a,arg){
     if(p.jail&&p.oneDie===p.turns)p.oneDie=p.turns+1;   // đang ở tù: hiệu ứng 1 xúc xắc chờ tới lượt đầu tiên sau khi ra tù
     const one=!p.jail&&p.oneDie===p.turns;if(one)delete p.oneDie;
     const d1=d6(),d2=one?d1:d6(),dbl=!one&&d1===d2,sum=one?d1:d1+d2,ds=one?`${d1} (1 xúc xắc)`:`${d1}-${d2}`;
-    S.dice=[d1,d2];S.dseq++;S.one=one;S.card=null;S.built=false;
+    S.dice=[d1,d2];S.dseq++;S.by=pid;S.one=one;S.card=null;S.built=false;
     const go=dbl||(!one&&d1+d2===7&&(d1===1||d1===6));   // đôi hoặc cặp 1-6
     if(p.jail){
       if(go){p.jail=0;S.again=false;log(`🎲 ${p.name} gieo ${ds}: ${dbl?'đôi':'cặp 1-6'}, được ra tù!`);return diceMove(p,sum),sync()}
@@ -759,7 +762,7 @@ function act(pid,a,arg){
 // ---------- Vua cá độ: gieo lần lượt ----------
 const BET_MS=10000;
 function betRoll(pid){const B=S.bet;if(S.phase!=='bet'||!B||B.wait||B.order[B.i]!==pid)return;
-  const q=S.players[pid],h=S.players[B.pid],r=d6();if(h.out){S.bet=null;S.phase='landing';return finish(cur())}S.dice=[r,r];S.dseq++;S.one=true;B.wait=true;B.last=r;sync();
+  const q=S.players[pid],h=S.players[B.pid],r=d6();if(h.out){S.bet=null;S.phase='landing';return finish(cur())}S.dice=[r,r];S.dseq++;S.by=pid;S.one=true;B.wait=true;B.last=r;sync();
   const gid=GID;setTimeout(()=>{if(gid!==GID||S.phase!=='bet')return;
     if(B.i===0){B.base=r;log(`🎲 ${h.name} (Vua cá độ) gieo được ${r}.`)}
     else if(r<B.base){log(`🎲 ${q.name} ra ${r} < ${B.base}, nộp ${fm(B.v)} cho ${h.name}.`);payTo(q,h,B.v,'cá độ')}
@@ -1018,7 +1021,7 @@ async function open3D(){msg3('Đang tải bàn cờ…');
   if(typeof BAN3D==='undefined')try{await load3D()}catch(e){return msg3('<b>Chưa tải được bàn cờ</b>Hãy kiểm tra mạng rồi bấm Thử lại.',true)}
   G3=BAN3D&&BAN3D.create($('stage'),{groups:GROUPS.map(g=>g.c),idle:()=>!$('lobby').hidden,
     onMid:far=>$('mid').classList.toggle('far',far),
-    onGo:()=>{const b=$('mid').querySelector('.go');if(b&&!b.disabled)doAct(b.dataset.a)},
+    onGo:()=>{const b=$('mid').querySelector('.go');if(b&&!b.disabled)doAct(b.dataset.a,b.dataset.i)},
     onCell:i=>{if(!S)return;if(S.phase==='pick'&&S.pick&&S.pick.pid===NET.me&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===i))return doAct('pick',i);if($('cardPop').hidden)cellInfo(i)},
     onFree:()=>{$('camSel').value='free'},   // tự chỉnh camera thì danh sách chuyển sang "Tự do"
     onLost:()=>msg3('<b>Bàn cờ bị ngắt</b>Máy vừa dừng phần 3D, game đang mở lại. Nếu chờ lâu, hãy đóng bớt tab hoặc ứng dụng khác.'),onBack:()=>msg3(''),
@@ -1036,8 +1039,8 @@ function render(left){
   $('roundChip').textContent=(NET.spec?'👁️ Đang xem · ':'')+(S.mode==='honloan'?'🔥 Hỗn loạn · ':'')+(S.phase==='over'?'Hết ván':`Vòng ${S.round}${S.maxRounds?'/'+S.maxRounds:''}`);
   const pkCells=picking&&S.pick.kind==='cell'?S.pick.opts.map(x=>x.v):[];
   if(G3)draw3D(pkCells);
-  const onBoard=pkCells.length&&G3&&$('msg3').hidden;   // thẻ chọn ô: bấm thẳng trên bàn, chỉ mở bảng khi bàn 3D không dùng được
-  $('pkHint').hidden=!onBoard;if(onBoard)setHTML($('pkHint'),`${esc(S.pick.prompt)}<small>Bấm vào ô đang sáng trên bàn cờ</small>`);
+  const rolling=picking&&S.pick.kind==='roll',onBoard=(pkCells.length||rolling)&&G3&&$('msg3').hidden;   // thẻ chọn ô: bấm thẳng trên bàn, chỉ mở bảng khi bàn 3D không dùng được
+  $('pkHint').hidden=!onBoard;if(onBoard)setHTML($('pkHint'),`${esc(S.pick.prompt)}<small>${rolling?'Bấm nút GIEO trên bàn cờ':'Bấm vào ô đang sáng trên bàn cờ'}</small>`);
   // khu giữa
   let h='',go=null;   // go: nút gieo đặt ở giữa bàn cờ
   if(S.phase==='rps'){if(S.card&&!S.card.wait)$('cardPop').hidden=true;const R=S.rps,inIt=R.alive.includes(NET.me),picked=R.done.includes(NET.me);
@@ -1059,7 +1062,7 @@ function render(left){
     else if(S.phase==='debt'){const d=S.players[S.debt.pid];
       if(d.id!==NET.me)h+=`<div class="mut">${esc(d.name)} thiếu ${fm(-d.money)}, đang chọn nhà đất để bán…</div>`;
       else h+=askBox(`💸 Bạn còn thiếu ${fm(-d.money)}`,`<div class="mut askS">Chọn nhà hoặc đất để bán, đúng giá đã mua.</div><div id="pickBox">${Object.keys(S.own).map(Number).filter(i=>S.own[i].o===d.id).map(i=>{const c=CELLS[i],o=S.own[i];return`<button data-a="sell" data-i="${i}"><span>${c.ic} ${esc(c.n)}<small>${o.lv===KS?'hạ khách sạn':o.lv?'bán 1 tầng':c.t==='co'?'bán công ty':c.t==='dock'?'bán nhà ga':'bán đất'} <b style="color:#1f7a43">+${fm(o.lv?lvPaid(i):c.price)}</b></small></span></button>`}).join('')}</div>`)}
-    else if(picking){if(!onBoard)h+=pickPanel()}
+    else if(picking){if(!onBoard)h+=pickPanel();if(rolling)go=['pick','']}
     else if(mine){
       if(S.phase==='roll'){go=['roll',p.jail?'tìm đôi':S.dbl?'tiếp':''];
         if(p.jail)h+=askBox('🔒 Bạn đang ở tù, chọn cách ra',`<div class="askRow"><button class="pri" data-a="roll">🎲 Gieo tìm đôi hoặc 1-6</button><button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>💵 Nộp ${fm(bailOf(me))} ra tù</button>${me.free?'<button data-a="pass">📜 Dùng thẻ ân xá</button>':''}</div>`)}
@@ -1068,15 +1071,16 @@ function render(left){
       else if(S.phase==='end')h+=`<div class="mut">Đang chuyển lượt…</div>`;
     }else if(S.phase==='buy')h+=`<div class="mut">${esc(p.name)} đang ${S.own[p.pos]?'xây nhà':'cân nhắc mua'} ở ${esc(CELLS[p.pos].n)}…</div>`;
     else if(S.phase==='card')h+=`<div class="mut">${esc(p.name)} đang mở thẻ…</div>`;
-    else if(S.phase==='pick')h+=`<div class="mut">${esc(S.players[S.pick.pid].name)} đang chọn: ${esc(S.pick.prompt)}…</div>`;
+    else if(S.phase==='pick')h+=`<div class="mut">${esc(S.players[S.pick.pid].name)} ${S.pick.kind==='roll'?'chuẩn bị gieo':'đang chọn'}: ${esc(S.pick.prompt)}…</div>`;
     h+='<div id="tmr"></div>';
   }
   setHTML($('hudInfo'),h);fitAsk([S.phase,S.turn,S.dseq,S.phase==='pick'?S.pick.prompt:S.phase==='rps'?S.rps.title:S.phase==='debt'?S.debt.pid:''].join('|'));
   $('mid').hidden=!!NET.spec||me.out||S.phase==='rps'||S.phase==='over';
-  setHTML($('mid'),`<button class="go" ${go?`data-a="${go[0]}"`:'disabled'}>Gieo xúc xắc</button>`);
+  setHTML($('mid'),`<button class="go" ${go?`data-a="${go[0]}" data-i="0"`:'disabled'}>Gieo xúc xắc</button>`);
   if(G3){G3.setGo(!!go,go?go[1]:'');G3.setMoney(fm(me.money),!NET.spec&&!me.out)}
   if(go&&!p.jail&&G3&&farT!==S.turn+'|'+S.dseq){farT=S.turn+'|'+S.dseq;setTimeout(()=>{if(S&&$('mid').classList.contains('far')&&$('mid').querySelector('.go:enabled'))tell('Tới lượt bạn gieo. Nút gieo đang ngoài khung nhìn, chọn camera "Toàn bàn" để thấy.')},1500)}
-  if(S.dseq!==lastDseq){const by=S.phase==='bet'&&S.bet?S.bet.order[S.bet.i]:S.turn;if(G3)G3.roll(S.dice,lastDseq>=0,by===NET.me&&!NET.spec);lastDseq=S.dseq}
+  if(S.dseq!==lastDseq){if(G3)G3.roll(S.dice,lastDseq>=0,S.by===NET.me&&!NET.spec);   // S.by: người vừa gieo
+    lastDseq=S.dseq}
   // danh sách người chơi
   renderMyCards(me);renderOrder();$('testBtn').hidden=NET.mode!=='local'||S.phase==='over';$('giveUp').hidden=!!NET.spec||S.phase==='over'||!S.players[NET.me]||S.players[NET.me].out;
   $('plist').className=S.players.length>5?'many':'';   // đông người thì thu gọn dòng để thấy đủ cả bàn
