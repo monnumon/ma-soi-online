@@ -204,7 +204,7 @@ header h1{font-size:26px;color:var(--moon)}
 /* tiền bay */
 .coin{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:40;pointer-events:none;background:radial-gradient(circle at 35% 30%,#fff6c2,#ffd34a 45%,#c98a00);border:2px solid #8a5a00;box-shadow:0 2px 4px rgba(0,0,0,.5);font:800 11px/18px sans-serif;color:#7a4a00;text-align:center}
 .mfl{position:absolute;z-index:41;pointer-events:none;font-family:"Baloo 2";font-weight:800;font-size:20px;white-space:nowrap;text-shadow:0 2px 3px #000;transform:translate(-50%,-50%)}
-.mfl.g{color:#7dff8a}.mfl.r{color:#ff7272}
+.mfl.go{font-size:34px}.mfl.g{color:#7dff8a}.mfl.r{color:#ff7272}
 .tok,.bld{
   position:absolute;pointer-events:none;
   transform-origin:50% 88%;
@@ -472,7 +472,7 @@ const CARDS={
     {n:'Bỏ bùa',x:'Chỉ định 1 người bất kỳ tiến hoặc lùi 3 bước.',
       f:p=>ask(p,'Chọn người bị bỏ bùa',alive().map(q=>({v:q.id,l:q.name})),'player',()=>Math.random(),w=>ask(p,`${S.players[w].name} tiến hay lùi 3 bước?`,[{v:w*2,l:'Tiến 3 bước'},{v:w*2+1,l:'Lùi 3 bước'}],'list',()=>Math.random(),v=>{const q=S.players[v>>1],bk=v&1;log(`🪄 ${p.name} bỏ bùa ${q===p?'chính mình':q.name}: ${bk?'lùi':'tiến'} 3 bước.`);
           if(q===p)return bk?stepBack(p):moveBy(p,3);
-          if(bk)q.pos=(q.pos+N-3)%N;else{q.pos=(q.pos+3)%N;if(q.pos<3)gain(q,GO_PAY,'qua Xuất phát')}
+          if(bk)q.pos=(q.pos+N-3)%N;else{q.pos=(q.pos+3)%N;if(q.pos<3)passGo(q)}
           return resolveOther(q)}))},
     {n:'Bạn sợ à',x:'Chỉ định 2 người bất kỳ chơi kéo búa bao. Người thua chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',
       f:p=>{const al=alive().filter(q=>!q.jail);if(al.length<2)return note('Không đủ 2 người ngoài tù: thẻ không dùng được, trả về bộ bài.');
@@ -716,10 +716,12 @@ function festival(p){if(S.pot>0){const v=S.pot;S.pot=0;log(`🧧 ${p.name} nhậ
 function resolveOther(q){const c=CELLS[q.pos];
   if(c.price)return payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q)}
 
-// di chuyển từng ô (có hoạt ảnh); đi qua Xuất phát nhận tiền
+// tiền qua Xuất phát phát ngay lúc quân chạm ô (go: hiện "+2.000" liền, không chờ đồng xu bay từ Bank)
+function passGo(p){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);if(gain(p,GO_PAY,'qua Xuất phát'))S.mfx[S.mfx.length-1].go=1}
+// di chuyển từng ô (có hoạt ảnh); tới Xuất phát thì dừng nửa giây để thấy tiền rồi đi tiếp
 function moveBy(p,n,first=170){const gid=GID;S.phase='moving';
-  const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;const tc=$('c'+p.pos);if(tc){tc.classList.remove('squash');void tc.offsetWidth;tc.classList.add('squash')}if(p.pos===0){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);gain(p,GO_PAY,'qua Xuất phát')}
-    n--;GOON=n>0?step:()=>land(p);sync();if(n>0)MOVE_T=setTimeout(step,130);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},180)};
+  const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;const tc=$('c'+p.pos);if(tc){tc.classList.remove('squash');void tc.offsetWidth;tc.classList.add('squash')}if(p.pos===0)passGo(p);
+    n--;GOON=n>0?step:()=>land(p);sync();if(n>0)MOVE_T=setTimeout(step,p.pos?130:500);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},180)};
   GOON=step;MOVE_T=setTimeout(step,first);return true}
 function moveTo(p,i){return moveBy(p,((i-p.pos)+N)%N||N)}
 
@@ -1049,6 +1051,7 @@ function moneyLabel(p,t,c){const e=document.createElement('div');e.className='mf
 function bumpMe(){bumpEl($('mePanel'),'bump');bumpEl($('mid'),'bump')}
 function bumpEl(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 function flyMoney(m,n){
+  if(m.go){setTimeout(()=>{moneyLabel(moneyPt(m.t),'+'+fm(m.a),'g go');if(m.t===NET.me)bumpMe()},use3d?170:60);return}
   setTimeout(()=>{const st=$('stage'),a=moneyPt(m.f),b=moneyPt(m.t),k=Math.min(7,3+Math.floor(m.a/700)),lift=Math.min(170,50+Math.hypot(b.x-a.x,b.y-a.y)*.35);
     moneyLabel(a,'−'+fm(m.a),'r');if(m.f===NET.me)bumpMe();
     const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-lift;
@@ -1283,7 +1286,7 @@ function render(left){
   $('meHead').className='mh'+(me===p&&S.phase!=='over'?' cur':'')+(me.out?' out':'');
   $('mePanel').hidden=!!NET.spec;
   { const mf=S.mfx||[],mx=mf.length?mf[mf.length-1].k:(S.mseq||0);
-    if(lastMseq<0||mx<lastMseq)lastMseq=mx;else{let n=0;for(const m of mf)if(m.k>lastMseq)flyMoney(m,n++);lastMseq=mx} }
+    if(lastMseq<0||mx<lastMseq)lastMseq=mx;else{let n=0;for(const m of mf)if(m.k>lastMseq)flyMoney(m,m.go?n:n++);lastMseq=mx} }
   setHTML($('log'),S.log.slice(0,60).map(t=>`<div>${esc(t)}</div>`).join(''));
   if(S.ann&&S.ann.id!==annLast){annLast=S.ann.id;const el=$('ann');el.textContent=S.ann.t;el.hidden=false;clearTimeout(annT);annT=setTimeout(()=>el.hidden=true,3500)}
   if(S.log[0]&&S.log[0]!==toastLast){toastLast=S.log[0];const el=$('toast');el.textContent=S.log[0];el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),3200)}
