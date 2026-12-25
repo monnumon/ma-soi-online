@@ -112,6 +112,8 @@ header h1{font-size:26px;color:var(--moon)}
 #cardPop.chance{--c1:#d22f22}#cardPop.chest{--c1:#118a4a}
 .rpsRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rpsRow span{display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:1.1}.rpsRow img{width:34px;height:38px}.rpsRow span.ok{color:var(--good)}
 .rpsBtn{font-size:17px;min-width:96px!important}
+.askP .bwBtn{font-size:19px;font-weight:800;min-width:124px!important;min-height:58px;border:3px solid #20242c;border-radius:14px;cursor:pointer}.askP .bwBtn.trang{background:#fff;color:#20242c}.askP .bwBtn.den{background:#20242c;color:#fff}
+.bwRes{display:flex;gap:10px;margin-top:10px}.bwBox{flex:1;min-width:0;border:3px solid #20242c;border-radius:14px;padding:6px 6px 8px;text-align:center;opacity:.55}.bwBox>b{font-size:20px}.bwBox.trang{background:#fff;color:#20242c}.bwBox.den{background:#20242c;color:#fff}.bwBox.win{opacity:1;outline:4px solid #f2b632}
 #turnInfo{display:flex;align-items:center;gap:8px;font-weight:600}
 #turnInfo img{width:34px;height:38px}
 #acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -453,11 +455,11 @@ function newGame(seats,opt){
   if(G3)G3.clearTokens();
   GID++;clearTimeout(T);clearTimeout(MOVE_T);PICK=null;
   S={players:seats.map((s,i)=>({id:i,name:s.name,avatar:s.avatar,color:PCOL[i%PCOL.length],money:opt.cash,pos:0,jail:0,free:0,out:false,bot:!!s.bot,remote:!!s.remote,turns:0,fx:{}})),
-    own:{},cfx:{},turn:0,phase:'rps',rps:{alive:seats.map((_,i)=>i),done:[],round:1,last:null,wait:false},dice:[1,1],dseq:0,dbl:0,again:false,pot:0,log:[],card:null,pick:null,round:1,maxRounds:opt.rounds,winner:null,rank:null};
+    own:{},cfx:{},turn:0,phase:'rps',rps:{alive:seats.map((_,i)=>i),done:[],round:1,last:null,wait:false,...(seats.length>3?{bw:true,title:BW_T}:{})},dice:[1,1],dseq:0,dbl:0,again:false,pot:0,log:[],card:null,pick:null,round:1,maxRounds:opt.rounds,winner:null,rank:null};
   S.mode=opt.mode==='honloan'?'honloan':'thuong';S.big=!!opt.big;S.wait=[10,20,30,40,50,60].includes(+opt.wait)?+opt.wait:0;setBoard(S.mode,S.big);
   const pool=t=>[...CARDS[t].keys()].filter(k=>S.mode==='honloan'||!CARDS[t][k].n||CARDS[t][k].both);   // chế độ Thường: bỏ các thẻ đặc biệt
   DECK={chance:shuffle(pool('chance')),chest:shuffle(pool('chest'))};
-  log(`Ván mới (chế độ ${S.mode==='honloan'?'Hỗn loạn':'Thường'})! Mỗi người có ${fm(opt.cash)} vốn${opt.rounds?`, chơi ${opt.rounds} vòng`:''}. Oẳn tù tì để chọn người đi trước!`);RPS={};
+  log(`Ván mới (chế độ ${S.mode==='honloan'?'Hỗn loạn':'Thường'})! Mỗi người có ${fm(opt.cash)} vốn${opt.rounds?`, chơi ${opt.rounds} vòng`:''}. ${seats.length>3?'Chọn trắng đen, phe ít người hơn đi tiếp, để tìm người đi trước!':'Oẳn tù tì để chọn người đi trước!'}`);RPS={};
   sync();
 }
 
@@ -793,17 +795,26 @@ function botAct(p){
 // hẹn giờ cho bot / người chơi online đứng im quá lâu
 // ---------- oẳn tù tì chọn người đi trước ----------
 const RPS_MS=5000;const RPS_K=['bua','keo','bao'],RPS_ICON={bua:'✊',keo:'✌️',bao:'✋'},RPS_NAME={bua:'búa',keo:'kéo',bao:'bao'},RPS_BEAT={bua:'keo',keo:'bao',bao:'bua'};
-function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[pid].out||!RPS_K.includes(c)||!R.alive.includes(pid)||pid in RPS)return;
+// từ 4 người: chọn trắng/đen trước, màu ít người hơn đi tiếp; còn 3 hoặc 2 người thì oẳn tù tì, còn 1 người thì đi trước luôn
+const BW_K=['trang','den'],BW_NAME={trang:'trắng',den:'đen'},BW_T='Trắng hay đen?',rpsKeys=R=>R.bw?BW_K:RPS_K;
+function bwEnd(R,picks){const by={trang:[],den:[]};for(const id of R.alive)by[picks[id]].push(id);
+  const a=by.trang.length,b=by.den.length,say=`${a} trắng, ${b} đen`,nm=ids=>ids.map(id=>S.players[id].name).join(', ');
+  if(a===b||!a||!b){R.last={picks,text:a===b?`${say}: bằng nhau, chọn lại nào.`:`Tất cả cùng chọn ${a?'trắng':'đen'}, chọn lại nào.`};log(`⚪⚫ ${say} → chọn lại.`);return}
+  const w=a<b?'trang':'den';R.alive=by[w];
+  R.last={picks,win:w,text:R.alive.length===1?`${nm(R.alive)} một mình chọn ${BW_NAME[w]}, được đi trước!`:`Màu ${BW_NAME[w]} ít hơn: ${nm(R.alive)} đi tiếp${R.alive.length<4?', vào oẳn tù tì':''}!`};
+  log(`⚪⚫ ${say} → ${R.last.text}`)}
+function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[pid].out||!rpsKeys(R).includes(c)||!R.alive.includes(pid)||pid in RPS)return;
   RPS[pid]=c;R.done.push(pid);
   if(R.done.length<R.alive.length)return sync();
   const picks={...RPS},kinds=[...new Set(Object.values(picks))];RPS={};R.done=[];R.wait=true;
   const show=R.alive.map(id=>`${S.players[id].name} ${RPS_ICON[picks[id]]}`).join(' · ');
-  if(kinds.length!==2){R.last={picks,text:'Hòa! Ra lại nào.'};log(`✊ Oẳn tù tì: ${show} → hòa.`)}
+  if(R.bw)bwEnd(R,picks);
+  else if(kinds.length!==2){R.last={picks,text:'Hòa! Ra lại nào.'};log(`✊ Oẳn tù tì: ${show} → hòa.`)}
   else{const w=RPS_BEAT[kinds[0]]===kinds[1]?kinds[0]:kinds[1];R.alive=R.alive.filter(id=>picks[id]===w);
     R.last={picks,text:R.alive.length>1?`${RPS_NAME[w]} thắng! ${R.alive.map(id=>S.players[id].name).join(', ')} ra tiếp.`:R.duel!=null&&R.out==='jailWin'?`${S.players[R.alive[0]].name} thắng nên phải vào tù! 🚨`:R.duel!=null&&R.out==='jailLose'?`${S.players[R.alive[0]].name} thắng kiện! ⚖️ ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua, phải vào tù.`:R.duel!=null?`${S.players[R.alive[0]].name} thắng! 🦵 ${S.players[R.pair.find(id=>id!==R.alive[0])].name} thua: lượt tiếp theo chỉ được dùng 1 xúc xắc.`:`${S.players[R.alive[0]].name} thắng, được đi trước!`};
     log(`✊ Oẳn tù tì: ${show} → ${RPS_NAME[w]} thắng.`)}
   sync();const gid=GID;
-  setTimeout(()=>{if(gid!==GID||S.phase!=='rps')return;R.wait=false;R.round++;
+  setTimeout(()=>{if(gid!==GID||S.phase!=='rps')return;R.wait=false;R.round++;if(R.bw&&R.alive.length<4){R.bw=false;delete R.title}
     if(R.duel!=null&&R.alive.length===1){const wi=S.players[R.alive[0]],lo=S.players[R.pair.find(id=>id!==R.alive[0])];
       if(R.out==='jailWin'){log(`⚖️ ${wi.name} thắng nên phải vào tù!`);toJail(wi)}
       else if(R.out==='jailLose'){log(`⚖️ ${lo.name} thua kiện, phải vào tù!`);toJail(lo)}
@@ -813,7 +824,7 @@ function rpsPick(pid,c){const R=S.rps;if(S.phase!=='rps'||!R||R.wait||S.players[
       for(const q of S.players)if(q.wantOut&&!q.out&&giveUpNow(q))return}
     sync()},2200)}
 function rpsTick(){const R=S.rps;if(S.phase!=='rps'||R.wait)return;
-  for(const id of [...R.alive])if(!(id in RPS)){const q=S.players[id];if(q.bot||Date.now()>=deadline-50)rpsPick(id,RPS_K[Math.floor(Math.random()*3)])}}
+  for(const id of [...R.alive])if(!(id in RPS)){const q=S.players[id];if(q.bot||Date.now()>=deadline-50){const K=rpsKeys(R);rpsPick(id,K[Math.floor(Math.random()*K.length)])}}}
 function pump(){
   clearTimeout(T);if(NET.mode==='client'||!S||S.phase==='over'||S.phase==='moving'||S.phase==='landing')return;
   if(S.phase==='rps'){const R=S.rps;if(R.wait)return;const bot=R.alive.some(id=>!(id in RPS)&&S.players[id].bot);
@@ -1043,9 +1054,11 @@ function render(left){
   let h='',go=null;   // go: nút gieo đặt ở giữa bàn cờ
   if(S.phase==='rps'){if(S.card&&!S.card.wait)$('cardPop').hidden=true;const R=S.rps,inIt=R.alive.includes(NET.me),picked=R.done.includes(NET.me);
     let b='';
-    if(R.last&&R.wait)b+=`<div class="rpsRow">${Object.entries(R.last.picks).map(([id,c])=>`<span><img alt="" src="${avOf(S.players[id])}">${RPS_ICON[c]}</span>`).join('')}</div><div class="askS"><b>${esc(R.last.text)}</b></div>`;
+    if(R.last&&R.wait&&R.bw)b+=`<div class="bwRes">${BW_K.map(k=>{const L=Object.entries(R.last.picks).filter(e=>e[1]===k);return `<div class="bwBox ${k}${R.last.win===k?' win':''}"><b>${L.length}</b><div class="rpsRow">${L.map(([id])=>`<span><img alt="" src="${avOf(S.players[id])}"></span>`).join('')}</div></div>`}).join('')}</div><div class="askS"><b>${esc(R.last.text)}</b></div>`;
+    else if(R.last&&R.wait)b+=`<div class="rpsRow">${Object.entries(R.last.picks).map(([id,c])=>`<span><img alt="" src="${avOf(S.players[id])}">${RPS_ICON[c]}</span>`).join('')}</div><div class="askS"><b>${esc(R.last.text)}</b></div>`;
     else{b+=`<div class="rpsRow">${R.alive.map(id=>`<span class="${R.done.includes(id)?'ok':''}"><img alt="" src="${avOf(S.players[id])}">${R.done.includes(id)?'✔':'…'}</span>`).join('')}</div>`;
-      if(inIt&&!picked)b+=`<div class="askRow">${RPS_K.map(k=>`<button class="rpsBtn" data-a="rps" data-i="${k}">${RPS_ICON[k]} ${RPS_NAME[k][0].toUpperCase()+RPS_NAME[k].slice(1)}</button>`).join('')}</div>`;
+      if(inIt&&!picked&&R.bw)b+=`<div class="askS">Màu ít người chọn hơn sẽ đi tiếp.</div><div class="askRow">${BW_K.map(k=>`<button class="bwBtn ${k}" data-a="rps" data-i="${k}">${BW_NAME[k][0].toUpperCase()+BW_NAME[k].slice(1)}</button>`).join('')}</div>`;
+      else if(inIt&&!picked)b+=`<div class="askRow">${RPS_K.map(k=>`<button class="rpsBtn" data-a="rps" data-i="${k}">${RPS_ICON[k]} ${RPS_NAME[k][0].toUpperCase()+RPS_NAME[k].slice(1)}</button>`).join('')}</div>`;
       else b+=`<div class="mut askS">${inIt?'Đã chọn, chờ mọi người…':(R.duel!=null&&!R.pair.includes(NET.me)?'Đang xem hai người kéo búa bao…':'Bạn đã bị loại vòng này, chờ những người còn lại…')}</div>`}
     h+=askBox(esc(R.title||'Oẳn tù tì chọn người đi trước'),b)+'<div id="tmr"></div>'}
   else if(S.phase==='over'){const w=S.players[S.winner];h+=`<div id="turnInfo"><img alt="" src="${avOf(w)}">🏆 ${esc(w.name)} thắng!</div><div id="acts">${NET.mode==='client'?'':'<button class="pri" data-a="again">Chơi ván mới</button>'}<button data-a="rank">Xem bảng xếp hạng</button></div>`}
