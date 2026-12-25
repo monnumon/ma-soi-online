@@ -78,7 +78,11 @@ const P={
  jail:k=>{k.box(.8,.07,.8,'#7c859f',0,.035,0,{r:.02}).box(.8,.08,.8,'#7c859f',0,.68,0,{r:.02}).box(.5,.09,.5,'#5d667f',0,.76,0,{r:.02});for(let i=0;i<6;i++){const u=-.33+i*.132;for(const v of [-.35,.35])k.tube(.022,.022,.6,'#c3cadd',[u,.36,v],undefined,'gold',10).tube(.022,.022,.6,'#c3cadd',[v,.36,u],undefined,'gold',10)}k.box(.13,.12,.05,'#ffd34a',.39,.34,0,{mat:'gold',rot:[0,PI/2,0],r:.01})},
  park:k=>{k.tube(.025,.025,.85,'#cfd4e8',[-.42,.42,-.2]).box(.36,.36,.05,'#2f6fe0',-.42,.86,-.2,{r:.03});for(const z of [1,-1])k.box(.045,.22,.01,'#fff',-.42-.05*z,.86,-.2+.028*z).box(.12,.04,.01,'#fff',-.42,.95,-.2+.028*z).box(.12,.04,.01,'#fff',-.42,.86,-.2+.028*z).box(.04,.12,.01,'#fff',-.42+.055*z,.905,-.2+.028*z);
   k.box(.62,.15,.32,'#f0a02c',.12,.14,0,{r:.05,mat:'gloss'}).box(.34,.14,.28,'#f0a02c',.09,.27,0,{r:.05,mat:'gloss'}).box(.3,.09,.29,'#1f2a4d',.09,.275,0,{r:.02,mat:'gloss'}).box(.35,.09,.22,'#1f2a4d',.09,.275,0,{r:.02,mat:'gloss'});for(const x of [-.08,.32])for(const z of [-.15,.15])k.tube(.07,.07,.05,'#15182b',[x,.08,z],[PI/2,0,0]).tube(.035,.035,.056,'#dfe3f2',[x,.08,z],[PI/2,0,0]);for(const z of [-.1,.1])k.ball(.03,'#fff6c8',[.43,.16,z],[.5,1,1],'lit')},
- gojail:k=>k.tube(.32,.36,.12,'#2b2f45',[0,.06,0]).tube(.27,.27,.05,'#cfd4e8',[0,.14,0],undefined,'gold'),
+ // xe cảnh sát, đầu xe hướng +x (đèn chớp và chữ gắn riêng trong policeCar)
+ police:k=>{const w='#f6f8fc',b='#1f4fb8',d='#1b2136';k.box(.84,.13,.4,w,0,.155,0,{r:.045,mat:'gloss'}).box(.845,.05,.405,b,0,.135,0,{r:.02,mat:'gloss'}).box(.44,.15,.35,w,-.05,.285,0,{r:.05,mat:'gloss'}).box(.455,.095,.3,d,-.05,.285,0,{r:.03,mat:'gloss'}).box(.36,.095,.356,d,-.05,.285,0,{r:.03,mat:'gloss'}).box(.03,.1,.36,w,-.05,.285,0)
+   .box(.05,.07,.34,'#3a4056',.425,.11,0,{r:.015}).box(.05,.07,.34,'#3a4056',-.425,.11,0,{r:.015}).box(.02,.05,.16,d,.425,.165,0).box(.09,.02,.3,d,-.05,.368,0,{r:.008});
+  for(const x of [-.26,.26])for(const z of [-.185,.185])k.tube(.085,.085,.06,'#15182b',[x,.085,z],[PI/2,0,0]).tube(.045,.045,.066,'#dfe3f2',[x,.085,z],[PI/2,0,0]);
+  for(const z of [-.135,.135])k.ball(.032,'#fff6c8',[.415,.175,z],[.5,1,1.2],'lit').box(.015,.04,.07,'#ff4040',-.42,.175,z,{mat:'lit'})},
  taxlux:k=>k.add(new THREE.CylinderGeometry(.2,.13,.09,8),'#a7e6ff',[0,.33,0],undefined,undefined,'gloss').add(new THREE.ConeGeometry(.2,.26,8),'#6fd0f7',[0,.155,0],[PI,0,0],undefined,'gloss'),
  tax:k=>{for(const [x,z,n] of [[-.2,0,4],[0,.05,7],[.2,-.02,5]])for(let i=0;i<n;i++)k.tube(.1,.1,.036,i%2?'#ffd34a':'#f0b92e',[x+(i%3-1)*.006,.02+i*.04,z],undefined,'gold',24)},
  // máy gacha: bóng nhựa đủ màu trong bầu kính
@@ -200,8 +204,8 @@ function create(stage,opt){
   const anims=[];const anim=(dur,fn)=>new Promise(ok=>anims.push({t:0,dur,fn,ok}));
 
   // ---------- các ô ----------
-  const TOP=.13;let cells=[],boardG=null,frame=null,half=6,quad=0,key='',floaters=[],siren=null,flags=[],fresh=true;
-  function setBoard(list,k){if(k===key)return;key=k;fresh=true;floaters=[];flags=[];siren=null;clearTokens();
+  const TOP=.13;let cells=[],boardG=null,frame=null,half=6,quad=0,key='',floaters=[],police=null,flags=[],fresh=true;
+  function setBoard(list,k){if(k===key)return;key=k;fresh=true;floaters=[];flags=[];if(police)scene.remove(police.boom);police=null;clearTokens();
     if(boardG){scene.remove(boardG);boardG.children[boardG.children.length-1].children.forEach(m=>m.geometry.dispose());cells.forEach(c=>{c.tex.dispose();c.top.material.dispose();c.top.geometry.dispose()})}
     boardG=new THREE.Group();scene.add(boardG);const n=list.length,L=n/4;half=(L-1)/2+1.5;
     if(frame)scene.remove(frame);const W=half*2;frame=kit('frame'+L,q=>q.box(W+1.1,.56,W+1.1,'#7a4a26',0,-.33,0,{r:.16}).box(W+.5,.06,W+.5,'#e9b949',0,-.04,0,{mat:'gold',r:.03}).box(W+.3,.06,W+.3,'#4b2c14',0,-.02,0));scene.add(frame);
@@ -234,7 +238,20 @@ function create(stage,opt){
     else if(t==='start')put(p('start'),-.3,0,-.3,PI/4,.95);
     else if(t==='jail')put(p('jail'),-.24,0,-.24);
     else if(t==='fest')c.d.park?put(p('park'),-.2,0,-.25,PI/4):put(p('gacha'),-.27,0,-.27,PI/4,1.05);
-    else if(t==='gojail'){put(p('gojail'),-.28,0,-.28);siren=put(new THREE.Mesh(new THREE.SphereGeometry(.23,24,14,0,PI*2,0,PI/2).scale(1,1.35,1),new THREE.MeshStandardMaterial({color:'#ff3b3b',emissive:'#ff1f1f',emissiveIntensity:1,roughness:.2})),-.28,.16,-.28)}}
+    else if(t==='gojail'){police=policeCar();police.home=V(-.26,TOP,-.3);police.g.position.copy(police.home);police.g.rotation.y=police.yaw=-1.1;c.g.add(police.g);police.cell=c}}
+  function policeCar(){const g=new THREE.Group(),body=kit('p_police',P.police),lamp=(x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.075,.055,.125),new THREE.MeshBasicMaterial());m.position.set(x,.402,z);body.add(m);return m};
+    g.add(body);const red=lamp(-.05,-.075),blue=lamp(-.05,.075);
+    for(const z of [1,-1]){const m=sign('CẢNH SÁT',.4,.07,'#f6f8fc','#1f4fb8',84);m.position.set(0,.195,.2035*z);if(z<0)m.rotation.y=PI;body.add(m);signs.push(m)}
+    const boom=new THREE.Sprite(new THREE.SpriteMaterial({map:boomTex(),transparent:true,depthTest:false}));boom.visible=false;boom.renderOrder=9;scene.add(boom);g.scale.setScalar(1.05);return{g,body,red,blue,boom,hot:0}}
+  // hình nổ "RẦM!" kiểu truyện tranh lúc xe húc
+  let boomT=null;function boomTex(){if(boomT)return boomT;const [x,tx]=canvasTex(256,256);const star=(R,r2,c)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<24;i++){const a=i*PI/12,q=i%2?r2:R*(i%4?.86:1);x[i?'lineTo':'moveTo'](128+Math.cos(a)*q,128+Math.sin(a)*q)}x.closePath();x.fill()};
+    star(126,84,'#d8261a');star(108,72,'#ffd34a');x.translate(128,132);x.rotate(-.14);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.font='800 58px "Baloo 2",sans-serif';x.lineWidth=12;x.strokeStyle='#fff';x.strokeText('RẦM!',0,0);x.fillStyle='#8c1210';x.fillText('RẦM!',0,0);tx.needsUpdate=true;return boomT=tx}
+  // xe cảnh sát lùi lấy đà rồi lao tới chỗ quân đang đứng; quân bay đi (run) thì xe lùi về chỗ đậu
+  async function ram(t){const C=police,to=C.cell.g.worldToLocal(t.g.position.clone()).sub(C.home),yaw=-Math.atan2(to.z,to.x),len=Math.hypot(to.x,to.z),n=V(to.x/len,0,to.z/len),go=Math.max(.12,len-.5),mv=k=>C.g.position.copy(C.home).addScaledVector(n,k);let dy=yaw-C.yaw;dy-=Math.round(dy/(2*PI))*2*PI;
+    C.hot=1;await anim(.42,e=>{C.g.rotation.y=C.yaw+dy*io(e);mv(-.16*io(e)+Math.sin(e*40)*.008);C.body.rotation.z=-.05*e});
+    await anim(.13,e=>{mv(lerp(-.16,go,e*e));C.body.rotation.z=.04});
+    C.boom.position.copy(t.g.position).y+=.75;C.boom.visible=true;anim(.6,e=>{const q=e<.25?out(e/.25):1;C.boom.scale.setScalar(1.5*q);C.boom.material.opacity=e<.6?1:1-(e-.6)/.4}).then(()=>{C.boom.visible=false});
+    anim(1.1,e=>{const q=io(clamp((e-.3)/.7,0,1));mv(go*(1-q)+(e<.3?Math.sin(e/.3*PI)*.07:0));C.g.rotation.y=C.yaw+dy*(1-q);C.body.rotation.z=.1*Math.sin(Math.min(1,e/.25)*PI)}).then(()=>{C.hot=0;C.body.rotation.z=0})}
   function paint(c){const x=c.x,d=c.d,W=x.canvas.width,H=384,dark=d.t==='chance'||d.t==='chest';
     x.setTransform(1,0,0,1,0,0);x.fillStyle=d.t==='chance'?'#d8374a':d.t==='chest'?'#1c9a5c':d.t==='co'?'#fff3cf':c.corner?'#efe1bb':'#f8f1de';x.fillRect(0,0,W,H);
     const band=d.t==='prop'?opt.groups[d.g]:d.t==='co'?'#e2b93b':d.t==='dock'?'#c9cfdf':null;if(band){x.fillStyle=band;x.fillRect(0,0,W,126);x.fillStyle='rgba(0,0,0,.16)';x.fillRect(0,122,W,5)}
@@ -276,9 +293,9 @@ function create(stage,opt){
     return{p:onCell(c,x+(c.corner?.1:0),TOP,(c.corner?.3:.26)+z),s}}
   function settle(){for(const t of toks){if(!t.on||t.busy||t.path.length)continue;const s=spot(t),a=t.g.position.clone(),s0=t.g.scale.x;if(a.distanceTo(s.p)<.005&&Math.abs(s0-s.s)<.005||t.set&&t.set.distanceTo(s.p)<.005&&t.ss===s.s)continue;t.set=s.p;t.ss=s.s;const id=t.sid=(t.sid||0)+1;anim(.22,e=>{if(t.sid!==id||t.busy)return;t.g.position.lerpVectors(a,s.p,io(e));t.g.scale.setScalar(lerp(s0,s.s,e))})}}
   // chạy lần lượt các bước đã nhận; bị dồn nhiều bước thì nhảy nhanh hơn cho kịp máy chủ phòng
-  async function run(t){if(t.busy)return;t.busy=true;t.set=null;while(t.path.length&&toks.includes(t)){const st=t.path.shift(),a=t.g.position.clone(),s0=t.g.scale.x,c=cells[st.pos];if(!c)break;t.pos=st.pos;t.jail=st.jail;t.busy=false;const S=st.hop&&t.path.length?{p:onCell(c,c.corner?.1:0,TOP,c.corner?.3:.26),s:.72}:spot(t);t.busy=true;
-      if(S.p.distanceTo(a)>.05)t.yaw=Math.atan2(S.p.x-a.x,S.p.z-a.z);const hi=st.hop?.36:clamp(S.p.distanceTo(a)*.32,.6,3.2);
-      await anim(st.hop?Math.max(.075,.15-.02*t.path.length):.75,e=>{t.g.position.lerpVectors(a,S.p,st.hop?e:io(e));t.g.position.y=lerp(a.y,S.p.y,e)+Math.sin(e*PI)*hi;t.g.scale.setScalar(lerp(s0,S.s,e));const q=e<.15?1-.16*(e/.15):e>.85?1-.14*((e-.85)/.15):1.06;t.b.scale.set(1/Math.sqrt(q),q,1/Math.sqrt(q));if(!st.hop)t.b.rotation.x=io(e)*PI*2});
+  async function run(t){if(t.busy)return;t.busy=true;t.set=null;while(t.path.length&&toks.includes(t)){const st=t.path.shift(),a=t.g.position.clone(),s0=t.g.scale.x,c=cells[st.pos],hit=st.jail&&police&&!calm&&cells[t.pos]===police.cell;if(!c)break;t.pos=st.pos;t.jail=st.jail;t.busy=false;const S=st.hop&&t.path.length?{p:onCell(c,c.corner?.1:0,TOP,c.corner?.3:.26),s:.72}:spot(t);t.busy=true;
+      if(S.p.distanceTo(a)>.05)t.yaw=Math.atan2(S.p.x-a.x,S.p.z-a.z);const hi=hit?4.6:st.hop?.36:clamp(S.p.distanceTo(a)*.32,.6,3.2);if(hit)await ram(t);
+      await anim(st.hop?Math.max(.075,.15-.02*t.path.length):hit?1.05:.75,e=>{t.g.position.lerpVectors(a,S.p,st.hop||hit?e:io(e));t.g.position.y=lerp(a.y,S.p.y,e)+Math.sin(e*PI)*hi;t.g.scale.setScalar(lerp(s0,S.s,e));const q=e<.15?1-.16*(e/.15):e>.85?1-.14*((e-.85)/.15):1.06;t.b.scale.set(1/Math.sqrt(q),q,1/Math.sqrt(q));if(!st.hop)t.b.rotation.x=hit?-e*PI*6:io(e)*PI*2});
       t.b.scale.set(1,1,1);t.b.rotation.x=0;t.g.position.copy(S.p);c.dip=1}
     t.busy=false;settle()}
 
@@ -398,7 +415,7 @@ function create(stage,opt){
     for(const c of cells){if(c.glow.visible){c.glow.material.opacity=.6+.4*Math.sin(clock*6);c.arrow.position.set(0,(c.lv===3?2.55:1.45)+Math.sin(clock*5)*.12,-.45);c.arrow.rotation.y=clock*2}}
     if(!calm){floaters.forEach((m,i)=>{m.position.y=TOP+.09+Math.sin(clock*2+i)*.05;m.rotation.y=clock*.9+i});
       if(level<2)flags.forEach((m,n)=>{const a=m.geometry.attributes.position,o=m.userData.x;for(let i=0;i<a.count;i++){const x=o[i*3];a.array[i*3+2]=Math.sin(x*13-clock*6+n)*.05*x*2.4}a.needsUpdate=true})}
-    if(siren){const b=Math.sin(clock*7)>0;siren.material.color.set(b?'#ff3b3b':'#3b6bff');siren.material.emissive.set(b?'#ff1f1f':'#1f4fff')}}
+    if(police){const b=Math.sin(clock*(police.hot?26:7))>0;police.red.material.color.set(b?'#ff2a2a':'#5a1420');police.blue.material.color.set(b?'#14245a':'#3f7bff')}}
   // vẽ một hình; bóng đổ chỉ tính lại khi có vật vừa di chuyển
   function draw(){if(shade2>0&&level<2){shade2--;R.shadowMap.needsUpdate=true}R.render(scene,cam);mid()}
   // máy yếu: giảm độ nét, rồi tắt bóng đổ, rồi giảm nét thêm; vẫn quá chậm thì báo ra ngoài để gợi ý.
