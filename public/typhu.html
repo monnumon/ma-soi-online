@@ -292,7 +292,7 @@ const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tm
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
   {base:2,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
-  {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 50 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 350).',r:'thu 300 trở lên'},
+  {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 100 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 400).',r:'thu 300 trở lên'},
   {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân: chủ chọn thu 400, hoặc bắt khách chỉ được dùng 1 xúc xắc ở lượt tiếp theo.',r:'thu 400 hoặc phạt 1 xúc xắc'},
   {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 250, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 300).',r:'thu 250 trở lên'},
 ];
@@ -579,10 +579,10 @@ function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
   if(c.co==='tma')return ask(ow,`${p.name} dừng ở ${c.n}: chọn cách thu`,[{v:0,l:`Thu ${fm(coFee(400))}`},{v:1,l:'Khách chỉ được 1 xúc xắc lượt tiếp theo'}],'list',v=>v?(p.money>3000?350:450):coFee(400),v=>{
     if(!v){const f=coFee(400);log(`💻 ${ow.name} thu ${fm(f)} của ${p.name} ở ${c.n}.`);payTo(p,ow,f,c.n);return}
     p.oneDie=p.turns+1;log(`💻 ${ow.name} gắn hiệu ứng: ${p.name} chỉ được dùng 1 xúc xắc ở lượt tiếp theo.`)});
-  // VIN: khách nào cũng trả; Vietteo: dưới 4 ô đất thì miễn. Cả hai thêm 50 cho mỗi ô từ ô thứ 5
+  // VIN: khách nào cũng trả 300, thêm 100 mỗi ô từ ô thứ 5; Vietteo: dưới 4 ô đất thì miễn, 4 ô trả 250, thêm 50 mỗi ô từ ô thứ 5
   if(c.co==='vietteo'||c.co==='vin'){const n=Object.values(S.own).filter(o=>o.o===p.id).length,vin=c.co==='vin';
     if(!vin&&n<4){log(`${c.ic} ${p.name} có ${n} ô đất (dưới 4), không phải trả gì ở ${c.n}.`);return}
-    const amt=coFee((vin?300:250)+50*Math.max(0,n-4));log(`${c.ic} ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
+    const amt=coFee((vin?300:250)+(vin?100:50)*Math.max(0,n-4));log(`${c.ic} ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}}
 // phí xe ôm Grab: tính theo lần gieo kế tiếp, trả khi đi xong để không lộ kết quả lúc xúc xắc còn lăn
 function diceMove(p,sum){if(p.fx.grab)p.fx.grab.due=sum;return moveBy(p,sum,DICE_MS)}
 function grabPay(p){const g=p.fx.grab,ow=S.players[g.to],amt=g.due*GRAB_X;delete p.fx.grab;if(ow.out)return;
