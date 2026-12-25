@@ -151,7 +151,7 @@ function create(stage,opt){
   k.tube(.17,.17,.06,'#ffd34a',[0,1.6,.95],[PI/2,0,0],'gold',32).tube(.02,.02,.7,'#d8dcec',[0,2.2,0]);k.box(.42,.27,.015,'#da251d',.22,2.4,0);
   const st=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.036:.09,a=i*PI/5+PI/2;st[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}for(const z of [1,-1])k.add(new THREE.ShapeGeometry(st),'#ffde00',[.22,2.4,.009*z],[0,z>0?0:PI,0],undefined,'lit');
   for(const [x,z,n] of [[1.32,.85,7],[1.12,1.02,4],[1.42,.58,3],[-1.35,.8,5],[-1.18,1.0,8]])for(let i=0;i<n;i++)k.tube(.12,.12,.045,i%2?'#ffd34a':'#f0b92e',[x+(i*7%5-2)*.006,.025+i*.048,z],undefined,'gold',24)});
-  bank.position.set(-2.2,.02,-2.2);bank.rotation.y=PI/4;bank.scale.setScalar(1.12);scene.add(bank);
+  bank.position.set(-2.25,.02,-2.25);bank.rotation.y=PI/4;bank.scale.setScalar(1.12);scene.add(bank);
   const bankSign=sign('BANK 0',1.62,.19,'#f1e7cf','#8a5a10',52);bankSign.position.set(0,1.27,.885);bank.add(bankSign);signs.push(bankSign);
   for(const [t,bg,x,z] of [['CƠ HỘI','#d8374a',-2.75,1.75],['KHÍ VẬN','#1c9a5c',1.75,-2.75]]){const g=new THREE.Group();g.add(kit('deck'+t,k=>{for(let i=0;i<9;i++)k.box(1.1,.03,.72,i%2?'#fff7e4':shade(bg,-.1),(i*5%3-1)*.012,.03+i*.031,(i*7%3-1)*.012,{rot:[0,(i*3%5-2)*.012,0]})}));
     const l=sign(t,1.02,.64,bg,'#fff',96);l.rotation.x=-PI/2;l.position.y=.301;l.receiveShadow=true;g.add(l);signs.push(l);g.position.set(x,.02,z);g.rotation.y=PI/4;scene.add(g)}
@@ -230,13 +230,32 @@ function create(stage,opt){
     t.busy=false;settle()}
 
   // ---------- xúc xắc ----------
-  const dice=[0,1].map(i=>{const m=dieKit();scene.add(m);m.position.set(2.5+i*.75-.4,DS/2+.02,2.5-i*.8+.3);m.quaternion.setFromAxisAngle(Y,.5+i);return m});let throwId=0;
+  const DICE_AT=V(1.2,0,1.2),dice=[0,1].map(i=>{const m=dieKit();scene.add(m);m.position.set(1.25+i*.75-.4,DS/2+.02,1.25-i*.8+.3);m.quaternion.setFromAxisAngle(Y,.5+i);return m});let throwId=0;
   // xúc xắc bay vào, nảy vài lần rồi dừng đúng mặt đã gieo; độ cao tính theo góc nghiêng nên không lún xuống bàn
-  function roll(vals,go){const id=++throwId,m3=new THREE.Matrix4(),cd=V(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(),sd=V(cd.z,0,-cd.x);
+  function roll(vals,go){if(go)btn.kick=.22;const id=++throwId,m3=new THREE.Matrix4(),cd=V(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(),sd=V(cd.z,0,-cd.x);
     dice.forEach((d,i)=>{const qf=new THREE.Quaternion().setFromAxisAngle(Y,Math.random()*6).multiply(new THREE.Quaternion().setFromUnitVectors(UP[vals[i]],Y));if(!go){d.quaternion.copy(qf);return}
-      const to=V(2.45,0,2.45).addScaledVector(sd,(i-.5)*1.15+Math.random()*.2).addScaledVector(cd,Math.random()*.4-.2),from=to.clone().addScaledVector(cd,3.6).addScaledVector(sd,2.2),ax=sd.clone().negate().addScaledVector(cd,Math.random()*.6-.3).addScaledVector(Y,.25).normalize(),sp=-(10+Math.random()*3),q=new THREE.Quaternion();
+      const to=DICE_AT.clone().addScaledVector(sd,(i-.5)*1.15+Math.random()*.2).addScaledVector(cd,Math.random()*.4-.2),from=to.clone().addScaledVector(cd,3.6).addScaledVector(sd,2.2),ax=sd.clone().negate().addScaledVector(cd,Math.random()*.6-.3).addScaledVector(Y,.25).normalize(),sp=-(10+Math.random()*3),q=new THREE.Quaternion();
       anim(.92+i*.08,t=>{if(id!==throwId)return;const e=1-(1-t)**2.4;d.position.lerpVectors(from,to,e);d.quaternion.copy(q.setFromAxisAngle(ax,sp*(1-e))).multiply(qf);const a=m3.makeRotationFromQuaternion(d.quaternion).elements,sup=DS/2*(Math.abs(a[1])+Math.abs(a[5])+Math.abs(a[9]));
         const b=t<.36?2.1*(1-(t/.36)**2):t<.64?.75*(1-((t-.5)/.14)**2):t<.84?.26*(1-((t-.74)/.1)**2):0;d.position.y=.02+Math.max(DS/2,sup)+b})})}
+
+  // ---------- nút gieo: gắn cố định trên bàn, dưới xúc xắc ----------
+  // tới lượt mình: nắp nổi lên và sáng; lượt người khác: nắp hạ xuống và tối đi; ai gieo thì nắp cũng lún xuống
+  const btn=(()=>{const g=new THREE.Group(),lathe=(pts,m)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),56),m);o.castShadow=o.receiveShadow=true;return o};
+    const gold=new THREE.MeshStandardMaterial({color:'#f2bb3c',roughness:.26,metalness:.55,emissive:'#ffb020',emissiveIntensity:.12}),red=new THREE.MeshStandardMaterial({color:'#e8261c',roughness:.2,emissive:'#ff2a14',emissiveIntensity:.2});
+    const base=lathe([[.84,0],[.86,.05],[.83,.13],[.76,.19],[.68,.2],[.65,.17],[.64,.06],[0,.06]],gold);
+    const cap=new THREE.Group();cap.add(lathe([[.6,0],[.6,.27],[.585,.33],[.55,.375],[.49,.405],[.38,.42],[0,.425]],red));
+    const [x,tx]=canvasTex(256,256),lab=new THREE.Mesh(new THREE.CircleGeometry(.5,40),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));lab.rotation.x=-PI/2;lab.position.y=.431;cap.add(lab);
+    const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.7,20),new THREE.MeshBasicMaterial());hit.position.y=.35;hit.visible=false;
+    g.add(base,cap,hit);g.position.set(2.6,.02,2.6);g.scale.setScalar(.8);scene.add(g);
+    let sub='';const text=()=>{x.clearRect(0,0,256,256);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const w=(t,fs,y)=>{x.font=`800 ${fs}px "Baloo 2",sans-serif`;x.lineWidth=fs*.16;x.strokeStyle='rgba(110,8,4,.85)';x.strokeText(t,128,y);x.fillStyle='#fff3b0';x.fillText(t,128,y)};
+      if(sub){w('GIEO',78,112);w(sub,40,172)}else w('GIEO',88,136);tx.needsUpdate=true};text();
+    return{g,cap,hit,red,gold,lab,on:false,held:false,kick:0,y:.02,text,set(on,t=''){this.on=on;if(!on)this.held=false;if(t!==sub&&on){sub=t;text()}},
+      tick(dt,az){this.kick=Math.max(0,this.kick-dt);const to=this.held||this.kick>0?-.12:this.on?.1:-.04;this.y=lerp(this.y,to,1-Math.exp(-dt*(to<this.y?34:16)));cap.position.y=this.y;g.rotation.y=az;
+        const p=this.on?(calm?.6:.5+.5*Math.sin(clock*4)):0,k=1-Math.exp(-dt*8);red.emissiveIntensity=lerp(red.emissiveIntensity,this.on?.05+p*.28:0,k);gold.emissiveIntensity=lerp(gold.emissiveIntensity,this.on?.15+p*.75:0,k);const c=lerp(red.color.r,this.on?.62:.26,k);red.color.setRGB(c,c*.012,c*.008);lab.material.opacity=lerp(lab.material.opacity,this.on?1:.45,k)}}})();
+  // bấm nút: bắt trước OrbitControls để giữ nút không làm xoay bàn
+  const onBtn=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);return ray.intersectObject(btn.hit).length>0};
+  stage.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button||!btn.on||!onBtn(e))return;e.stopPropagation();e.preventDefault();btn.held=true},true);
+  addEventListener('pointerup',e=>{if(!btn.held)return;btn.held=false;if(btn.on&&onBtn(e)){btn.kick=.12;opt.onGo&&opt.onGo()}});addEventListener('pointercancel',()=>{btn.held=false});
 
   // ---------- tiền xu ----------
   const coinGeo=new THREE.CylinderGeometry(.13,.13,.04,24),coinMat=new THREE.MeshStandardMaterial({color:'#ffc93a',metalness:.35,roughness:.3,emissive:'#7a4a00',emissiveIntensity:.5});
@@ -244,10 +263,13 @@ function create(stage,opt){
   function coins(f,t,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(coinGeo,coinMat);m.visible=false;m.castShadow=true;scene.add(m);const dl=i*.075,D=.9+dl;let a=null;anim(D,e=>{const u=clamp((e*D-dl)/.9,0,1);if(e*D<dl)return;a??=at(f);m.visible=true;m.position.lerpVectors(a,at(t),io(u));m.position.y+=Math.sin(u*PI)*2;m.rotation.set(u*9+i,u*5,0)}).then(()=>scene.remove(m))}}
   function point(x){const p=at(x).project(cam);return{x:(p.x+1)/2*vw,y:(1-p.y)/2*vh}}
 
-  // báo ra ngoài vị trí tâm bàn trên màn hình (chỗ đặt nút gieo và tiền của bạn); camera đi xa thì giữ trong khung nhìn
-  const midV=V(0,0,0);
-  function mid(){if(!opt.onMid)return;midV.set(.6,TOP,.6).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z;let x=vw/2,y=vh/2;if(d>.5){midV.applyMatrix4(cam.projectionMatrix);x=(midV.x+1)/2*vw;y=(1-midV.y)/2*vh}
-    y=clamp(y,165,Math.max(165,vh-150));opt.onMid(clamp(x,80,Math.max(vw/2,vw-(y<230?200:80))),y,clamp(vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,1))/52,.62,1.15))}
+  // báo ra ngoài chỗ đặt tiền của bạn (phía trên xúc xắc) và vị trí nút gieo trên màn hình; far: nút 3D đang ở ngoài khung nhìn hoặc quá nhỏ
+  const midV=V(0,0,0),midC=V(0,0,0);
+  function mid(){if(!opt.onMid)return;let k=1,far=false;
+    const at=v=>{midV.copy(v).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z;k=vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,1))/52;if(d<.5){far=true;return[vw/2,vh/2]}midV.applyMatrix4(cam.projectionMatrix);return[(midV.x+1)/2*vw,(1-midV.y)/2*vh]};
+    const b=at(btn.g.position);far=far||b[0]<25||b[0]>vw-25||b[1]<45||b[1]>vh-25||k<.3;const f=far;
+    midC.copy(cam.position).sub(ctl.target).setY(0).normalize().multiplyScalar(-1.75).add(DICE_AT);const m=at(midC),dy=at(midC.copy(DICE_AT).setY(.75))[1];k=clamp(k,.6,1.15);m[1]=clamp(Math.min(m[1],dy-31*k),80,vh-120);m[0]=clamp(m[0],80,Math.max(vw/2,vw-(m[1]<190?200:80)));
+    opt.onMid(m,b,k,f)}
 
   // ---------- camera ----------
   let vw=1,vh=1,zoom=1,hold=0,d0=0,follow=true,focus=null,strong=false,first=true;const off=V(0,0,0),sph=new THREE.Spherical(),tgt=V(0,0,0);
@@ -283,7 +305,7 @@ function create(stage,opt){
   const pick=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);const h=ray.intersectObjects(cells.map(c=>c.g),true).find(h=>h.object.visible&&!h.object.isSprite);if(!h)return null;let o=h.object;while(o&&o.parent!==boardG)o=o.parent;return cells.find(c=>c.g===o)};
   cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
   cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>7)return;const c=pick(e);if(c)opt.onCell(c.i)});
-  let hov=0;cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'||performance.now()-hov<60)return;hov=performance.now();cv.style.cursor=pick(e)?'pointer':'grab'});
+  let hov=0;cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'||performance.now()-hov<60)return;hov=performance.now();cv.style.cursor=btn.on&&onBtn(e)||pick(e)?'pointer':'grab'});
 
   // ---------- nhận trạng thái ----------
   // v: {cells:[{own,ch,lv,fx,pk}], players:[{id,avatar,color,pos,jail,out}], cur, me, phase, bank}
@@ -308,6 +330,7 @@ function create(stage,opt){
     else if(!free){const k=1-Math.exp(-dt*2.8);tgt.copy(focus?focus.g.position:ZERO);if(focus&&!strong)tgt.multiplyScalar(.6);tgt.y=0;off.copy(cam.position).sub(ctl.target);ctl.target.lerp(tgt,k);off.setLength(lerp(off.length(),want(),k));cam.position.copy(ctl.target).add(off)}
     if(!free&&Math.abs(pad-padNow)>.5){padNow=lerp(padNow,pad,1-Math.exp(-dt*5));shift(padNow)}
     ctl.update();
+    btn.tick(dt,ctl.getAzimuthalAngle());
     const az=ctl.getAzimuthalAngle(),q=-az/(PI/2);let d=q-quad;d-=Math.round(d/4)*4;if(Math.abs(d)>.62){quad=Math.round(q);cells.forEach(paint)}
     toks.forEach((t,i)=>{const yaw=t.busy?t.yaw:az;let y=yaw-t.b.rotation.y;y-=Math.round(y/(2*PI))*2*PI;t.b.rotation.y+=y*(1-Math.exp(-dt*14));const me=i===curId;t.ring.scale.setScalar(me?1.12+Math.sin(clock*5)*.07:1);t.b.position.y=me&&!t.busy&&!t.jail&&!calm?Math.abs(Math.sin(clock*4))*.12:0});
     for(const c of cells){const u=c.g.userData;if(u.dip){u.dip=Math.max(0,u.dip-dt*5);c.g.position.y=-.05*Math.sin(u.dip*PI)}if(c.glow.visible){c.glow.material.opacity=.6+.4*Math.sin(clock*6);c.arrow.position.set(0,(c.lv===4?2.55:1.45)+Math.sin(clock*5)*.12,-.45);c.arrow.rotation.y=clock*2}}
@@ -325,8 +348,8 @@ function create(stage,opt){
   function show(v){if(v===on)return;on=v;cv.hidden=!v;if(v){last=performance.now();times=[];requestAnimationFrame(loop)}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
-  if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set())}).catch(()=>{});
-  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
-    test:{tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:()=>{R.render(scene,cam);mid()},stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
+  if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set());btn.text()}).catch(()=>{});
+  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
+    test:{btn,tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:()=>{R.render(scene,cam);mid()},stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
 return{create,has:id=>!!CHAR[id]};
 })();
