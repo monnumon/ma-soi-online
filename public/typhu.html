@@ -973,16 +973,17 @@ function pickPanel(){const K=S.pick,one=o=>{
   return askBox(esc(K.prompt),`<div id="pickBox">${K.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${one(o)}</button>`).join('')}</div>`)}
 const ownsGroupAfter=(pid,i)=>groupCells(CELLS[i].g).every(j=>j===i||(S.own[j]&&S.own[j].o===pid));
 // ---------- thẻ Cơ hội / Khí vận dạng khung tranh, lật khi rút ----------
-let cardShown=null,cardT=null;
+let cardShown=null,cardT=null,cardAt=0,cardQuick=null;   // cardQuick: thẻ được dùng bằng cách bấm ra ngoài, dùng xong thì cất luôn
 function renderCard(){const el=$('cardPop'),c=S&&S.card;
   if(!c){el.hidden=true;cardShown=null;return}
   const isC=c.t==='chance';
-  if(c.id!==cardShown){cardShown=c.id;el.hidden=false;el.className=isC?'chance':'chest';
+  if(c.id!==cardShown){cardShown=c.id;cardAt=performance.now();cardQuick=null;el.hidden=false;el.className=isC?'chance':'chest';
     el.querySelector('.cpb').innerHTML=`<div class="cpq">?</div><div class="cpl">${isC?'CƠ HỘI':'KHÍ VẬN'}</div>`;
     const inner=el.querySelector('.cpi');inner.classList.remove('go');void inner.offsetWidth;inner.classList.add('go');
     clearTimeout(cardT);cardT=null}
   el.classList.toggle('wait',!!c.wait);el.classList.toggle('mine',!!c.wait&&S.turn===NET.me);
   if(!c.wait&&(S.phase==='pick'||S.phase==='bet')){el.hidden=true;return}   // đang chọn/gieo: cất thẻ để không che bảng
+  if(!c.wait&&cardQuick===c.id){if(!el.hidden&&c.r)setTimeout(tell,0,c.r);el.hidden=true;return}   // kết quả của thẻ (nếu có) hiện ở dòng thông báo, sau dòng lịch sử
   if(!c.wait&&!cardT){const id=c.id;cardT=setTimeout(()=>{cardT=null;if(cardShown===id)el.hidden=true},4500)}
   el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>88?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${!c.wait?'<button class="cpu" data-a="cardClose">Đóng</button>':S.turn===NET.me&&!NET.spec?'<button class="cpu">Sử dụng</button>':''}`}
 // bảng mua / xây to nhỏ theo khung bàn cờ: màn lớn thì phóng to, màn nhỏ thì gọn lại mà vẫn đọc được
@@ -1012,7 +1013,7 @@ async function open3D(){msg3('Đang tải bàn cờ…');
   G3=BAN3D&&BAN3D.create($('stage'),{groups:GROUPS.map(g=>g.c),idle:()=>!$('lobby').hidden,
     onMid:far=>$('mid').classList.toggle('far',far),
     onGo:()=>{const b=$('mid').querySelector('.go');if(b&&!b.disabled)doAct(b.dataset.a)},
-    onCell:i=>{if(!S)return;if(S.phase==='pick'&&S.pick&&S.pick.pid===NET.me&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===i))return doAct('pick',i);cellInfo(i)},
+    onCell:i=>{if(!S)return;if(S.phase==='pick'&&S.pick&&S.pick.pid===NET.me&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===i))return doAct('pick',i);if($('cardPop').hidden)cellInfo(i)},
     onFree:()=>{$('camSel').value='free'},   // tự chỉnh camera thì danh sách chuyển sang "Tự do"
     onLost:()=>msg3('<b>Bàn cờ bị ngắt</b>Máy vừa dừng phần 3D, game đang mở lại. Nếu chờ lâu, hãy đóng bớt tab hoặc ứng dụng khác.'),onBack:()=>msg3(''),
     onSlow:()=>tell('Máy chạy 3D hơi chậm, game đã tự giảm độ nét. Đóng bớt tab hoặc ứng dụng khác sẽ mượt hơn.')});
@@ -1057,7 +1058,7 @@ function render(left){
       if(S.phase==='roll'){go=['roll',p.jail?'tìm đôi':S.dbl?'tiếp':''];
         if(p.jail)h+=askBox('🔒 Bạn đang ở tù, chọn cách ra',`<div class="askRow"><button class="pri" data-a="roll">🎲 Gieo tìm đôi hoặc 1-6</button><button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>💵 Nộp ${fm(bailOf(me))} ra tù</button>${me.free?'<button data-a="pass">📜 Dùng thẻ ân xá</button>':''}</div>`)}
       else if(S.phase==='buy')h+=buyPanel(me);
-      else if(S.phase==='card')h+=`<div><b style="color:var(--moon)">Bấm Sử dụng trên thẻ</b></div>`;
+      else if(S.phase==='card')h+=`<div><b style="color:var(--moon)">Bấm Sử dụng, hoặc bấm ra ngoài thẻ</b></div>`;
       else if(S.phase==='end')h+=`<div class="mut">Đang chuyển lượt…</div>`;
     }else if(S.phase==='buy')h+=`<div class="mut">${esc(p.name)} đang ${S.own[p.pos]?'xây nhà':'cân nhắc mua'} ở ${esc(CELLS[p.pos].n)}…</div>`;
     else if(S.phase==='card')h+=`<div class="mut">${esc(p.name)} đang mở thẻ…</div>`;
@@ -1110,7 +1111,12 @@ document.addEventListener('click',e=>{
     if(b.dataset.close)closeModal();
     doAct(a,b.dataset.i);if(b.closest('#mbox')&&b.dataset.i)cellInfo(+b.dataset.i);return}
   const cpop=e.target.closest('#cardPop');if(cpop){if(cpop.classList.contains('mine'))doAct('flip');else cpop.hidden=true;return}   // người khác bấm thẻ: chỉ ẩn thẻ trên màn hình của mình
+  // bấm ra ngoài thẻ: tới lượt mình thì dùng thẻ rồi cất, còn lại chỉ cất. Bỏ qua lúc kéo camera, bấm nút khác, hoặc thẻ vừa hiện chưa kịp đọc
+  const pop=$('cardPop'),c=S&&S.card;
+  if(!c||pop.hidden||!$('lobby').hidden||e.target.closest('button,select,input,label,a,.ov,[data-hc]')||performance.now()-cardAt<500||Math.hypot(e.clientX-pressAt[0],e.clientY-pressAt[1])>7)return;
+  if(pop.classList.contains('mine')){cardQuick=c.id;doAct('flip')}else pop.hidden=true;
 });
+let pressAt=[0,0];addEventListener('pointerdown',e=>{pressAt=[e.clientX,e.clientY]},true);
 
 function modal(h){$('mbox').innerHTML=h;$('modal').hidden=false}
 function closeModal(){$('modal').hidden=true}
