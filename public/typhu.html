@@ -114,12 +114,16 @@ header h1{font-size:26px;color:var(--moon)}
 /* bảng mua / xây */
 /* cỡ bảng do fitBuy() tính theo khung bàn cờ */
 #stage.kin #order{display:none}
-#stage:not(.g3):has(.buyP.low) :is(#dice3d,#mid){display:none}
-#hud:has(.buyP),#stage.g3 #hud:has(.buyP){max-width:calc(100% - 16px);max-height:calc(100% - 20px)}
-.buyP{width:480px}.buyP.nar{width:340px}
-.buyP.low .bsum{grid-template-columns:repeat(3,1fr);padding:5px 6px}.buyP.low .bsum div{flex-direction:column;gap:0;font-size:12.5px;line-height:1.3}.buyP.low .bsum b{font-size:15px}
-.buyP.low .btiles{margin:6px 0}.buyP.low .bt .bp{height:50px}#hudInfo:has(.buyP.low){padding:8px 12px;gap:6px}#hudInfo:has(.buyP.low) #turnInfo{display:none}
-.bh{font:800 22px 'Baloo 2';color:#fff;background:linear-gradient(#3bb36b,#23804a);border-radius:12px 12px 4px 4px;padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:8px}.bh span{width:14px;height:14px;border-radius:4px;border:2px solid #fff}
+#stage:not(.g3):has(.buyP) :is(#dice3d,#mid){display:none}
+#hud:has(.buyP),#stage.g3 #hud:has(.buyP){left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:calc(100% - 16px);max-height:calc(100% - 16px)}
+#hudInfo:has(.buyP){background:none;border:0;box-shadow:none;padding:0;gap:6px}#hudInfo:has(.buyP) #turnInfo{display:none}
+#hudInfo:has(.buyP) #tmr{background:rgba(10,14,36,.85);color:var(--ink);border-radius:99px;padding:1px 12px}
+.buyP{width:460px;background:#fffaf0;color:#2a2235;border:4px solid #23804a;border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.55);padding:0 12px 12px}.buyP.nar{width:350px;padding:0 8px 8px}
+.bh{position:relative;margin:0 -12px;font:800 22px/1.25 'Baloo 2';color:#fff;background:#23804a;border-radius:11px 11px 0 0;padding:4px 48px 8px;display:flex;align-items:center;justify-content:center;gap:8px}.nar .bh{margin:0 -8px}.bh span{width:14px;height:14px;border-radius:4px;border:2px solid #fff}
+.bh .bx{position:absolute;right:4px;top:2px;width:36px;height:34px;min-height:0;padding:0;border-radius:10px;background:#d9482f;color:#fff;font:800 22px/1 'Baloo 2'}
+.bfoot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.buyP .bsum{background:none;padding:0;gap:4px;align-content:center}.buyP .bsum div{background:#efe4c8;border-radius:8px;padding:4px 10px;align-items:center;font-weight:600}.buyP .bsum b{color:#a3340f;font-size:15px}
+.nar .bsum div{font-size:12.5px;padding:4px 8px}
 .btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:8px 0}
 .bt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 4px;min-height:0;border-radius:10px;overflow:hidden;background:#e9eef7;color:#1d2440;border:3px solid #c9d3e6}
 .bt .bn{align-self:stretch;background:linear-gradient(#e6a548,#c27a1e);color:#fff;font-weight:700;font-size:12px;padding:2px 0}
@@ -129,7 +133,8 @@ header h1{font-size:26px;color:var(--moon)}
 .bt.own{opacity:.75}.bt.own .bc{color:#2c8a4f}
 .bt:disabled{opacity:.55}.bt:disabled .bc{font-size:11px;font-family:inherit;font-weight:600}
 .bsum{display:grid;gap:3px;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}.bsum div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.bsum b{color:var(--moon);font-variant-numeric:tabular-nums}
-.bbuy{min-width:130px;font-size:17px}
+.bbuy{min-width:128px;font:800 26px 'Baloo 2';border-radius:14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}.nar .bbuy{min-width:96px;font-size:22px}
+.buyP.low .btiles{margin:6px 0}.buyP.low .bt .bp{height:50px}
 /* thẻ bài */
 #cardPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;perspective:1000px}
 #cardPop[hidden]{display:none}
@@ -369,7 +374,8 @@ const BASE=[
 ];
 // map rộng (tick "Map 8 người"): mỗi dãy thêm 1 ô đất → 48 ô
 const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm Đồng','🌸',3),P(3,'Bến Tre','🥥',3),P(4,'Hà Tĩnh','🌾',3),P(5,'Quy Nhơn','🐚',3),P(6,'Côn Đảo','🐢',3),P(7,'Bình Dương','🏭',3)];
-const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,40,55];
+// cấp nhà: 0 đất trống, 1–2 số tầng, KS = 3 là khách sạn
+const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,55],KS=3;
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
 const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,CO_RENT={tima:400,fbt:425,vngi:400,vietteo:250};
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
@@ -482,7 +488,7 @@ const CARDS={
     {x:'Phạt nguội vì vượt đèn đỏ: nộp {v}.',amt:()=>cardV(400),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Hôm nay là sinh nhật bạn: mỗi người tặng bạn {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{for(const q of alive())if(q!==p)payTo(q,p,v,'quà sinh nhật')}},
     {x:'Mời cả nhóm đi ăn lẩu: trả mỗi người {v}.',amt:()=>cardV(100),f:(p,k,t,v)=>{for(const q of alive())if(q!==p&&!p.out)payTo(p,q,v,'tiền lẩu')}},
-    {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===4?500:o.lv*150;return t},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
+    {x:'Bão đổ bộ miền Trung: tiền sửa nhà {v}.',x0:'Bão đổ bộ miền Trung, may là bạn chưa có nhà nào: không mất tiền.',amt:p=>{let t=0;for(const[i,o]of Object.entries(S.own))if(o.o===p.id)t+=o.lv===KS?500:o.lv*150;return t},f:(p,k,t,v)=>{if(v){payTo(p,null,v)}else log(`${p.name} không có nhà nào để sửa.`)}},
     {x:'Trúng vé số kiến thiết: nhận {v}.',amt:()=>cardV(500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
     {x:'Ủng hộ đồng bào vùng lũ: nộp {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
     {x:'Được thưởng Tết cuối năm: nhận {v}.',amt:()=>cardV(1500),f:(p,k,t,v)=>{gain(p,v,'thẻ')}},
@@ -835,10 +841,10 @@ function act(pid,a,arg){
       const f=S.cfx[c.i];if(f&&f.broker&&f.broker.by!==pid){const b=S.players[f.broker.by],cut=r10(c.price*.3);endBroker(c.i);log(`🤝 Cò ${b.name} được Bank chia ${fm(cut)} (30%) tiền bán ${c.n}.`);gain(b,cut,'tiền cò')}}
     const o=S.own[c.i];
     if(o&&o.o===pid&&o.lv<t&&canBuild(pid,c.i)){const lv0=o.lv;let k=0;const hc=hcost(p,c);while(o.lv<Math.min(t,buyMax(pid,c.i))&&p.money>=hc){o.lv++;(o.paid=o.paid||{})[o.lv]=hc;k++;p.money-=hc}   // xây nhiều cấp một lần
-      if(k){S.built=true;flow(pid,'bank',k*hc);log(`🔨 ${p.name} xây ${k>1?`từ ${lv0?lv0+' tầng':'đất trống'} lên `:''}${o.lv===4?'khách sạn':o.lv+' tầng'} ở ${c.n} (${fm(k*hc)}${p.halfBuild?', giảm 50% nhờ thẻ Thợ quen':''}).`);delete p.halfBuild}}
+      if(k){S.built=true;flow(pid,'bank',k*hc);log(`🔨 ${p.name} xây ${k>1?`từ ${lv0?lv0+' tầng':'đất trống'} lên `:''}${o.lv===KS?'khách sạn':o.lv+' tầng'} ở ${c.n} (${fm(k*hc)}${p.halfBuild?', giảm 50% nhờ thẻ Thợ quen':''}).`);delete p.halfBuild}}
     return finish(p)}
   if(a==='skip'&&S.phase==='buy'){if(!S.own[p.pos])log(`${p.name} không mua ${CELLS[p.pos].n}.`);return finish(p)}
-  if(a==='build'&&myTurnPhase()&&+arg===p.pos&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i],hc=hcost(p,c);o.lv++;(o.paid=o.paid||{})[o.lv]=hc;S.built=true;p.money-=hc;flow(pid,'bank',hc);delete p.halfBuild;log(`🔨 ${p.name} xây ${o.lv===4?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(hc)}).`);return sync()}
+  if(a==='build'&&myTurnPhase()&&+arg===p.pos&&canBuild(pid,+arg)){const c=CELLS[+arg],o=S.own[c.i],hc=hcost(p,c);o.lv++;(o.paid=o.paid||{})[o.lv]=hc;S.built=true;p.money-=hc;flow(pid,'bank',hc);delete p.halfBuild;log(`🔨 ${p.name} xây ${o.lv===KS?'khách sạn':'tầng '+o.lv} ở ${c.n} (${fm(hc)}).`);return sync()}
   if(a==='end'&&S.phase==='end')return endTurn();
 }
 
@@ -1047,7 +1053,7 @@ function flyMoney(m,n){
         {duration:1000,delay:j*85,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove()}
     setTimeout(()=>{moneyLabel(b,'+'+fm(m.a),'g');if(m.t==='bank')bumpEl($('bank'),'pulse');else if(m.t===NET.me)bumpMe()},1000+k*85)
   },400+Math.min(n,6)*500)}
-// Vẽ nhà isometric bằng SVG: lv 1..3 = 1/2/3 tầng, 4 = khách sạn. color = màu người chơi
+// Vẽ nhà isometric bằng SVG: lv 1..2 = 1/2 tầng, 3 = khách sạn. color = màu người chơi
 function shade(h,f){const n=parseInt(h.slice(1),16);const c=[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));return`rgb(${c.join(',')})`}
 function houseSVG(lv,color,W=68){
   const P=a=>a.map(p=>p.map(v=>+v.toFixed(1)).join(',')).join(' ');
@@ -1077,7 +1083,7 @@ function houseSVG(lv,color,W=68){
       +`<polygon points="${P([uB,uR,tR,tB])}" fill="${tone(roofC,1.06)}" stroke="${roofS}" stroke-width=".55"/>`
       +`<polygon points="${P([tL,tB,tR,tC])}" fill="${tone(roofC,1.18)}" stroke="${roofS}" stroke-width=".55"/>`;
   };
-  const H=W*.96*(lv===4?1.45:1),cx=W*.5,gy=H-W*.16,s=W*.22;
+  const H=W*.96*(lv===KS?1.45:1),cx=W*.5,gy=H-W*.16,s=W*.22;
   let g=`<ellipse cx="${cx}" cy="${gy+s*.35}" rx="${(s*1.55).toFixed(1)}" ry="${(s*.68).toFixed(1)}" fill="rgba(24,20,32,.24)"/>`;
   if(lv===0){
     const ty=gy-W*.62,fw=W*.32,fh=W*.2;
@@ -1090,10 +1096,6 @@ function houseSVG(lv,color,W=68){
   }else if(lv===2){
     g+=cap(block(cx-s*.35,gy-s*.25,s*.78,W*.26,2,2,false),W*.26,W*.08)
       +cap(block(cx+s*.45,gy+s*.35,s*.72,W*.12,1,2,true),W*.12,W*.1);
-  }else if(lv===3){
-    g+=cap(block(cx-s*.45,gy-s*.45,s*.72,W*.38,3,2,false),W*.38,W*.09)
-      +cap(block(cx+s*.15,gy+s*.05,s*.72,W*.24,2,2,false),W*.24,W*.08)
-      +cap(block(cx+s*.55,gy+s*.45,s*.64,W*.12,1,2,true),W*.12,W*.09);
   }else{   // khách sạn: tòa tháp chọc trời
     const tb=block(cx,gy,s*1.05,W*.82,9,3,true);
     const top=tb.U(tb.T)[1];
@@ -1108,9 +1110,9 @@ function houseSVG(lv,color,W=68){
 }
 
 const houseHTML=(lv,col,w)=>houseSVG(lv,col||'#e8553e',w||56);
-// cấp nhà tối đa xây được ở ô i theo số lần dừng (lần mua đất = lần 1): lần 2 xây tới 3 tầng, từ lần 3 lên được khách sạn. Bị phong tỏa thì không xây
+// cấp nhà tối đa xây được ở ô i theo số lần dừng (lần mua đất = lần 1): lần 2 xây tới 2 tầng, từ lần 3 lên được khách sạn. Bị phong tỏa thì không xây
 function buyMax(pid,i){const c=CELLS[i],o=S.own[i];if(c.t!=='prop'||!o||(S.cfx[i]&&S.cfx[i].lock))return 0;
-  const v=o.vis||1;return v>=2?(o.lv>=3&&v>=3?4:Math.max(o.lv,3)):o.lv}   // khách sạn: chỉ khi đang là nhà 3 tầng (từ lần dừng thứ 3)
+  const v=o.vis||1;return v>=2?(o.lv>=2&&v>=3?KS:Math.max(o.lv,2)):o.lv}   // khách sạn: chỉ khi đang là nhà 2 tầng (từ lần dừng thứ 3)
 let buySel=null,buyKey='';
 function buyPanel(me){const c=CELLS[me.pos],o=S.own[c.i],base=o?o.lv:-1,G=c.t==='prop'?GROUPS[c.g]:null;
   const key=S.turn+'|'+S.dseq+'|'+me.pos;if(key!==buyKey){buyKey=key;buySel=null}
@@ -1118,15 +1120,15 @@ function buyPanel(me){const c=CELLS[me.pos],o=S.own[c.i],base=o?o.lv:-1,G=c.t===
   const hc=c.house?hcost(me,c):0,cost=k=>(base<0?c.price:0)+Math.max(0,k-Math.max(base,0))*hc;
   let afford=base<0?0:base;while(afford<mx&&cost(afford+1)<=me.money)afford++;
   if(buySel==null||buySel>afford||buySel<Math.max(base,0)||(base>=0&&buySel===base&&afford>base))buySel=base<0?0:Math.min(base+1,afford);
-  const names=c.t==='dock'?['Nhà ga']:c.t==='co'?['Công ty']:['Đất trống','1 tầng','2 tầng','3 tầng','Khách sạn'];
-  const why=c.t!=='prop'?'':(S.cfx[c.i]&&S.cfx[c.i].lock)?'Đang bị phong tỏa':!o?'Lần dừng sau':(o.vis||1)<3?'Lần dừng thứ 3':o.lv<3?'Cần nhà 3 tầng':'';
+  const names=c.t==='dock'?['Nhà ga']:c.t==='co'?['Công ty']:['Đất trống','1 tầng','2 tầng','Khách sạn'];
+  const why=c.t!=='prop'?'':(S.cfx[c.i]&&S.cfx[c.i].lock)?'Đang bị phong tỏa':!o?'Lần dừng sau':(o.vis||1)<3?'Lần dừng thứ 3':o.lv<2?'Cần nhà 2 tầng':'';
   const tiles=names.map((n,k)=>{const own=k<=base,ok=!own&&k<=afford,lock=!own&&k>mx,poor=!own&&!lock&&k>afford,on=k<=buySel&&!own;
-    const pic=c.t==='dock'?'<span style="font-size:26px">🚆</span>':c.t==='co'?`<span style="font-size:26px">${c.ic}</span>`:houseSVG(k,me.color,50);
+    const pic=c.t==='dock'?'<span style="font-size:26px">🚆</span>':c.t==='co'?`<span style="font-size:26px">${c.ic}</span>`:houseSVG(k,me.color,k===KS?35:50);
     return`<button class="bt ${own?'own':''} ${on?'on':''}" ${ok?`data-a="bsel" data-i="${k}"`:'disabled'}><span class="bn">${n}</span><span class="bp" style="--hc:${me.color}">${pic}</span><span class="bc">${own?'Đã có':lock?esc(why):poor?'Thiếu tiền':fm(k===0?c.price:hc)}</span></button>`}).join('');
   const rent=c.t==='co'?rentOf(c.i)||coFee(CO_RENT[c.co]||300):c.t==='dock'?DOCK_RENT[Math.min(3,DOCKS.filter(d=>S.own[d]&&S.own[d].o===NET.me).length+(o?0:1))-1]:(buySel===0&&ownsGroupAfter(NET.me,c.i)?c.rent[0]*2:c.rent[buySel]);
-  return`<div class="buyP"><div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}</div><div class="btiles">${tiles}</div>
-    <div class="bsum"><div><span>${base<0?'Giá mua + xây':'Phí xây dựng'}</span><b>${fm(cost(buySel))}</b></div><div><span>Tiền thuê thu được</span><b>${fm(rent)}</b></div><div><span>Tiền của bạn sau đó</span><b>${fm(me.money-cost(buySel))}</b></div></div>
-    <div class="row" style="margin:6px 0 0;justify-content:center"><button class="pri bbuy" data-a="buy" data-i="${buySel}" ${cost(buySel)>me.money||(base>=0&&buySel<=base)?'disabled':''}>${base<0?'Mua':'Xây'}</button><button data-a="skip">Bỏ qua</button></div></div>`}
+  return`<div class="buyP"><div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}<button class="bx" data-a="skip" aria-label="Bỏ qua, không ${base<0?'mua':'xây'}" title="Bỏ qua">×</button></div><div class="btiles">${tiles}</div>
+    <div class="bfoot"><div class="bsum"><div><span>${base<0?'Giá mua + xây':'Phí xây dựng'}</span><b>${fm(cost(buySel))}</b></div><div><span>Tiền thuê thu được</span><b>${fm(rent)}</b></div><div><span>Tiền còn lại</span><b>${fm(me.money-cost(buySel))}</b></div></div>
+    <button class="pri bbuy" data-a="buy" data-i="${buySel}" ${cost(buySel)>me.money||(base>=0&&buySel<=base)?'disabled':''}>${base<0?'Mua':'Xây'}</button></div></div>`}
 const ownsGroupAfter=(pid,i)=>groupCells(CELLS[i].g).every(j=>j===i||(S.own[j]&&S.own[j].o===pid));
 // ---------- thẻ Cơ hội / Khí vận dạng khung tranh, lật khi rút ----------
 let cardShown=null,cardT=null;
@@ -1145,7 +1147,7 @@ function renderCard(){const el=$('cardPop'),c=S&&S.card;
 function fitBuy(){const P=$('hudInfo').querySelector('.buyP'),el=$('hudInfo');el.style.zoom='';if(!P){$('stage').classList.remove('kin');return}
   const W=$('stage').clientWidth,H=$('stage').clientHeight,nar=W<480;P.classList.toggle('nar',nar);P.classList.toggle('low',H<520);
   const w=el.offsetWidth,h=el.offsetHeight,vua=Math.min(W*.48/w,H*.55/h),nho=Math.min(1,W*(nar?.94:.8)/w,(H-70)*.95/h);
-  const u=Math.min(2,Math.max(vua,nho));el.style.zoom=u.toFixed(3);$('stage').classList.toggle('kin',W-u*w<280)}
+  const u=Math.min(2,Math.max(vua,nho));el.style.zoom=u.toFixed(3);$('stage').classList.toggle('kin',(W-u*w)/2<270&&(H-u*h)/2<80)}
 function fitBoard(){const st=$('stage'),b=$('board');st.style.setProperty('--cu',Math.max(.85,Math.min(1.5,st.clientWidth/1040,st.clientHeight/700)).toFixed(3));const W=st.clientWidth-16,H=st.clientHeight-16;
   const sz=Math.max(240,Math.min(W/(W<600?1.3:1.36),H/0.95,1100));b.style.width=sz+'px';b.style.setProperty('--fs',(sz*0.0175).toFixed(2)+'px')}
 setBoard('thuong',false);fitBoard();showDice([1,1],false);
@@ -1225,7 +1227,7 @@ function render(left){
       else h+=`<div class="mut">Chờ ${esc(rq.name)} gieo…</div>`}
     else if(S.phase==='debt'){const d=S.players[S.debt.pid];
       if(d.id!==NET.me)h+=`<div class="mut">${esc(d.name)} thiếu ${fm(-d.money)}, đang chọn nhà đất để bán…</div>`;
-      else h+=`<div><b style="color:var(--moon)">💸 Bạn còn thiếu ${fm(-d.money)}</b><br><span class="mut">Chọn nhà hoặc đất để bán, đúng giá đã mua.</span></div><div id="pickBox">${Object.keys(S.own).map(Number).filter(i=>S.own[i].o===d.id).map(i=>{const c=CELLS[i],o=S.own[i];return`<button data-a="sell" data-i="${i}">${c.ic} ${esc(c.n)} · ${o.lv===4?'hạ khách sạn':o.lv?'bán 1 tầng':c.t==='co'?'bán công ty':c.t==='dock'?'bán nhà ga':'bán đất'} <b style="color:var(--good)">+${fm(o.lv?lvPaid(i):c.price)}</b></button>`}).join('')}</div>`}
+      else h+=`<div><b style="color:var(--moon)">💸 Bạn còn thiếu ${fm(-d.money)}</b><br><span class="mut">Chọn nhà hoặc đất để bán, đúng giá đã mua.</span></div><div id="pickBox">${Object.keys(S.own).map(Number).filter(i=>S.own[i].o===d.id).map(i=>{const c=CELLS[i],o=S.own[i];return`<button data-a="sell" data-i="${i}">${c.ic} ${esc(c.n)} · ${o.lv===KS?'hạ khách sạn':o.lv?'bán 1 tầng':c.t==='co'?'bán công ty':c.t==='dock'?'bán nhà ga':'bán đất'} <b style="color:var(--good)">+${fm(o.lv?lvPaid(i):c.price)}</b></button>`}).join('')}</div>`}
     else if(picking&&!mine)h+=`<div><b style="color:var(--moon)">${esc(S.pick.prompt)}</b></div><div id="pickBox">${S.pick.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
     else if(mine){
       if(S.phase==='roll'){go=['roll',p.jail?'tìm đôi':S.dbl?'tiếp':''];
@@ -1246,7 +1248,7 @@ function render(left){
   setHTML($('midAct'),`<button class="go" ${go?`data-a="${go[0]}"`:'disabled'} aria-label="Gieo xúc xắc"><span class="cap">Gieo${go&&go[1]?`<small>${go[1]}</small>`:''}</span></button>${ex?`<div class="ex">${ex}</div>`:''}`);
   if(G3){G3.setGo(!!go,go?go[1]:'');G3.setMoney(fm(me.money),!NET.spec&&!me.out)}
   if(go&&use3d&&farT!==S.turn+'|'+S.dseq){farT=S.turn+'|'+S.dseq;setTimeout(()=>{if(use3d&&S&&$('mid').classList.contains('far')&&$('midAct').querySelector('.go:enabled'))tell('Tới lượt bạn gieo. Nút gieo đang ngoài khung nhìn, chọn camera "Toàn bàn" để thấy.')},1500)}
-  if(use3d)G3.setPad(mine&&S.phase==='buy'||picking||(S.phase==='debt'&&S.debt.pid===NET.me)?$('hudInfo').getBoundingClientRect().width:0);
+  if(use3d)G3.setPad(picking||(S.phase==='debt'&&S.debt.pid===NET.me)?$('hudInfo').getBoundingClientRect().width:0);
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
   $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
@@ -1259,9 +1261,9 @@ function render(left){
   const stab=me.fx.stab&&!me.out?`<div class="mp" style="background:#3a1830"><span class="nm">🗡️ <b>Đâm sau lưng</b><br><span class="mut" style="font-size:12px">${me.fx.stab.armed?'Đã rút dao — sẽ cướp nửa khoản tiền chuyển tiếp theo giữa 2 người khác.':'Rút dao lúc nào cũng được.'}</span></span>${me.fx.stab.armed?'':'<button class="red" data-a="arm">Rút dao</button>'}</div>`:'';
   setHTML($('mine'),stab+(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
     const cs=sellTime(NET.me)&&canSell(NET.me,i);
-    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===4?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<4?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
+    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===KS?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">thuê ${fm(rentOf(i))}${c.t==='prop'&&o.lv<KS?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
     +'':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>'));
-  {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<4?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===4).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
+  {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<KS?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===KS).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   if(!use3d)placeBank();
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
   setHTML($('meHead'),`<img alt="" src="${avOf(me)}"><span class="nm"><i style="background:${me.color}"></i>${esc(me.name)}<span class="tg">bạn</span>${me.jail?' <span class="tg">🔒 tù</span>':''}${me.free?` <span class="tg">ân xá ×${me.free}</span>`:''}${fxTags(me)}<br><span class="ms">${mprops} ô đất · tài sản ${fm(worth)}</span></span><span class="mm">${me.out?'Phá sản':fm(me.money)}</span>`);
@@ -1305,7 +1307,7 @@ function cellInfo(i){
   let h=`<h2>${c.ic} ${esc(c.n)}</h2>`;
   if(c.t==='prop'){const G=GROUPS[c.g];
     h+=`<p class="mut" style="margin:0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${G.c}"></span> Dãy ${G.n} · giá ${fm(c.price)} · mỗi tầng ${fm(c.house)}</p>
-    <table class="rt">${['Đất trống','1 tầng','2 tầng','3 tầng','Khách sạn 🏨'].map((n,k)=>`<tr class="${o&&o.lv===k?'on':''}"><td>${n}</td><td>${fm(c.rent[k])}</td></tr>`).join('')}</table><p class="mut">Có cả dãy ${G.n} mà chưa xây: tiền thuê đất trống ×2.</p>`}
+    <table class="rt">${['Đất trống','1 tầng','2 tầng','Khách sạn 🏨'].map((n,k)=>`<tr class="${o&&o.lv===k?'on':''}"><td>${n}</td><td>${fm(c.rent[k])}</td></tr>`).join('')}</table><p class="mut">Có cả dãy ${G.n} mà chưa xây: tiền thuê đất trống ×2.</p>`}
   else if(c.t==='co')h+=`<p class="mut">Công ty · giá ${fm(c.price)} · cứ mỗi ${CO_EVERY} lượt chủ phải đóng phí duy trì ${fm(CO_FEE)}.</p><p>${esc(c.d)}</p><p class="mut">Ai sở hữu đủ 4 công ty sẽ thắng ngay.</p>`;
   else if(c.t==='dock')h+=`<p class="mut">Giá ${fm(c.price)}. Tiền thuê theo số nhà ga cùng chủ: ${DOCK_RENT.map(fm).join(' / ')}.</p>`;
   else if(c.t==='chance')h+='<p class="mut">Rút một thẻ Cơ hội: đi tới đâu đó, hoặc thẻ đặc biệt để chơi khăm người khác (xem Luật chơi).</p>';
@@ -1327,7 +1329,7 @@ function showRank(){if(!S||!S.rank)return;
 $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Đến lượt, gieo 2 xúc xắc và đi vòng quanh bản đồ Việt Nam. Đi qua <b>Xuất phát</b> nhận ${fm(GO_PAY)}.</li>
 <li>Dừng ở ô đất / nhà ga chưa có chủ: được mua. Dừng ở đất người khác: trả tiền thuê.</li>
-<li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 3 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>, và chỉ khi nhà đang là <b>nhà 3 tầng</b>.</li>
+<li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 2 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>, và chỉ khi nhà đang là <b>nhà 2 tầng</b>.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
 <li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Ti MA, FBT, VNGi, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
