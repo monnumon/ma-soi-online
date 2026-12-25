@@ -289,10 +289,10 @@ function create(stage,opt){
   function coins(f,t,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(coinGeo,coinMat);m.visible=false;m.castShadow=true;scene.add(m);const dl=i*.075,D=.9+dl;let a=null;anim(D,e=>{const u=clamp((e*D-dl)/.9,0,1);if(e*D<dl)return;a??=at(f);m.visible=true;m.position.lerpVectors(a,at(t),io(u));m.position.y+=Math.sin(u*PI)*2;m.rotation.set(u*9+i,u*5,0)}).then(()=>scene.remove(m))}}
   function point(x){const p=at(x).project(cam);return{x:(p.x+1)/2*vw,y:(1-p.y)/2*vh}}
 
-  // báo ra ngoài vị trí nút gieo trên màn hình (để đặt nút nộp phạt ra tù bên dưới); far: nút đang ở ngoài khung nhìn
-  const midV=V(0,0,0);
-  function mid(){if(!opt.onMid)return;midV.copy(btn.g.position).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z,k=vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,.5));let x=vw/2,y=vh/2,far=d<.5;
-    if(!far){midV.applyMatrix4(cam.projectionMatrix);x=(midV.x+1)/2*vw;y=(1-midV.y)/2*vh;far=x<15||x>vw-15||y<15||y>vh-10}opt.onMid(x,y+k*.85,far)}
+  // báo ra ngoài vị trí nút gieo trên màn hình để nhắc khi nút nằm ngoài khung nhìn (far)
+  const midV=V(0,0,0);let farOld=null;
+  function mid(){if(!opt.onMid)return;midV.copy(btn.g.position).applyMatrix4(cam.matrixWorldInverse);let far=-midV.z<.5;
+    if(!far){midV.applyMatrix4(cam.projectionMatrix);const x=(midV.x+1)/2*vw,y=(1-midV.y)/2*vh;far=x<15||x>vw-15||y<15||y>vh-10}if(far!==farOld)opt.onMid(farOld=far)}
 
   // ---------- camera ----------
   let vw=1,vh=1,zoom=1,hold=0,d0=0,follow=true,focus=null,strong=false,first=true;const off=V(0,0,0),sph=new THREE.Spherical(),tgt=V(0,0,0);
@@ -316,10 +316,9 @@ function create(stage,opt){
   ctl.addEventListener('end',()=>{hold=.4});
   function view(k){free=focus=null;follow=false;opt.onFree&&opt.onFree();vel.set(0,0,0);zoom=1;hold=0;const az=k==='top'?Math.round(ctl.getAzimuthalAngle()/(PI/2))*PI/2:PI/4,pol=k==='top'?.13:.86,s0=new THREE.Spherical().setFromVector3(off.copy(cam.position).sub(ctl.target));let da=az-s0.theta;da-=Math.round(da/(2*PI))*2*PI;
     anim(calm?.01:.7,t=>{const e=io(t);sph.set(cam.position.distanceTo(ctl.target),lerp(s0.phi,pol,e),s0.theta+da*e);cam.position.setFromSpherical(sph).add(ctl.target)})}
-  function fit(reset){if(!vw||!vh)return;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.4,1.2,.85][level]));R.setSize(vw,vh,false);cam.aspect=vw/vh;shift(padNow);
+  function fit(reset){if(!vw||!vh)return;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.4,1.2,.85][level]));R.setSize(vw,vh,false);cam.aspect=vw/vh;shift();
     if(reset||first){first=false;zoom=1;focus=null;free=null;ctl.target.set(0,0,0);cam.position.setFromSpherical(sph.set(fitDist(),.86,PI/4));ctl.update()}}
-  // dời khung nhìn sang phải khi bảng mua / chọn che góc trái
-  let pad=0,padNow=0;const shift=p=>{cam.setViewOffset(vw,vh,-Math.round(p/2),Math.round(vh*.055),vw,vh);cam.updateProjectionMatrix()};
+  const shift=()=>{cam.setViewOffset(vw,vh,0,Math.round(vh*.055),vw,vh);cam.updateProjectionMatrix()};
   let level=0;try{level=clamp(+sessionStorage.getItem('typhu-muc')||0,0,3)}catch(e){}if(level>=2)sun.shadow.intensity=0;
   const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;vw=w;vh=h;fit();draw()});ro.observe(stage);
 
@@ -351,7 +350,6 @@ function create(stage,opt){
     walk(dt);
     if(hold>0){if(!free&&off.copy(cam.position).sub(ctl.target).distanceTo(from)>d0*.012)goFree();hold-=dt;if(hold<=0&&hold>-1e8){const k=cam.position.distanceTo(ctl.target)/(d0||1);if(Math.abs(k-1)>.02)zoom=clamp(cam.position.distanceTo(ctl.target)/want()*zoom,.25,1.8)}}
     else if(!free){const k=1-Math.exp(-dt*2.8);tgt.copy(focus?focus.g.position:ZERO);if(focus&&!strong)tgt.multiplyScalar(.6);tgt.y=0;off.copy(cam.position).sub(ctl.target);ctl.target.lerp(tgt,k);off.setLength(lerp(off.length(),want(),k));cam.position.copy(ctl.target).add(off)}
-    if(!free&&Math.abs(pad-padNow)>.5){padNow=lerp(padNow,pad,1-Math.exp(-dt*5));shift(padNow)}
     ctl.update();
     btn.tick(dt,ctl.getAzimuthalAngle());money.tick(dt,ctl.getAzimuthalAngle());
     const az=ctl.getAzimuthalAngle(),q=-az/(PI/2);let d=q-quad;d-=Math.round(d/4)*4;if(Math.abs(d)>.62){quad=Math.round(q);cells.forEach(paint)}
@@ -378,7 +376,7 @@ function create(stage,opt){
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
   if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set());btn.text();money.text()}).catch(()=>{});
-  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setFree:()=>goFree(),setMoney:(t,show)=>money.set(t,show),setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
+  return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setFree:()=>goFree(),setMoney:(t,show)=>money.set(t,show),setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
     test:{btn,tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:draw,stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
 return{create,has:id=>!!CHAR[id]};
 })();
