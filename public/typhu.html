@@ -280,7 +280,7 @@ const BASE=[
   P(2,'Kon Tum','🌲',0),{t:'tax',n:'Thuế thu nhập',ic:'💸',rt:1500,d:'Nộp cố định 1.500 vào Bank.'},P(2,'Gia Lai','🐘',1),P(2,'Đắk Lắk','☕',2),{t:'dock',n:'Ga Nha Trang',ic:'🚆'},P(3,'Cà Mau','🦀',0),{...KV},P(3,'An Giang','🌾',1),P(3,'Cần Thơ','🛶',2),
   {t:'fest',n:'Ô Gacha',ic:'🎰',d:'Dừng ở đây được chọn rút 1 thẻ Cơ hội hoặc Khí vận.'},
   P(4,'Thanh Hóa','🌊',0),{...CH},P(4,'Nghệ An','🌿',1),P(4,'Quảng Bình','🦇',2),{t:'dock',n:'Ga Vinh',ic:'🚆'},P(5,'Huế','🏯',0),P(5,'Hội An','🏮',1),{...KV},P(5,'Nha Trang','🏖️',2),
-  {t:'gojail',n:'Bị bắt!',ic:'🚨',d:'Dừng ở đây là vào thẳng Nhà giam, không nhận tiền Xuất phát.'},
+  {t:'gojail',n:'Bị bắt!',ic:'🚓',d:'Dừng ở đây là bị xe cảnh sát húc văng vào Nhà giam, không nhận tiền Xuất phát.'},
   P(6,'Đà Nẵng','🌉',0),P(6,'Hạ Long','⛰️',1),{...CH},P(6,'Phú Quốc','🏝️',2),{t:'dock',n:'Ga Hà Nội',ic:'🚆'},P(7,'Hải Phòng','🚢',0),{t:'tax',n:'Thuế xa xỉ',ic:'💎',rt:.40,lux:1},P(7,'Hà Nội','🏛️',1),P(7,'TP. Hồ Chí Minh','🌆',2),
 ];
 // map rộng (tick "Map 8 người"): mỗi dãy thêm 1 ô đất → 48 ô
@@ -544,7 +544,7 @@ function canSell(pid,i){const c=CELLS[i],o=S.own[i];if(!o||o.o!==pid)return fals
 const sellTime=pid=>S.phase==='debt'?S.debt.pid===pid:S.turn===pid&&myTurnPhase();   // lúc nào được bán nhà đất
 const myTurnPhase=()=>S&&S.phase!=='over'&&(S.phase==='roll'||S.phase==='end');
 
-function toJail(p){p.pos=JAIL;p.jail=1;p.jailN=(p.jailN||0)+1;if(p===cur())S.again=false;log(`🚨 ${p.name} bị đưa vào Nhà giam.`)}
+function toJail(p,ram){p.pos=JAIL;p.jail=1;p.jailN=(p.jailN||0)+1;if(p===cur())S.again=false;log(ram?`🚓 ${p.name} bị xe cảnh sát húc văng vào Nhà giam!`:`🚨 ${p.name} bị đưa vào Nhà giam.`)}
 
 // ---------- hiệu ứng trên ô đất (mắm tôm, phong tỏa, cò) ----------
 // phong tỏa chỉ có tác dụng với chủ đất lúc rút thẻ; đất đổi chủ thì thôi
@@ -609,7 +609,7 @@ function drawCard(p,t){
   S.phase='card';sync();return 'card'}        // chờ người chơi bấm vào thẻ
 // người khác bị dời chỗ (Bỏ bùa): chỉ xử lý thuê, thuế, tù, Lễ hội
 function resolveOther(q){const c=CELLS[q.pos];
-  if(c.price)return payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q)}
+  if(c.price)return payRent(q,c.i);else if(c.t==='tax')payTax(q,c);else if(c.t==='gojail')toJail(q,true)}
 
 // tiền qua Xuất phát phát ngay lúc quân chạm ô (go: hiện "+2.000" liền, không chờ đồng xu bay từ Bank)
 function passGo(p){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);if(gain(p,GO_PAY,'qua Xuất phát'))S.mfx[S.mfx.length-1].go=1}
@@ -633,7 +633,7 @@ function land(p){
     else if(payRent(p,c.i)==='pick')return sync();
   }
   else if(c.t==='tax')payTax(p,c);
-  else if(c.t==='gojail')toJail(p);
+  else if(c.t==='gojail'){toJail(p,true);S.phase='moving';sync();const gid=GID;GOON=()=>finish(p);MOVE_T=setTimeout(()=>{if(gid===GID)GOON()},1900);return}   // chờ cảnh xe cảnh sát húc xong rồi mới chuyển lượt
   else if(c.t==='fest'&&!c.park)return gacha(p);
   else if(c.park)log(`🅿️ ${p.name} nghỉ ở Bãi đỗ xe miễn phí.`);
   else if(c.t==='chance'||c.t==='chest')return drawCard(p,c.t);
