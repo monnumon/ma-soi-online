@@ -1070,7 +1070,7 @@ function render(left){
   setHTML($('mid'),`<button class="go" ${go?`data-a="${go[0]}"`:'disabled'}>Gieo xúc xắc</button>`);
   if(G3){G3.setGo(!!go,go?go[1]:'');G3.setMoney(fm(me.money),!NET.spec&&!me.out)}
   if(go&&!p.jail&&G3&&farT!==S.turn+'|'+S.dseq){farT=S.turn+'|'+S.dseq;setTimeout(()=>{if(S&&$('mid').classList.contains('far')&&$('mid').querySelector('.go:enabled'))tell('Tới lượt bạn gieo. Nút gieo đang ngoài khung nhìn, chọn camera "Toàn bàn" để thấy.')},1500)}
-  if(S.dseq!==lastDseq){if(G3)G3.roll(S.dice,lastDseq>=0);lastDseq=S.dseq}
+  if(S.dseq!==lastDseq){const by=S.phase==='bet'&&S.bet?S.bet.order[S.bet.i]:S.turn;if(G3)G3.roll(S.dice,lastDseq>=0,by===NET.me&&!NET.spec);lastDseq=S.dseq}
   // danh sách người chơi
   renderMyCards(me);renderOrder();$('testBtn').hidden=NET.mode!=='local'||S.phase==='over';$('giveUp').hidden=!!NET.spec||S.phase==='over'||!S.players[NET.me]||S.players[NET.me].out;
   $('plist').className=S.players.length>5?'many':'';   // đông người thì thu gọn dòng để thấy đủ cả bàn

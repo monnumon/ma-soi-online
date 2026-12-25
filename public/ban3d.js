@@ -252,7 +252,8 @@ function create(stage,opt){
   // ---------- xúc xắc ----------
   const DICE_AT=V(1.2,0,1.2),dice=[0,1].map(i=>{const m=dieKit();scene.add(m);m.position.set(1.25+i*.75-.4,DS/2+.02,1.25-i*.8+.3);m.quaternion.setFromAxisAngle(Y,.5+i);return m});let throwId=0;
   // xúc xắc bay vào, nảy vài lần rồi dừng đúng mặt đã gieo; độ cao tính theo góc nghiêng nên không lún xuống bàn
-  function roll(vals,go){if(go)btn.kick=.22;const id=++throwId,m3=new THREE.Matrix4(),cd=V(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(),sd=V(cd.z,0,-cd.x);
+  function roll(vals,go,press){if(go&&press)btn.kick=.22;   // press: chỉ máy của người đang gieo mới thấy nút lún
+    const id=++throwId,m3=new THREE.Matrix4(),cd=V(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(),sd=V(cd.z,0,-cd.x);
     dice.forEach((d,i)=>{const qf=new THREE.Quaternion().setFromAxisAngle(Y,Math.random()*6).multiply(new THREE.Quaternion().setFromUnitVectors(UP[vals[i]],Y));if(!go){d.quaternion.copy(qf);return}
       const to=DICE_AT.clone().addScaledVector(sd,(i-.5)*1.15+Math.random()*.2).addScaledVector(cd,Math.random()*.4-.2),from=to.clone().addScaledVector(cd,3.6).addScaledVector(sd,2.2),ax=sd.clone().negate().addScaledVector(cd,Math.random()*.6-.3).addScaledVector(Y,.25).normalize(),sp=-(10+Math.random()*3),q=new THREE.Quaternion();
       anim(.92+i*.08,t=>{if(id!==throwId)return;const e=1-(1-t)**2.4;d.position.lerpVectors(from,to,e);d.quaternion.copy(q.setFromAxisAngle(ax,sp*(1-e))).multiply(qf);const a=m3.makeRotationFromQuaternion(d.quaternion).elements,sup=DS/2*(Math.abs(a[1])+Math.abs(a[5])+Math.abs(a[9]));
