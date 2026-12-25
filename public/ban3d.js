@@ -64,7 +64,7 @@ function flagMesh(color,ch){const key=color+ch;if(!flagTex[key]){const [x,t]=can
 // biển chữ; set(t) để đổi chữ
 function sign(t,w,h,bg,fg,fs){const [x,tx]=canvasTex(512,Math.round(512*h/w)),H=x.canvas.height,m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,roughness:.6}));let cur=t;
   m.set=(s=cur)=>{cur=s;x.fillStyle=bg;x.fillRect(0,0,512,H);x.fillStyle=fg;let f=fs;x.font=`800 ${f}px "Baloo 2",sans-serif`;const tw=x.measureText(s).width;if(tw>480){f*=480/tw;x.font=`800 ${f}px "Baloo 2",sans-serif`}x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,H*.54);tx.needsUpdate=true};m.set();return m}
-const CO_COL={grab:'#00a84a',fbt:'#f0802c',vngi:'#2f6fe0',vietteo:'#159a78'};
+const CO_COL={grab:'#00a84a',fbt:'#f0802c',tma:'#1f5fa8',vietteo:'#159a78'};
 
 // ---------- đồ trang trí trên ô ----------
 const P={
@@ -91,6 +91,14 @@ const P={
    .box(.22,.04,.11,'#20243a',-.075,.255,0,{r:.018}).tube(.013,.013,.2,'#dfe3f2',[.14,.2,0],[0,0,.35],'gold',8).box(.07,.06,.09,g,.095,.335,0,{r:.02,mat:'gloss'}).tube(.012,.012,.25,'#20243a',[.085,.355,0],[PI/2,0,0],'m',8)
    .ball(.03,'#fff6c8',[.132,.335,0],[.6,1,1],'lit').box(.02,.03,.07,'#ff4040',-.226,.2,0,{mat:'lit'}).tube(.018,.022,.15,'#8a90a6',[-.13,.085,.06],[0,0,PI/2],'gold',10)
    .box(.15,.14,.16,g,-.2,.35,0,{r:.018}).box(.156,.03,.166,'#ffffff',-.2,.36,0)},
+ // tòa TMA: hai tháp xám hai bên, khối trắng thấp hơn ở giữa, hàng cây phía trước
+ tma:k=>{const w='#f3f5f9',g='#a3b0c4',d='#5b6b85',b='#a9cdea';k.box(.94,.04,.52,'#8fbf74',0,.02,0,{r:.012});
+  for(const x of [-.325,.325]){k.box(.23,.84,.36,g,x,.46,0,{r:.012}).box(.29,.05,.42,w,x,.905,0,{r:.012}).box(.15,.05,.24,g,x,.95,0,{r:.01});
+   for(const z of [1,-1]){k.box(.11,.78,.02,w,x,.47,.181*z);for(let f=0;f<7;f++)k.box(.09,.042,.02,f%3?b:'#ffe9a0',x,.16+f*.105,.187*z,{mat:'lit'})}
+   for(const u of [1,-1]){k.box(.02,.78,.12,w,x+.116*u,.47,0);for(let f=0;f<7;f++)k.box(.02,.042,.1,b,x+.122*u,.16+f*.105,0,{mat:'lit'})}}
+  k.box(.44,.74,.26,w,0,.41,0).box(.3,.07,.24,w,0,.8,0,{r:.008});
+  for(const z of [1,-1]){k.box(.17,.5,.02,d,0,.33,.129*z);for(let f=0;f<6;f++){const y=.13+f*.085;k.box(.15,.055,.02,b,0,y,.134*z,{mat:'lit'});for(const x of [-.15,.15])k.box(.06,.04,.02,f%4===1?'#ffe9a0':b,x,y,.127*z,{mat:'lit'})}
+   for(const [x,r,c] of [[-.4,.062,'#2f7d3a'],[-.27,.055,'#3f9a48'],[-.15,.06,'#2f7d3a'],[.02,.05,'#3f9a48'],[.15,.052,'#d8443a'],[.28,.062,'#2f7d3a'],[.4,.055,'#3f9a48']])k.ball(r,c,[x*z,.04+r*.85,.222*z],[1.15,1,.8],'m')}},
  broker:k=>k.box(.3,.2,.12,'#8a5a2a',0,.1,0,{r:.02}).box(.1,.05,.04,'#5a3718',0,.22,0),
 };
 // trụ sở công ty: tòa nhà kính có biển tên
@@ -203,8 +211,8 @@ function create(stage,opt){
     if(t==='dock')put(p('dock'),0,0,-.48);
     else if(t==='chance'||t==='chest')floaters.push(put(p(t),0,.08,-.48));
     else if(t==='tax')put(p(c.d.lux?'taxlux':'tax'),0,0,-.48);
-    else if(t==='co'){const col=CO_COL[c.d.co]||'#c9a227',grab=c.d.co==='grab',k=grab?.8:1,x=grab?-.15:0;put(coKit(col),x,0,-.46,0,k);if(grab)put(p('bike'),.35,0,-.44,-1.05,1.05);   // Grab: thu nhỏ tòa nhà để chừa chỗ đậu xe
-      for(const z of [1,-1]){const s=sign(c.d.n,.44,.16,'#ffffff',col,150);s.position.set(x+.17*k,TOP+.55*k+.08,-.46+.03*z);if(z<0)s.rotation.y=PI;c.g.add(s);signs.push(s)}}
+    else if(t==='co'){const col=CO_COL[c.d.co]||'#c9a227',grab=c.d.co==='grab',k=grab?.8:1,x=grab?-.15:0,tma=c.d.co==='tma';put(tma?p('tma'):coKit(col),x,0,-.46,0,k);if(grab)put(p('bike'),.35,0,-.44,-1.05,1.05);   // Grab: thu nhỏ tòa nhà để chừa chỗ đậu xe
+      for(const z of [1,-1]){const s=tma?sign(c.d.n,.24,.1,'#f3f5f9',col,230):sign(c.d.n,.44,.16,'#ffffff',col,150);if(tma)s.position.set(0,TOP+.71,-.46+.134*z);else s.position.set(x+.17*k,TOP+.55*k+.08,-.46+.03*z);if(z<0)s.rotation.y=PI;c.g.add(s);signs.push(s)}}
     else if(t==='start')put(p('start'),-.3,0,-.3,PI/4,.95);
     else if(t==='jail')put(p('jail'),-.24,0,-.24);
     else if(t==='fest')c.d.park?put(p('park'),-.2,0,-.25,PI/4):put(p('gacha'),-.27,0,-.27,PI/4,1.05);
