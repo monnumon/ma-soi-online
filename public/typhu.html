@@ -290,13 +290,13 @@ const EXTRA=[P(0,'Lai Châu','⛰️',3),P(1,'Tuyên Quang','🌳',3),P(2,'Lâm 
 // cấp nhà: 0 đất trống, 1–2 số tầng, KS = 3 là khách sạn
 const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=[1,5,15,55],KS=3;
 // ---- 4 công ty (chỉ có trong chế độ Hỗn loạn), mỗi dãy 1 công ty, thay vào ô cũ
-const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tma:280,vietteo:500}, // mức thu mỗi lần (Grab, TMA: trung bình) để bot tính
-  TMA_MIN=8,TMA_FEE=1000;
+const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tma:560,vietteo:500}, // mức thu mỗi lần (Grab, TMA: trung bình) để bot tính
+  TMA_MIN=8,TMA_FEE=2000;
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
   {base:2,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
   {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 100 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 400).',r:'thu 300 trở lên'},
-  {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân gieo 2 xúc xắc: ra lớn hơn 8 phải trả 1.000, từ 8 trở xuống không mất gì.',r:'gieo trên 8 thu 1.000'},
+  {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân gieo 2 xúc xắc: ra lớn hơn 8 phải trả 2.000, từ 8 trở xuống không mất gì.',r:'gieo trên 8 thu 2.000'},
   {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 500, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 550).',r:'thu 500 trở lên'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
