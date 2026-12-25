@@ -203,7 +203,7 @@ function create(stage,opt){
     if(c.own){x.strokeStyle=c.own;x.lineWidth=16;x.strokeRect(8,8,W-16,H-16)}
     // chữ nằm trong hình vuông phía mép ngoài và luôn quay về phía người xem
     x.translate(W/2,c.corner?H/2:256);x.rotate((quad-c.s)*PI/2);x.fillStyle=dark?'#fff':'#231c33';x.textAlign='center';x.textBaseline='middle';
-    const name=d.park?'Bãi đỗ xe':d.n,words=name.split(' '),pr=d.price?fm(d.price):d.rt?'-'+(d.lux?'1.000':d.rt*100+'% TS'):'',F=n=>`800 ${n}px "Baloo 2",sans-serif`;
+    const name=d.park?'Bãi đỗ xe':d.n,words=name.split(' '),pr=d.price?fm(d.price):d.rt?'-'+(d.lux?'1.000':fm(d.rt)):'',F=n=>`800 ${n}px "Baloo 2",sans-serif`;
     // thử 1 dòng và mọi cách ngắt 2 dòng, lấy cách cho chữ to nhất vừa ô
     const mw=c.corner?300:238,mh=(c.corner?90:252)-(pr?50:0);let best=null;x.font=F(100);
     for(let k=c.corner?words.length:1;k<=words.length;k++){const l=k===words.length?[name]:[words.slice(0,k).join(' '),words.slice(k).join(' ')],n=Math.min(74,100*mw/Math.max(...l.map(t=>x.measureText(t).width)),mh/(l.length*1.0));if(!best||n>best.n+(l.length>best.l.length?4:0))best={n,l}}
