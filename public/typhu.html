@@ -1024,7 +1024,7 @@ function draw3D(pkCells){G3.one(!!S.one);
 function tell(t){const el=$('toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),9000)}
 // phần 3D (khoảng 3/4 dung lượng game) tải sau khi trang đã hiện
 let farT='';
-const load3D=()=>['vendor/three.min.js?v=187','ban3d.js'].reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=(location.protocol==='file:'?'':'/')+f;e.onload=ok;e.onerror=()=>no(Error('Không tải được '+f));document.head.appendChild(e)})),Promise.resolve());
+const load3D=()=>['vendor/three.min.js?v=187','nhanvat.js','ban3d.js'].reduce((p,f)=>p.then(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=(location.protocol==='file:'?'':'/')+f;e.onload=ok;e.onerror=()=>no(Error('Không tải được '+f));document.head.appendChild(e)})),Promise.resolve());
 const msg3=(h,again)=>{const el=$('msg3');el.hidden=!h;el.innerHTML=h+(h&&again?'<br><button class="pri" id="again3">Thử lại</button>':'');if(again&&h)$('again3').onclick=()=>open3D()};
 async function open3D(){msg3('Đang tải bàn cờ…');
   if(typeof BAN3D==='undefined')try{await load3D()}catch(e){return msg3('<b>Chưa tải được bàn cờ</b>Hãy kiểm tra mạng rồi bấm Thử lại.',true)}

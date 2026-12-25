@@ -1,3 +1,5 @@
 node_modules/
 .env
 *.log
+blender/face.webp
+blender/face.svg
