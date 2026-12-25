@@ -1,6 +1,6 @@
 // Bàn cờ 3D của Cờ Tỷ Phú (Three.js, gói sẵn trong vendor/three.min.js).
 // Chỉ lo phần vẽ: typhu.html đưa trạng thái vào qua update(), file này không biết gì về luật chơi.
-// Thêm nhân vật mới: thêm một hàm trong CHAR (trùng id với AVATARS trong avatars.js).
+// Thêm nhân vật mới: thêm một hàm trong CHAR, hoặc một mô hình trong nhanvat.js (trùng id với AVATARS trong avatars.js).
 'use strict';
 const BAN3D=(()=>{
 if(typeof THREE==='undefined')return null;
@@ -148,6 +148,24 @@ const CHAR={
   k.ball(.13,o,[0,.665,.46],[1.25,.36,1]).ball(.11,shade(o,-.18),[0,.625,.44],[1.1,.32,.95]);
   for(const [x,r,h] of [[-.07,.45,.2],[0,0,.27],[.07,-.45,.2]])k.add(new THREE.ConeGeometry(.05,h,12),c,[x,1.2+h*.25,0],[0,0,r],undefined,'gloss');
   k.add(new THREE.CylinderGeometry(.436,.436,.095,40,1),c,[0,.4,0],undefined,undefined,'gloss').ball(.06,c,face(.12,.4,.02),[1,.9,.7]).box(.075,.25,.025,c,.17,.27,.44,{rot:[-.08,0,.25],mat:'gloss',r:.01}).box(.07,.2,.025,shade(c,-.15),.08,.28,.45,{rot:[-.08,0,-.15],mat:'gloss',r:.01}).add(new THREE.ConeGeometry(.12,.24,16),w,[0,.36,-.46],[-2.2,0,0],[1.2,1,.6],'gloss')}};
+// nhân vật dựng bằng Blender (nhanvat.js): lưới nén số nguyên. Phần 'ribbon' (nơ, dải mũ) lấy màu người chơi c
+const b64=(t,T)=>new T(Uint8Array.from(atob(t),x=>x.charCodeAt(0)).buffer);
+// bàn cờ nhìn từ trên xuống nên ngửa đầu và mũ ra sau quanh cổ, để vành mũ không che mặt
+const lean=(a,normal,pos)=>{for(let i=0;i<a.length;i+=3){const t=.36*clamp((pos[i+1]-.65)/.1,0,1),c=Math.cos(t),s=Math.sin(t),y=a[i+1]-(normal?0:.76),z=a[i+2];a[i+1]=y*c+z*s+(normal?0:.76);a[i+2]=z*c-y*s}return a};
+function meshGeo(m){const g=new THREE.BufferGeometry(),p=Float32Array.from(b64(m.p,Int16Array),x=>x/16000),n=lean(Float32Array.from(b64(m.n,Int8Array),x=>x/127),true,p);
+  g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('position',new THREE.BufferAttribute(lean(p.slice(),false,p),3));g.setIndex(new THREE.BufferAttribute(b64(m.i,Uint16Array),1));return g}
+const GLOSS=new Set(['ribbon','shoe','gem','skin']);
+function addModel(k,M,c){for(const n in M){const m=M[n];if(m.img)continue;const g=meshGeo(m),mat=n==='gold'?'gold':GLOSS.has(n)?'gloss':'m';
+  if(!m.k){k.add(g,n==='ribbon'?c:m.c,undefined,undefined,undefined,mat);continue}
+  const q=b64(m.k,Uint8Array),a=new Float32Array(q.length);for(let i=0;i<q.length;i+=3)col.setRGB(q[i]/255,q[i+1]/255,q[i+2]/255,THREE.SRGBColorSpace).toArray(a,i);   // tóc: màu riêng từng đỉnh
+  g.setAttribute('color',new THREE.BufferAttribute(a,3));(k.b[mat]??=[]).push(g.toNonIndexed())}}
+// tấm mặt vẽ sẵn, dán sát lên đầu; dùng chung cho mọi quân
+const faceMade={};
+function faceMesh(id){const m=MODEL[id]?.face;if(!m)return null;const f=faceMade[id]??=(()=>{const g=meshGeo(m),im=new Image(),t=new THREE.CanvasTexture(im);g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(b64(m.u,Int16Array),x=>x/32767),2));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;im.onload=()=>{t.needsUpdate=true};im.src=m.img;
+    return[g,new THREE.MeshStandardMaterial({map:t,emissive:'#fff',emissiveMap:t,emissiveIntensity:.18,roughness:.4,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})]})();
+  const o=new THREE.Mesh(f[0],f[1]);o.receiveShadow=true;return o}
+const MODEL=typeof NHANVAT==='undefined'?{}:NHANVAT;
+for(const id in MODEL)CHAR[id]=(k,c)=>addModel(k,MODEL[id],c);
 const loadedAv=id=>CHAR[id]?id:'shiba';
 
 // ---------- xúc xắc ----------
@@ -283,7 +301,7 @@ function create(stage,opt){
 
   // ---------- quân cờ ----------
   let toks=[];function clearTokens(){for(const t of toks)scene.remove(t.g);toks=[]}
-  function token(p){const g=new THREE.Group(),body=kit('ch'+loadedAv(p.avatar)+p.color,k=>CHAR[loadedAv(p.avatar)](k,p.color));
+  function token(p){const g=new THREE.Group(),body=kit('ch'+loadedAv(p.avatar)+p.color,k=>CHAR[loadedAv(p.avatar)](k,p.color)),fc=faceMesh(loadedAv(p.avatar));if(fc)body.add(fc);
     const ring=new THREE.Mesh(new THREE.RingGeometry(.4,.52,40),new THREE.MeshBasicMaterial({color:p.color}));ring.rotation.x=-PI/2;ring.position.y=.012;g.add(ring,body);scene.add(g);
     return{g,b:body,ring,key:p.avatar+p.color,pos:p.pos,jail:!!p.jail,path:[],yaw:0,busy:false,id:p.id}}
   // chỗ đứng: ai đứng chung ô thì xếp hàng, đông thì thu nhỏ
