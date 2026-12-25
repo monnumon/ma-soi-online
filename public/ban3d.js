@@ -281,7 +281,7 @@ function create(stage,opt){
   let curId=-1,bankTxt='BANK 0';
 
   // ---------- vòng lặp vẽ ----------
-  let clock=0,last=0,on=false,slow=0,cnt=0,skip=0;
+  let clock=0,last=0,on=false,skip=0;
   function tick(dt){clock+=dt;
     for(const a of anims.slice()){a.t+=dt;const t=Math.min(1,a.t/a.dur);a.fn(t);if(t>=1){anims.splice(anims.indexOf(a),1);a.ok()}}
     if(hold>0){hold-=dt;if(hold<=0&&hold>-1e8){const k=cam.position.distanceTo(ctl.target)/(d0||1);if(Math.abs(k-1)>.02)zoom=clamp(cam.position.distanceTo(ctl.target)/want()*zoom,.25,1.8)}}
@@ -294,12 +294,15 @@ function create(stage,opt){
     if(!calm){floaters.forEach((m,i)=>{m.position.y=TOP+.09+Math.sin(clock*2+i)*.05;m.rotation.y=clock*.9+i});
       if(level<2)flags.forEach((m,n)=>{const a=m.geometry.attributes.position,o=m.userData.x;for(let i=0;i<a.count;i++){const x=o[i*3];a.array[i*3+2]=Math.sin(x*13-clock*6+n)*.05*x*2.4}a.needsUpdate=true})}
     if(siren){const b=Math.sin(clock*7)>0;siren.material.color.set(b?'#ff3b3b':'#3b6bff');siren.material.emissive.set(b?'#ff1f1f':'#1f4fff')}}
-  // máy yếu: tự giảm độ nét, rồi tắt bóng đổ; vẫn quá chậm (dưới 10 hình/giây) thì báo ra ngoài để chuyển sang đồ họa nhẹ
-  function quality(dt){if(dt>2||document.hidden){slow=cnt=0;return}slow+=dt;if(++cnt<90&&slow<4)return;const avg=slow/cnt;slow=cnt=0;
-    if(level===2){if(avg>.1)opt.onSlow&&opt.onSlow();return}
-    if(avg>.036){level=avg>.09?2:level+1;if(level===2){sun.castShadow=false;scene.environmentIntensity=.6}fit()}}
+  // máy yếu: tự giảm độ nét, rồi tắt bóng đổ; vẫn quá chậm thì chỉ báo ra ngoài để gợi ý, không tự đổi đồ họa.
+  // Dùng trung vị của nhiều hình nên vài lần khựng (lúc dựng cảnh, đổi tab) không bị tính là máy yếu
+  let times=[],warm=3;
+  function quality(dt){if(document.hidden||dt>1.5){times=[];return}if(warm>0){warm-=dt;return}times.push(dt);if(times.length<60&&times.reduce((a,b)=>a+b)<6)return;
+    const m=times.sort((a,b)=>a-b)[times.length>>1];times=[];
+    if(level===2){if(m>.12&&opt.onSlow){opt.onSlow();warm=1e9}return}
+    if(m>.036){level++;warm=2;if(level===2){sun.shadow.intensity=0;R.shadowMap.autoUpdate=false}fit()}}
   const loop=t=>{if(!on)return;requestAnimationFrame(loop);const dt=(t-last)/1000;if(opt.idle&&opt.idle()&&++skip%4)return;last=t;if(!(opt.idle&&opt.idle()))quality(dt);tick(Math.min(.1,Math.max(0,dt)));R.render(scene,cam)};
-  function show(v){if(v===on)return;on=v;cv.hidden=!v;if(v){last=performance.now();slow=cnt=0;requestAnimationFrame(loop)}}
+  function show(v){if(v===on)return;on=v;cv.hidden=!v;if(v){last=performance.now();times=[];requestAnimationFrame(loop)}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
   if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set())}).catch(()=>{});
