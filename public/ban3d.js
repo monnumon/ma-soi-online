@@ -121,7 +121,7 @@ const PIP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,1],
 const dieKit=()=>kit('die',k=>{k.box(DS,DS,DS,'#fffdf6',0,0,0,{r:.09,mat:'gloss'});for(let v=1;v<=6;v++){const q=new THREE.Quaternion().setFromUnitVectors(Y,UP[v]),e=new THREE.Euler().setFromQuaternion(q);for(const [a,b] of PIP[v]){const o=V(a*.155,DS/2-.004,b*.155).applyQuaternion(q);k.add(new THREE.SphereGeometry(v===1?.09:.058,16,10),v===1?'#e0303c':'#1d1b2b',o.toArray(),[e.x,e.y,e.z],[1,.22,1],'gloss')}}});
 
 // ===================================================================
-// stage: khung chứa; opt: {groups:[màu từng nhóm đất], onCell(i), onLost()}. Trả về null nếu máy không có WebGL
+// stage: khung chứa; opt: {groups:[màu từng nhóm đất], onCell(i), onLost(), onBack()}. Trả về null nếu máy không có WebGL
 // ===================================================================
 function create(stage,opt){
   let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){return null}
@@ -129,7 +129,7 @@ function create(stage,opt){
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;let shade2=3;   // số hình tới cần vẽ lại bóng
   R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
   const scene=new THREE.Scene();scene.background=new THREE.Color('#0e1328');scene.fog=new THREE.Fog('#0e1328',50,100);
-  {const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;pm.dispose()}
+  const env=()=>{const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;pm.dispose()};env();
   scene.add(new THREE.HemisphereLight('#dfe8ff','#3b2f55',.9));
   const sun=new THREE.DirectionalLight('#fff0d2',2.6);sun.position.set(-7,15,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;scene.add(sun);
   const rim=new THREE.DirectionalLight('#7f9bff',.8);rim.position.set(9,6,-9);scene.add(rim);
@@ -366,7 +366,7 @@ function create(stage,opt){
     if(siren){const b=Math.sin(clock*7)>0;siren.material.color.set(b?'#ff3b3b':'#3b6bff');siren.material.emissive.set(b?'#ff1f1f':'#1f4fff')}}
   // vẽ một hình; bóng đổ chỉ tính lại khi có vật vừa di chuyển
   function draw(){if(shade2>0&&level<2){shade2--;R.shadowMap.needsUpdate=true}R.render(scene,cam);mid()}
-  // máy yếu: giảm độ nét, rồi tắt bóng đổ, rồi giảm nét thêm; vẫn quá chậm thì chỉ báo ra ngoài để gợi ý, không tự đổi đồ họa.
+  // máy yếu: giảm độ nét, rồi tắt bóng đổ, rồi giảm nét thêm; vẫn quá chậm thì báo ra ngoài để gợi ý.
   // Dùng trung vị của nhiều hình nên vài lần khựng (lúc dựng cảnh, đổi tab) không bị tính là máy yếu. Mức đã chọn được nhớ trong tab này
   let times=[],warm=3;
   function setLevel(n){level=n;if(n>=2)sun.shadow.intensity=0;fit();shade2=2}
@@ -380,6 +380,7 @@ function create(stage,opt){
     if(el<(lobby?64:busy?9.5:31))return;last=t;seen.copy(cam.position);if(busy&&was)quality(el/1000);was=busy;tick(clamp(el/1000,0,.1));draw()};
   function show(v){if(v===on)return;on=v;cv.hidden=!v;cv.style.display=v?'block':'none';if(v){last=performance.now();times=[];shade2=3;requestAnimationFrame(loop)}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
+  cv.addEventListener('webglcontextrestored',()=>{env();show(true);opt.onBack&&opt.onBack()});   // trình duyệt trả lại 3D: vẽ tiếp
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
   if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set());btn.text();money.text()}).catch(()=>{});
   return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setGo:(on,t)=>btn.set(on,t),setFree:()=>goFree(),setMoney:(t,show)=>money.set(t,show),setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
