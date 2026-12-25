@@ -295,9 +295,10 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 'use strict';
 // Hẹn giờ chạy trong Web Worker: tab chủ phòng bị ẩn / thu nhỏ thì trình duyệt làm chậm setTimeout của trang
 // (tối đa 1 lần/giây, có khi 1 lần/phút) khiến cả phòng đi chậm. Hẹn giờ trong Worker không bị làm chậm như vậy.
+// Mỗi lần hẹn đặt ở cả Worker và trang, bên nào tới trước thì chạy (chỉ 1 lần): trình duyệt có tắt Worker giữa ván thì game vẫn đi tiếp
 const WTIMER=(()=>{try{const w=new Worker(URL.createObjectURL(new Blob(['const t={};onmessage=e=>{const[k,id,ms]=e.data;if(k==="s")t[id]=setTimeout(()=>{delete t[id];postMessage(id)},ms);else{clearTimeout(t[id]);delete t[id]}}'],{type:'text/javascript'})));
-  let n=0;const cb=new Map();w.onmessage=e=>{const f=cb.get(e.data);cb.delete(e.data);if(f)f()};
-  return{set:(f,ms,...a)=>{const id=++n;cb.set(id,()=>f(...a));w.postMessage(['s',id,+ms||0]);return id},clr:id=>{if(cb.has(id)){cb.delete(id);w.postMessage(['c',id])}}}}catch(e){return null}})();
+  let n=0;const cb=new Map(),fire=id=>{const c=cb.get(id);if(!c)return;cb.delete(id);window.clearTimeout(c.t);c.f()};w.onmessage=e=>fire(e.data);
+  return{set:(f,ms,...a)=>{const id=++n;cb.set(id,{f:()=>f(...a),t:window.setTimeout(fire,+ms||0,id)});w.postMessage(['s',id,+ms||0]);return id},clr:id=>{const c=cb.get(id);if(c){window.clearTimeout(c.t);cb.delete(id);w.postMessage(['c',id])}}}}catch(e){return null}})();
 const setTimeout=WTIMER?WTIMER.set:window.setTimeout.bind(window),clearTimeout=WTIMER?WTIMER.clr:window.clearTimeout.bind(window);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -551,7 +552,7 @@ function useFx(p,name){back(p.fx[name]);delete p.fx[name]}
 // chờ người chơi chọn: opts [{v,l}], kind 'cell' (bấm ô trên bàn) | 'list'; score: bot chọn điểm cao nhất
 function ask(p,prompt,opts,kind,score,fn){S.phase='pick';S.pick={pid:p.id,prompt,opts,kind};PICK={fn,score};return 'pick'}
 function autoPick(){if(S.phase!=='pick'||!PICK||!S.pick)return;const sc=PICK.score||(()=>0);const best=S.pick.opts.reduce((a,b)=>sc(b.v)>sc(a.v)?b:a);act(S.pick.pid,'pick',best.v)}
-function stepBack(p){const gid=GID;p.pos=(p.pos+N-3)%N;S.phase='moving';sync();MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},350);return true}
+function stepBack(p){const gid=GID;p.pos=(p.pos+N-3)%N;S.phase='moving';GOON=()=>land(p);sync();MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},350);return true}
 
 // nhận tiền: thẻ "Đen như chị Dậu" làm mất trắng 2 lần nhận tiền
 function gain(p,amt,why,src='bank'){
@@ -691,8 +692,8 @@ function resolveOther(q){const c=CELLS[q.pos];
 // di chuyển từng ô (có hoạt ảnh); đi qua Xuất phát nhận tiền
 function moveBy(p,n,first=170){const gid=GID;S.phase='moving';
   const step=()=>{if(gid!==GID)return;p.pos=(p.pos+1)%N;const tc=$('c'+p.pos);if(tc){tc.classList.remove('squash');void tc.offsetWidth;tc.classList.add('squash')}if(p.pos===0){log(`${p.name} đi qua Xuất phát, nhận ${fm(GO_PAY)}.`);gain(p,GO_PAY,'qua Xuất phát')}
-    n--;sync();if(n>0)MOVE_T=setTimeout(step,130);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},180)};
-  MOVE_T=setTimeout(step,first);return true}
+    n--;GOON=n>0?step:()=>land(p);sync();if(n>0)MOVE_T=setTimeout(step,130);else MOVE_T=setTimeout(()=>{if(gid===GID)land(p)},180)};
+  GOON=step;MOVE_T=setTimeout(step,first);return true}
 function moveTo(p,i){return moveBy(p,((i-p.pos)+N)%N||N)}
 
 function land(p){
@@ -903,10 +904,17 @@ function pump(){
   else if(NET.mode==='host'){T=setTimeout(()=>{if(gid!==GID)return;log(`⏰ ${p.name} hết giờ — máy tự đi thay.`);p.auto=true;botAct(p);p.auto=false},Math.max(0,deadline-Date.now()))}
 }
 
+// canh chừng: ván đứng im quá lâu (mất hẹn giờ, lỗi bất ngờ) thì tự đi tiếp. GOON = việc còn dở khi đang đi quân
+let BEAT=0,GOON=null;
+setInterval(()=>{if(!S||NET.mode==='client'||S.phase==='over'||performance.now()-BEAT<6000)return;BEAT=performance.now();
+  if(S.phase==='moving'&&GOON){clearTimeout(MOVE_T);return GOON()}
+  if(S.phase==='moving'||S.phase==='landing')return finish(cur());
+  pump()},1500);
 // đồng bộ: vẽ lại + gửi trạng thái cho máy khách + hẹn giờ
 function sync(){
   const key=S.turn+'|'+S.phase+'|'+S.dseq+'|'+(S.rps?S.rps.round:0)+'|'+(S.bet?S.bet.i:'')+'|'+(S.debt?S.debt.pid:'');if(key!==lastKey){lastKey=key;deadline=Date.now()+(S.phase==='rps'?RPS_MS:S.phase==='card'?CARD_MS:S.phase==='bet'?BET_MS:S.wait&&(S.phase==='roll'||S.phase==='buy')?S.wait*1000:TURN_MS)}
-  render(deadline-Date.now());
+  BEAT=performance.now();
+  try{render(deadline-Date.now())}catch(e){console.error(e)}   // lỗi lúc vẽ không được làm dừng ván
   if(NET.mode==='host')NET.all({t:'st',s:S,left:deadline-Date.now()});
   pump();
 }
