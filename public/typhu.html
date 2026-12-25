@@ -77,15 +77,24 @@ header h1{font-size:26px;color:var(--moon)}
 #mid{display:flex;flex-direction:column;align-items:center;gap:8px}#mid[hidden]{display:none}#hud>#mid,#mid{pointer-events:none}
 #midMoney{min-width:112px;padding:3px 14px 5px;border-radius:12px;text-align:center;background:linear-gradient(#1d2656,#0c1130);border:2px solid #ffd34a;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
 #midMoney small{display:block;font-size:11px;line-height:1.3;color:#c9d2f5;white-space:nowrap}#midMoney b{display:block;font:800 24px/1.05 "Baloo 2",sans-serif;color:#ffd34a;white-space:nowrap}
-#mid.bump #midMoney{animation:midb .5s}@keyframes midb{40%{transform:scale(1.14)}}
+#mid.bump #midMoney{animation:midb .5s}@keyframes midb{40%{scale:1.14}}
 #midAct{display:flex;flex-direction:column;align-items:center;gap:8px}#midAct:empty{display:none}#midAct button{pointer-events:auto}
-#midAct .go{width:92px;height:92px;min-height:0;padding:0 6px;border-radius:50%;border:4px solid #ffe9a8;color:#ffef9e;font:800 25px/1 "Baloo 2",sans-serif;text-shadow:0 2px 3px rgba(80,0,0,.75);background:radial-gradient(circle at 50% 24%,#ff8a72 0,#ec3423 42%,#a90f0c 100%);box-shadow:0 5px 0 #6d0a08,0 12px 22px rgba(0,0,0,.5),0 0 0 0 rgba(255,211,74,.6);animation:gop 1.5s infinite}
-#midAct .go small{display:block;font-size:12px;line-height:1.1;margin-top:2px}#midAct .go:hover{filter:brightness(1.1)}#midAct .go:active{transform:translateY(4px);box-shadow:0 1px 0 #6d0a08,0 6px 12px rgba(0,0,0,.5)}
-@keyframes gop{70%,100%{box-shadow:0 5px 0 #6d0a08,0 12px 22px rgba(0,0,0,.5),0 0 0 16px rgba(255,211,74,0)}}
+/* nút gieo nổi khối: đế vàng + nắp đỏ dày, bấm thì nắp lún xuống */
+#midAct .go{position:relative;width:86px;height:70px;min-height:0;padding:0;border:0;background:none;border-radius:50%}
+#midAct .go::before{content:"";position:absolute;left:0;bottom:5px;width:86px;height:54px;border-radius:50%;background:radial-gradient(ellipse at 50% 55%,#6b1210 0 58%,transparent 59%),linear-gradient(100deg,#b97a16,#ffe9a0 30%,#e9ae33 55%,#fff0b8 72%,#a96a10);box-shadow:0 1px 0 #b57a1a,0 2px 0 #a56c14,0 3px 0 #955f10,0 4px 0 #85530d,0 5px 0 #74470a,0 12px 14px rgba(0,0,0,.55);animation:gop 1.6s infinite}
+#midAct .go .cap{position:absolute;left:9px;top:0;width:68px;height:45px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff3b0;font:800 21px/.95 "Baloo 2",sans-serif;text-shadow:0 1px 0 #7d0f0b,0 2px 3px rgba(70,0,0,.8);background:radial-gradient(ellipse at 50% 18%,#ff9c85 0,#f4412f 45%,#cf1d15 100%);box-shadow:inset 0 -3px 5px rgba(110,0,0,.45),inset 0 2px 2px rgba(255,255,255,.45),0 2px 0 #b01711,0 4px 0 #a3140f,0 6px 0 #95110c,0 8px 0 #860e0a,0 10px 0 #770b08,0 12px 0 #680906,0 14px 0 #5a0705;transition:transform .07s,box-shadow .07s}
+#midAct .go .cap::after{content:"";position:absolute;left:15%;top:5%;width:70%;height:36%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+#midAct .go small{font-size:11px;line-height:1}#midAct .go:hover .cap{filter:brightness(1.08)}#midAct .go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#midAct .go:active .cap{transform:translateY(10px);box-shadow:inset 0 -2px 4px rgba(110,0,0,.5),inset 0 2px 4px rgba(90,0,0,.45),0 2px 0 #95110c,0 4px 0 #680906}
+@keyframes gop{50%{filter:drop-shadow(0 0 9px rgba(255,211,74,.95))}}
 #midAct .ex{display:flex;gap:6px}#midAct .ex button{min-height:36px;padding:4px 12px;font-size:13px;white-space:nowrap}
-#stage.g3 #mid{display:block;position:absolute;left:0;top:0;width:0;height:0;z-index:19}#stage.g3 #mid[hidden]{display:none}
-#stage.g3 #midMoney{position:absolute;left:0;bottom:56px;translate:-50% 0}#stage.g3 #midAct .go{position:absolute;left:-46px;top:-46px}#stage.g3 #midAct .ex{position:absolute;left:0;top:60px;translate:-50% 0}
-@media(prefers-reduced-motion:reduce){#midAct .go,#mid.bump #midMoney{animation:none}}
+#midAct .go:disabled{cursor:default;opacity:1}#midAct .go:disabled::before{animation:none;filter:brightness(.6)}#midAct .go:disabled .cap{transform:translateY(8px);filter:brightness(.5) saturate(.7);box-shadow:inset 0 -2px 4px rgba(110,0,0,.5),0 2px 0 #95110c,0 4px 0 #770b08,0 6px 0 #680906}
+/* 3D: nút gieo là khối thật trên bàn (ban3d.js); nút này chỉ hiện khi nút trên bàn nằm ngoài khung nhìn, hoặc khi dùng phím Tab */
+#stage.g3 #mid{display:block;position:absolute;inset:0;z-index:19}#stage.g3 #mid[hidden]{display:none}
+#stage.g3 #midMoney{position:absolute;left:0;top:0;translate:-50% -50%}#stage.g3 #midAct{display:contents}
+#stage.g3 #midAct .go{position:absolute;left:50%;bottom:92px;margin-left:-43px;opacity:0;pointer-events:none}#stage.g3 #midAct .go:disabled{display:none}#stage.g3 #mid.far #midAct .go,#stage.g3 #midAct .go:focus-visible{opacity:1;pointer-events:auto}
+#stage.g3 #midAct .ex{position:absolute;left:var(--bx,50%);top:var(--by,60%);translate:-50% 0}#stage.g3 #mid.far #midAct .ex{left:50%;top:auto;bottom:48px}
+@media(prefers-reduced-motion:reduce){#midAct .go::before,#mid.bump #midMoney{animation:none}}
 #cam3{position:absolute;right:10px;top:10px;z-index:22;display:grid;gap:6px;justify-items:end}#cam3[hidden]{display:none}#cam3 button{min-height:34px;padding:4px 12px;font-size:13px;background:rgba(24,32,68,.9);border:1px solid rgba(255,255,255,.14)}#cam3 button:hover{background:#32408a}#cam3 .ckey{font-size:12px;line-height:1.45;color:var(--mut);text-align:right;text-shadow:0 1px 3px #000;pointer-events:none}@media(hover:none),(max-width:900px){#cam3 .ckey{display:none}}
 #cam3 button.on{border-color:var(--moon);color:var(--moon)}
 @media(max-width:900px){#stage.g3 #toast{left:8px;top:8px;transform:none;max-width:calc(100% - 125px);border-radius:12px;font-size:12px;padding:5px 10px;text-align:left}#cam3{right:8px;top:8px}#cam3 button{font-size:12px;padding:4px 9px;min-height:32px}}
@@ -1168,11 +1177,13 @@ function tell(t){const el=$('toast');el.textContent=t;el.classList.remove('hide'
 // bật / tắt 3D; nhớ lựa chọn trên máy này
 function set3D(on,save){
   if(on&&!G3&&typeof BAN3D!=='undefined'&&BAN3D){G3=BAN3D.create($('stage'),{groups:GROUPS.map(g=>g.c),idle:()=>!$('lobby').hidden,
-      onMid:(x,y,k)=>{$('mid').style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`},
+onMid:(m,b,k,far)=>{const el=$('mid'),st=$('stage');$('midMoney').style.transform=`translate(${m[0].toFixed(1)}px,${m[1].toFixed(1)}px) scale(${k.toFixed(3)})`;el.classList.toggle('far',far);
+        el.style.setProperty('--bx',Math.min(Math.max(b[0],150),Math.max(150,st.clientWidth-150)).toFixed(0)+'px');el.style.setProperty('--by',Math.min(b[1]+46*k,st.clientHeight-50).toFixed(0)+'px')},
+      onGo:()=>{const b=$('midAct').querySelector('.go');if(b&&!b.disabled)doAct(b.dataset.a)},
       onCell:i=>{if(!S)return;if(S.phase==='pick'&&S.pick&&S.pick.pid===NET.me&&S.pick.kind==='cell'&&S.pick.opts.some(x=>x.v===i))return doAct('pick',i);cellInfo(i)},
       onLost:()=>set3D(false),onFree:()=>{const b=$('cam3').querySelector('[data-cam="follow"]');b.classList.remove('on');b.setAttribute('aria-pressed',false)},   // tự chỉnh camera thì tắt Camera theo
       onSlow:()=>tell('Máy chạy 3D hơi chậm. Nếu thấy giật, bấm "Đồ họa nhẹ" ở trên.')});if(G3)G3.setBoard(CELLS,boardKey)}
-  use3d=!!(on&&G3);if(use3d)$('stage').insertBefore($('mid'),$('toast'));else{$('mid').style.transform='';$('hud').insertBefore($('mid'),$('hudInfo'))}if(G3)G3.show(use3d);$('stage').classList.toggle('g3',use3d);$('cam3').hidden=!use3d;$('gfx').textContent=use3d?'Đồ họa nhẹ':'Đồ họa 3D';
+  use3d=!!(on&&G3);if(use3d)$('stage').insertBefore($('mid'),$('toast'));else{$('midMoney').style.transform='';$('hud').insertBefore($('mid'),$('hudInfo'))}if(G3)G3.show(use3d);$('stage').classList.toggle('g3',use3d);$('cam3').hidden=!use3d;$('gfx').textContent=use3d?'Đồ họa nhẹ':'Đồ họa 3D';
   if(on&&!G3)tell('Trình duyệt chưa bật được 3D. Hãy bật "Tăng tốc đồ họa" (hardware acceleration) trong cài đặt trình duyệt rồi mở lại trang.');
   if(save&&(G3||!on))try{localStorage.setItem('typhu-do-hoa',on?'3d':'nhe')}catch(e){}
   if(use3d)G3.setFollow($('cam3').querySelector('[data-cam="follow"]').classList.contains('on'));else fitBoard();
@@ -1204,14 +1215,14 @@ function render(left){
     if(S.phase==='bet'){const B=S.bet,hd=S.players[B.pid],rid=B.order[B.i],rq=S.players[rid];
       h+=`<div><b style="color:var(--moon)">🎲 Vua cá độ · ${fm(B.v)}</b><br><span class="mut">${B.base==null?`${esc(hd.name)} gieo trước`:`Số của ${esc(hd.name)}: <b>${B.base}</b> · ai ra nhỏ hơn phải nộp`}</span>${B.res.length?`<br><span class="mut">${esc(B.res.join(' · '))}</span>`:''}</div>`;
       if(B.wait)h+=`<div class="mut">${esc(rq.name)} ra <b>${B.last}</b>…</div>`;
-      else if(rid===NET.me)go=['bet','Gieo',''];
+      else if(rid===NET.me)go=['bet',''];
       else h+=`<div class="mut">Chờ ${esc(rq.name)} gieo…</div>`}
     else if(S.phase==='debt'){const d=S.players[S.debt.pid];
       if(d.id!==NET.me)h+=`<div class="mut">${esc(d.name)} thiếu ${fm(-d.money)}, đang chọn nhà đất để bán…</div>`;
       else h+=`<div><b style="color:var(--moon)">💸 Bạn còn thiếu ${fm(-d.money)}</b><br><span class="mut">Chọn nhà hoặc đất để bán, đúng giá đã mua.</span></div><div id="pickBox">${Object.keys(S.own).map(Number).filter(i=>S.own[i].o===d.id).map(i=>{const c=CELLS[i],o=S.own[i];return`<button data-a="sell" data-i="${i}">${c.ic} ${esc(c.n)} · ${o.lv===4?'hạ khách sạn':o.lv?'bán 1 tầng':c.t==='co'?'bán công ty':c.t==='dock'?'bán nhà ga':'bán đất'} <b style="color:var(--good)">+${fm(o.lv?lvPaid(i):c.price)}</b></button>`}).join('')}</div>`}
     else if(picking&&!mine)h+=`<div><b style="color:var(--moon)">${esc(S.pick.prompt)}</b></div><div id="pickBox">${S.pick.opts.map(o=>`<button data-a="pick" data-i="${o.v}">${esc(o.l)}</button>`).join('')}</div>`;
     else if(mine){
-      if(S.phase==='roll'){go=['roll','Gieo',p.jail?'tìm đôi':S.dbl?'tiếp':''];
+      if(S.phase==='roll'){go=['roll',p.jail?'tìm đôi':S.dbl?'tiếp':''];
         if(p.jail)ex+=`<button data-a="bail" ${me.money<bailOf(me)?'disabled':''}>Nộp ${fm(bailOf(me))} ra tù</button>`+(me.free?`<button data-a="pass">Dùng thẻ ân xá</button>`:'')}
       else if(S.phase==='buy')h+=buyPanel(me);
       else if(S.phase==='card')h+=`<div><b style="color:var(--moon)">Bấm vào thẻ để kích hoạt</b></div>`;
@@ -1226,7 +1237,8 @@ function render(left){
   // giữa bàn cờ: tiền của bạn + nút gieo. Chỉ thay nội dung khi đổi để nút không bị dựng lại lúc đang bấm
   $('mid').hidden=!!NET.spec||me.out||S.phase==='rps'||S.phase==='over';
   setHTML($('midMoney'),`<small>Tiền của bạn</small><b>${fm(me.money)}</b>`);
-  setHTML($('midAct'),go?`<button class="go" data-a="${go[0]}" aria-label="Gieo xúc xắc">${go[1]}${go[2]?`<small>${go[2]}</small>`:''}</button>${ex?`<div class="ex">${ex}</div>`:''}`:'');
+  setHTML($('midAct'),`<button class="go" ${go?`data-a="${go[0]}"`:'disabled'} aria-label="Gieo xúc xắc"><span class="cap">Gieo${go&&go[1]?`<small>${go[1]}</small>`:''}</span></button>${ex?`<div class="ex">${ex}</div>`:''}`);
+  if(G3)G3.setGo(!!go,go?go[1]:'');
   if(use3d)G3.setPad(mine&&S.phase==='buy'||picking||(S.phase==='debt'&&S.debt.pid===NET.me)?$('hudInfo').offsetWidth:0);
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
   $('d1').style.display=S.one?'none':'';
