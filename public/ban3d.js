@@ -239,19 +239,22 @@ function create(stage,opt){
         const b=t<.36?2.1*(1-(t/.36)**2):t<.64?.75*(1-((t-.5)/.14)**2):t<.84?.26*(1-((t-.74)/.1)**2):0;d.position.y=.02+Math.max(DS/2,sup)+b})})}
 
   // ---------- nút gieo: gắn cố định trên bàn, dưới xúc xắc ----------
-  // tới lượt mình: nắp nổi lên và sáng; lượt người khác: nắp hạ xuống và tối đi; ai gieo thì nắp cũng lún xuống
-  const btn=(()=>{const g=new THREE.Group(),lathe=(pts,m)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),56),m);o.castShadow=o.receiveShadow=true;return o};
-    const gold=new THREE.MeshStandardMaterial({color:'#f2bb3c',roughness:.26,metalness:.55,emissive:'#ffb020',emissiveIntensity:.12}),red=new THREE.MeshStandardMaterial({color:'#e8261c',roughness:.2,emissive:'#ff2a14',emissiveIntensity:.2});
-    const base=lathe([[.84,0],[.86,.05],[.83,.13],[.76,.19],[.68,.2],[.65,.17],[.64,.06],[0,.06]],gold);
-    const cap=new THREE.Group();cap.add(lathe([[.6,0],[.6,.27],[.585,.33],[.55,.375],[.49,.405],[.38,.42],[0,.425]],red));
-    const [x,tx]=canvasTex(256,256),lab=new THREE.Mesh(new THREE.CircleGeometry(.5,40),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));lab.rotation.x=-PI/2;lab.position.y=.431;cap.add(lab);
+  // chưa tới lượt mình: cả nút màu xám, nắp hạ xuống; tới lượt: nắp chuyển đỏ, đế màu đồng, nổi lên và sáng; ai gieo thì nắp cũng lún xuống
+  const btn=(()=>{const g=new THREE.Group(),lathe=(pts,m)=>{const o=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),64),m);o.castShadow=o.receiveShadow=true;return o};
+    const C=c=>new THREE.Color(c),BASE=[C('#6d7178'),C('#7d431a')],CAP=[C('#7c8087'),C('#d42a1c')],RIM=[C('#b9bdc4'),C('#ff8264')],MIX=(m,p,k)=>m.color.copy(p[0]).lerp(p[1],k);
+    const base_=new THREE.MeshStandardMaterial({roughness:.38,metalness:.3,emissive:'#ff9a3a',emissiveIntensity:0}),red=new THREE.MeshStandardMaterial({roughness:.3,emissive:'#ff2a14',emissiveIntensity:0}),rim=new THREE.MeshStandardMaterial({roughness:.25,emissive:'#ff5a3a',emissiveIntensity:0});
+    const base=lathe([[.9,0],[.92,.05],[.9,.12],[.84,.17],[.77,.18],[.74,.15],[.73,.05],[0,.05]],base_);
+    const cap=new THREE.Group();cap.add(lathe([[.7,0],[.7,.2]],red),lathe([[.7,.2],[.695,.235],[.675,.262],[.64,.275]],rim),lathe([[.64,.275],[.56,.283],[0,.285]],red));
+    const [x,tx]=canvasTex(256,256),lab=new THREE.Mesh(new THREE.CircleGeometry(.63,48),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));lab.rotation.x=-PI/2;lab.position.y=.291;cap.add(lab);
     const hit=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.7,20),new THREE.MeshBasicMaterial());hit.position.y=.35;hit.visible=false;
     g.add(base,cap,hit);g.position.set(2.6,.02,2.6);g.scale.setScalar(.8);scene.add(g);
-    let sub='';const text=()=>{x.clearRect(0,0,256,256);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const w=(t,fs,y)=>{x.font=`800 ${fs}px "Baloo 2",sans-serif`;x.lineWidth=fs*.16;x.strokeStyle='rgba(110,8,4,.85)';x.strokeText(t,128,y);x.fillStyle='#fff3b0';x.fillText(t,128,y)};
-      if(sub){w('GIEO',78,112);w(sub,40,172)}else w('GIEO',88,136);tx.needsUpdate=true};text();
-    return{g,cap,hit,red,gold,lab,on:false,held:false,kick:0,y:.02,text,set(on,t=''){this.on=on;if(!on)this.held=false;if(t!==sub&&on){sub=t;text()}},
-      tick(dt,az){this.kick=Math.max(0,this.kick-dt);const to=this.held||this.kick>0?-.12:this.on?.1:-.04;this.y=lerp(this.y,to,1-Math.exp(-dt*(to<this.y?34:16)));cap.position.y=this.y;g.rotation.y=az;
-        const p=this.on?(calm?.6:.5+.5*Math.sin(clock*4)):0,k=1-Math.exp(-dt*8);red.emissiveIntensity=lerp(red.emissiveIntensity,this.on?.05+p*.28:0,k);gold.emissiveIntensity=lerp(gold.emissiveIntensity,this.on?.15+p*.75:0,k);const c=lerp(red.color.r,this.on?.62:.26,k);red.color.setRGB(c,c*.012,c*.008);lab.material.opacity=lerp(lab.material.opacity,this.on?1:.45,k)}}})();
+    let sub='';const text=()=>{x.clearRect(0,0,256,256);
+      const gl=x.createRadialGradient(128,34,4,128,34,120);gl.addColorStop(0,'rgba(255,255,255,.62)');gl.addColorStop(.45,'rgba(255,255,255,.2)');gl.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gl;x.beginPath();x.arc(128,128,124,0,7);x.fill();   // vệt bóng ở mép trên
+      x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';const w=(t,fs,y)=>{x.font=`800 ${fs}px "Baloo 2",sans-serif`;x.lineWidth=fs*.2;x.strokeStyle='rgba(58,22,16,.8)';x.strokeText(t,128,y+2);x.fillStyle='#fff';x.fillText(t,128,y)};
+      if(sub){w('GIEO',80,118);w(sub,42,180)}else w('GIEO',90,140);tx.needsUpdate=true};text();
+    return{g,cap,hit,red,on:false,held:false,kick:0,y:.02,c:0,text,set(on,t=''){this.on=on;if(!on){this.held=false;t=''}if(t!==sub){sub=t;text()}},
+      tick(dt,az){this.kick=Math.max(0,this.kick-dt);const to=this.held||this.kick>0?-.1:this.on?.1:-.01;this.y=lerp(this.y,to,1-Math.exp(-dt*(to<this.y?34:16)));cap.position.y=this.y;g.rotation.y=az;
+        this.c=lerp(this.c,this.on?1:0,1-Math.exp(-dt*9));const c=this.c,p=c*(calm?.5:.5+.5*Math.sin(clock*4));MIX(base_,BASE,c);MIX(red,CAP,c);MIX(rim,RIM,c);red.emissiveIntensity=c*.06+p*.2;rim.emissiveIntensity=p*.55;base_.emissiveIntensity=p*.3;lab.material.opacity=lerp(.8,1,c)}}})();
   // bấm nút: bắt trước OrbitControls để giữ nút không làm xoay bàn
   const onBtn=e=>{const b=cv.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);ray.setFromCamera(mp,cam);return ray.intersectObject(btn.hit).length>0};
   stage.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button||!btn.on||!onBtn(e))return;e.stopPropagation();e.preventDefault();btn.held=true},true);
