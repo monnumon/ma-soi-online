@@ -132,13 +132,14 @@ header h1{font-size:26px;color:var(--moon)}
 #cardBox b{display:block;font-family:"Baloo 2";font-size:18px}
 #tmr{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px;min-height:1.2em}
 #pot{font-size:13px;color:var(--mut)}
-/* bảng của tôi (góc dưới trái) */
-#mePanel{position:absolute;left:12px;bottom:12px;z-index:21;width:min(300px,34%);display:flex;flex-direction:column;gap:6px;background:rgba(10,14,36,.86);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* thẻ của tôi: cuối danh sách người chơi, luôn nhìn thấy dù đang mở tab nào */
+#mePanel{position:sticky;bottom:0;z-index:2;padding:4px 14px 10px;background:var(--panel)}
 #mePanel[hidden]{display:none}
-#mePanel .mh{display:flex;align-items:center;gap:8px}#mePanel .mh img{width:46px;height:52px;object-fit:contain}
-#mePanel .mh .nm{flex:1;font-weight:700;font-size:15px;line-height:1.2}#mePanel .mh .nm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-#mePanel .mm{font-family:"Baloo 2";font-weight:800;font-size:26px;color:#ffd34a;line-height:1}#mePanel .ms{font-size:12px;color:var(--mut)}
-
+#mePanel .mh{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;background:var(--panel2);border:1px solid rgba(255,211,74,.35)}
+#mePanel .mh.cur{outline:2px solid var(--moon)}#mePanel .mh.out{opacity:.5}
+#mePanel .mh img{width:38px;height:43px;object-fit:contain}
+#mePanel .mh .nm{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}#mePanel .mh .nm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#mePanel .mm{font-family:"Baloo 2";font-weight:800;font-size:24px;color:#ffd34a;line-height:1}#mePanel .ms{font-size:12px;color:var(--mut);font-weight:400}
 #mePanel.bump .mm{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18)}}
 /* ngân hàng 3D */
 #bank{position:absolute;pointer-events:none;transform-origin:50% 100%;transform:rotateZ(-45deg) rotateX(-50deg);z-index:4;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.5))}
@@ -172,14 +173,15 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .mineH{margin:0;padding:10px 14px 6px;font-size:15px;position:sticky;top:0;background:var(--panel);z-index:1}.mineH .mut{font-size:12.5px;font-weight:400}
 #mine{padding:4px 12px 12px;display:flex;flex-direction:column;gap:5px}.mp .hi{width:34px;flex:none;display:flex;align-items:flex-end;justify-content:center}
 .card{padding:12px 14px;border-bottom:1px solid var(--line)}
-.card h3{font-size:18px;margin-bottom:6px}
+#pane-pl{border-bottom:0;padding-bottom:2px}.card h3{font-size:18px;margin-bottom:6px}
 .pl{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:10px;margin-bottom:4px;background:var(--panel2)}
 .pl img{width:30px;height:34px}
 .pl .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .pl .m{font-variant-numeric:tabular-nums;color:var(--moon);font-weight:600}
+#plist.many .pl{padding:1px 8px;margin-bottom:3px;font-size:14px;line-height:1.3}#plist.many .pl img{width:24px;height:27px}#pane-pl:has(.many){padding-top:7px}
 .pl.cur{outline:2px solid var(--moon)}.pl.out{opacity:.4;text-decoration:line-through}
 .pl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:2px}
-.tg{font-size:11px;border-radius:99px;padding:1px 7px;background:rgba(255,255,255,.08);color:var(--mut);margin-left:4px;font-weight:500}.tg.ic{font-size:15px;padding:0 5px;cursor:help}
+.tg{font-size:11px;border-radius:99px;padding:1px 7px;background:rgba(255,255,255,.08);color:var(--mut);margin-left:4px;font-weight:500;white-space:nowrap}.tg.ic{font-size:15px;padding:0 5px;cursor:help}
 #mine{display:flex;flex-direction:column;gap:4px}
 .mp{display:flex;align-items:center;gap:6px;font-size:13.5px;background:var(--panel2);border-radius:8px;padding:4px 6px}
 .mp .sw{width:10px;align-self:stretch;border-radius:3px;background:var(--c)}
@@ -187,7 +189,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .mp button{min-height:28px;padding:2px 8px;font-size:12.5px}
 #log{padding:10px 14px;font-size:13px;display:flex;flex-direction:column;gap:3px}
 #log div:first-child{color:var(--ink)}#log div{color:var(--mut)}
-@media(max-width:900px){aside{overflow:visible}.aTop,.aBot{max-height:55vh}#mePanel{width:52%;max-height:42%;padding:6px 8px;left:6px;bottom:6px}#mePanel .mm{font-size:20px}#mePanel .mh img{width:32px;height:36px}.wrap{grid-template-columns:minmax(0,1fr) 250px}.stabs button{font-size:11.5px}.die{width:40px;height:40px}.face{padding:5px}.face i{width:7px;height:7px}.face.f1 i{width:10px;height:10px}.f1{transform:translateZ(20px)}.f6{transform:rotateY(180deg) translateZ(20px)}.f3{transform:rotateY(90deg) translateZ(20px)}.f4{transform:rotateY(-90deg) translateZ(20px)}.f2{transform:rotateX(90deg) translateZ(20px)}.f5{transform:rotateX(-90deg) translateZ(20px)}#acts button{min-width:90px;min-height:36px;padding:6px 10px}}
+@media(max-width:900px){aside{overflow:visible}.aTop,.aBot{max-height:55vh}#mePanel{padding:4px 8px 8px}#mePanel .mm{font-size:20px}#mePanel .mh img{width:32px;height:36px}.wrap{grid-template-columns:minmax(0,1fr) 250px}.stabs button{font-size:11.5px}.die{width:40px;height:40px}.face{padding:5px}.face i{width:7px;height:7px}.face.f1 i{width:10px;height:10px}.f1{transform:translateZ(20px)}.f6{transform:rotateY(180deg) translateZ(20px)}.f3{transform:rotateY(90deg) translateZ(20px)}.f4{transform:rotateY(-90deg) translateZ(20px)}.f2{transform:rotateX(90deg) translateZ(20px)}.f5{transform:rotateX(-90deg) translateZ(20px)}#acts button{min-width:90px;min-height:36px;padding:6px 10px}}
 /* ---------- bảng nổi ---------- */
 .ov{position:fixed;inset:0;background:rgba(4,6,16,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
 .ov[hidden]{display:none}
@@ -229,12 +231,13 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
   <button id="lobbyBtn" hidden style="min-height:34px;padding:4px 12px">Sảnh chờ</button>
 </header>
 <div class="wrap">
-  <div id="stage"><div id="board"><div id="center"><span>CỜ TỶ PHÚ</span></div></div><div id="hud"><div id="dice3d"><div class="die" id="d0"><div class="cube"></div><div class="dshadow"></div></div><div class="die" id="d1"><div class="cube"></div><div class="dshadow"></div></div></div><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="order" hidden></div><div id="ann" hidden></div><div id="mePanel" hidden><div class="mh" id="meHead"></div></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
+  <div id="stage"><div id="board"><div id="center"><span>CỜ TỶ PHÚ</span></div></div><div id="hud"><div id="dice3d"><div class="die" id="d0"><div class="cube"></div><div class="dshadow"></div></div><div class="die" id="d1"><div class="cube"></div><div class="dshadow"></div></div></div><div id="hudInfo"></div></div><div id="toast" class="hide"></div><div id="order" hidden></div><div id="ann" hidden></div><div id="cardPop" hidden><div class="cpi"><div class="cpface cpf"></div><div class="cpface cpb"></div></div></div></div>
   <aside>
     <div class="aTop"><nav class="stabs" id="stabs"><button class="on" data-tab="pl">👥 Người chơi</button><button data-tab="cards">🃏 Thẻ của tôi</button><button data-tab="log">📜 Lịch sử</button></nav>
     <div class="pane card" id="pane-pl"><div id="plist"></div></div>
     <div class="pane" id="pane-cards" hidden><div id="mycards"></div></div>
-    <div class="pane" id="pane-log" hidden><div id="log"></div></div></div>
+    <div class="pane" id="pane-log" hidden><div id="log"></div></div>
+    <div id="mePanel" hidden><div class="mh" id="meHead"></div></div></div>
     <div class="aBot"><h3 class="mineH">🏠 Đất của tôi <span class="mut" id="mineSum"></span></h3><div id="mine"></div></div>
   </aside>
 </div>
@@ -1163,6 +1166,7 @@ function render(left){
   $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
   renderMyCards(me);renderOrder();$('testBtn').hidden=NET.mode!=='local'||S.phase==='over';$('giveUp').hidden=!!NET.spec||S.phase==='over'||!S.players[NET.me]||S.players[NET.me].out;
+  $('plist').className=S.players.length>5?'many':'';   // đông người thì thu gọn dòng để thấy đủ cả bàn
   $('plist').innerHTML=S.players.filter(q=>q.id!==NET.me).map(q=>{const props=Object.values(S.own).filter(o=>o.o===q.id).length;
     return`<div class="pl ${q===p&&S.phase!=='over'?'cur':''} ${q.out?'out':''}"><img alt="" src="${avOf(q)}"><span class="nm"><i style="background:${q.color}"></i>${esc(q.name)}${q.id===NET.me?'<span class="tg">bạn</span>':q.bot?'<span class="tg">bot</span>':''}${q.jail?'<span class="tg">🔒 tù</span>':''}${q.free?`<span class="tg">ân xá ×${q.free}</span>`:''}${fxTags(q)}</span><span class="mut" style="font-size:12px">${props} ô</span><span class="m">${q.out?'phá sản':fm(q.money)}</span></div>`}).join('');
   // đất của tôi
@@ -1175,7 +1179,8 @@ function render(left){
   {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<4?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===4).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   placeBank();
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
-  $('meHead').innerHTML=`<img alt="" src="${avOf(me)}"><span class="nm"><i style="background:${me.color}"></i>${esc(me.name)}${me.jail?' <span class="tg">🔒 tù</span>':''}${me.free?` <span class="tg">ân xá ×${me.free}</span>`:''}${fxTags(me)}<br><span class="ms">${mprops} ô đất · tài sản ${fm(worth)}</span></span><span class="mm">${me.out?'Phá sản':fm(me.money)}</span>`;
+  $('meHead').innerHTML=`<img alt="" src="${avOf(me)}"><span class="nm"><i style="background:${me.color}"></i>${esc(me.name)}<span class="tg">bạn</span>${me.jail?' <span class="tg">🔒 tù</span>':''}${me.free?` <span class="tg">ân xá ×${me.free}</span>`:''}${fxTags(me)}<br><span class="ms">${mprops} ô đất · tài sản ${fm(worth)}</span></span><span class="mm">${me.out?'Phá sản':fm(me.money)}</span>`;
+  $('meHead').className='mh'+(me===p&&S.phase!=='over'?' cur':'')+(me.out?' out':'');
   $('mePanel').hidden=!!NET.spec;
   { const mf=S.mfx||[],mx=mf.length?mf[mf.length-1].k:(S.mseq||0);
     if(lastMseq<0||mx<lastMseq)lastMseq=mx;else{let n=0;for(const m of mf)if(m.k>lastMseq)flyMoney(m,n++);lastMseq=mx} }
