@@ -44,7 +44,7 @@ Chạy `npm start` trên 1 máy, xem IP (`ipconfig` / `ip addr`), các máy khá
 | `server.js` | Phòng chơi, sảnh chờ (sẵn sàng / chủ phòng), chuyển tin giữa chủ phòng và người chơi |
 | `public/index.html` | Toàn bộ game Ma Sói (đồ họa, luật, bot, giao diện online) |
 | `public/typhu.html` | Cờ Tỷ Phú Làng (bàn cờ, luật, bot, chơi online) |
-| `public/avatars.js` | Danh sách và hình 2D của 5 nhân vật (Shiba, Gấu trúc, Thỏ, Vịt, Phù thủy) |
-| `public/nhanvat.js` | Mô hình 3D dựng bằng Blender (Phù thủy), xuất từ `blender/witch.py` |
+| `public/avatars.js` | Danh sách và hình 2D của 6 nhân vật (Shiba, Gấu trúc, Thỏ, Vịt, Phù thủy, Bò sữa) |
+| `public/nhanvat.js` | Mô hình 3D dựng bằng Blender (Phù thủy, Bò sữa), xuất từ `blender/witch.py` và `blender/cow.py` (phần chung: `dau.py`, `cuoi.py`) |
 | `public/ban3d.js` | Bàn cờ 3D: ô đất, nhà, nhân vật, xúc xắc, camera. Thêm nhân vật mới: thêm vào `AVATARS`, `AV_DRAW` (avatars.js) và `CHAR` (ban3d.js) |
 | `public/vendor/three.min.js` | Thư viện Three.js 0.187.0 (MIT), chỉ gồm phần game dùng |
