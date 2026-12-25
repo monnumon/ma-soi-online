@@ -25,7 +25,10 @@ header h1{font-size:26px;color:var(--moon)}
 .chip{padding:4px 12px;border-radius:99px;background:var(--panel);font-weight:600;font-size:14px}
 .sp{flex:1}
 /* ---------- bố cục ---------- */
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;height:calc(100vh - 52px);min-height:560px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+@media(min-width:601px){body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}.wrap{flex:1}header{flex:none}}
+/* cửa sổ thấp hoặc đang phóng to trang: thanh trên gọn lại, nhường chỗ cho bàn cờ */
+@media(max-height:560px) and (min-width:601px){header{gap:6px;padding:4px 10px}header h1{font-size:18px}header .chip{font-size:12.5px;padding:2px 9px}header button{min-height:30px!important;padding:2px 9px!important;font-size:13px}}
 #stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#26336e,#0b1026 70%);perspective:2200px}
 #board{position:relative;flex:none;width:600px;aspect-ratio:1;transform:rotateX(50deg) rotateZ(45deg);transform-style:preserve-3d;margin-top:-9%;display:grid;grid-template-columns:1.5fr repeat(9,1fr) 1.5fr;grid-template-rows:1.5fr repeat(9,1fr) 1.5fr;gap:6px;background:#4a5a8f;border:0;border-radius:16px;padding:6px;box-shadow:1px 1px 0 #33416e,2px 2px 0 #33416e,3px 3px 0 #33416e,4px 4px 0 #33416e,5px 5px 0 #543824,6px 6px 0 #523723,7px 7px 0 #513622,8px 8px 0 #4f3421,9px 9px 0 #4d3320,10px 10px 0 #4c3220,11px 11px 0 #4a311f,12px 12px 0 #49301e,13px 13px 0 #472f1d,14px 14px 0 #462e1d,15px 15px 0 #442c1c,16px 16px 0 #422b1b,17px 17px 0 #412a1a,18px 18px 0 #3f2919,19px 19px 0 #3e2819,20px 20px 0 #3c2718,21px 21px 0 #3b2617,22px 22px 0 #392416,23px 23px 0 #372315,24px 24px 0 #362215,25px 25px 0 #342114,26px 26px 0 #332013,27px 27px 0 #311f12,28px 28px 0 #301e12,34px 34px 40px rgba(0,0,0,.65)}
 .cell{position:relative;background:linear-gradient(135deg,#fbf6e8 0%,#e5d8b8 100%);color:#2a2235;border-radius:7px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:var(--fs,9px);box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(120,100,60,.28),0 0 0 1px rgba(70,58,36,.35),1px 1px 0 #cfc09b,2px 2px 0 #bfb08a,3px 3px 0 #ae9f79,4px 4px 0 #9c8d68,5px 5px 0 #8a7c58,6px 6px 0 #766948,5px 5px 10px rgba(0,0,0,.42),0 0 8px rgba(0,0,0,.28);line-height:1.15;padding:2px;cursor:pointer;font-weight:600;transform:translate(0,0);transition:transform .14s cubic-bezier(.34,1.56,.64,1),box-shadow .14s ease,filter .15s ease}
@@ -72,7 +75,7 @@ header h1{font-size:26px;color:var(--moon)}
 #g3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#g3:active{cursor:grabbing}#g3[hidden]{display:none}
 #stage.wait3d #board,#stage.wait3d #dice3d{visibility:hidden}#stage.wait3d::after{content:"Đang tải bàn 3D…";position:absolute;left:50%;top:42%;translate:-50% 0;color:var(--mut)}
 #stage.g3{background:#0e1328}#stage.g3 #board,#stage.g3 #dice3d{display:none}
-#stage.g3 #hud{left:10px;top:auto;bottom:10px;transform:none;padding:0;max-width:min(440px,calc(100% - 20px));max-height:calc(100% - 70px)}#stage.g3 #hud:has(.buyP){max-width:min(500px,calc(100% - 20px))}
+#stage.g3 #hud{left:10px;top:auto;bottom:10px;transform:none;padding:0;max-width:min(440px,calc(100% - 20px));max-height:calc(100% - 70px)}
 #stage.g3 #hud:has(.rpsRow){left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
 #stage.g3 #toast{bottom:auto;top:12px}
 /* giữa bàn cờ: tiền của bạn và nút gieo */
@@ -109,10 +112,15 @@ header h1{font-size:26px;color:var(--moon)}
 .ht{display:inline-block;width:.95em;height:1.35em;background:repeating-linear-gradient(0deg,transparent 0 .18em,rgba(255,255,255,.55) .18em .26em),var(--hc);border:1px solid rgba(0,0,0,.5);border-radius:2px 2px 0 0;box-shadow:inset -.15em 0 0 rgba(0,0,0,.25)}
 .lot{display:inline-block;width:1.3em;height:.5em;background:#7fbf6a;border-radius:3px;box-shadow:0 2px 0 #5c8f4b;position:relative}.lot::after{content:'⛳';position:absolute;left:.35em;bottom:.2em;font-size:.8em}
 /* bảng mua / xây */
-#hud:has(.buyP){max-width:min(560px,94%)}
-.buyP{width:min(480px,80vw)}
+/* cỡ bảng do fitBuy() tính theo khung bàn cờ */
+#stage.kin #order{display:none}
+#stage:not(.g3):has(.buyP.low) :is(#dice3d,#mid){display:none}
+#hud:has(.buyP),#stage.g3 #hud:has(.buyP){max-width:calc(100% - 16px);max-height:calc(100% - 20px)}
+.buyP{width:480px}.buyP.nar{width:340px}
+.buyP.low .bsum{grid-template-columns:repeat(3,1fr);padding:5px 6px}.buyP.low .bsum div{flex-direction:column;gap:0;font-size:12.5px;line-height:1.3}.buyP.low .bsum b{font-size:15px}
+.buyP.low .btiles{margin:6px 0}.buyP.low .bt .bp{height:50px}#hudInfo:has(.buyP.low){padding:8px 12px;gap:6px}#hudInfo:has(.buyP.low) #turnInfo{display:none}
 .bh{font:800 22px 'Baloo 2';color:#fff;background:linear-gradient(#3bb36b,#23804a);border-radius:12px 12px 4px 4px;padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:8px}.bh span{width:14px;height:14px;border-radius:4px;border:2px solid #fff}
-.btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:8px 0}
+.btiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;margin:8px 0}
 .bt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 0 4px;min-height:0;border-radius:10px;overflow:hidden;background:#e9eef7;color:#1d2440;border:3px solid #c9d3e6}
 .bt .bn{align-self:stretch;background:linear-gradient(#e6a548,#c27a1e);color:#fff;font-weight:700;font-size:12px;padding:2px 0}
 .bt .bp{height:60px;display:flex;align-items:flex-end;justify-content:center;font-size:30px;padding-bottom:4px;width:100%;background:linear-gradient(#bfe3f5,#9ccf7e 70%)}
@@ -123,24 +131,24 @@ header h1{font-size:26px;color:var(--moon)}
 .bsum{display:grid;gap:3px;background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}.bsum div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.bsum b{color:var(--moon);font-variant-numeric:tabular-nums}
 .bbuy{min-width:130px;font-size:17px}
 /* thẻ bài */
-#cardPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;perspective:1200px;width:250px}
+#cardPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;perspective:1000px}
 #cardPop[hidden]{display:none}
-.cpi{position:relative;transform-style:preserve-3d;height:340px}
+.cpi{position:relative;display:grid;width:196px;zoom:var(--cu,1);transform-style:preserve-3d}
 .cpi.go{animation:cpflip 1.1s cubic-bezier(.25,.7,.3,1) both}
-@keyframes cpflip{0%{transform:rotateY(180deg) scale(.3) translateY(60px)}65%{transform:rotateY(720deg) scale(1.06)}100%{transform:rotateY(720deg) scale(1)}}
-.cpface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(#f3f5fa,#bfc7d6);border:3px solid #8e98ad;box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 0 3px #fff}
-.cpb{transform:rotateY(180deg);justify-content:center}
-.cpq{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 90px 'Baloo 2';color:#fff;background:repeating-conic-gradient(var(--c1) 0 15deg,var(--c2) 15deg 30deg);box-shadow:inset 0 0 0 6px #fff,0 0 0 3px #8e98ad;text-shadow:0 4px 0 rgba(0,0,0,.25)}
-.cpl{font:800 26px 'Baloo 2';color:var(--c2)}
-.cpt{align-self:stretch;text-align:center;font:800 19px 'Baloo 2';color:#fff;background:linear-gradient(#3bb36b,#23804a);border-radius:10px;padding:3px 6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
-.cpa{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(from 0deg,var(--c1) 0 12deg,var(--c3) 12deg 24deg);box-shadow:inset 0 0 0 6px #fff,0 0 0 3px #8e98ad,inset 0 -40px 40px rgba(0,0,0,.25);flex:none}
-.cpa span{font-size:78px;filter:drop-shadow(0 5px 3px rgba(0,0,0,.35))}
-.cpx{flex:1;align-self:stretch;background:linear-gradient(#2f6b3c,#1f4d2a);color:#fff;border-radius:10px;border:2px solid #c9b26b;padding:8px;font-size:13.5px;line-height:1.35;text-align:center;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;min-height:0}
-.cpx.long{font-size:12px;line-height:1.28;padding:6px}.cpx.xl{font-size:11px;line-height:1.22;padding:5px}
-.cpgo{animation:pk .7s infinite alternate}#cardPop.mine{cursor:pointer}#cardPop.mine .cpi{filter:drop-shadow(0 0 14px #ffd34a)}.cpw{font-size:13px;color:#3a3a55;font-weight:600}
-.cpx b{display:block;margin-top:4px;color:#ffe08a}
-.cpf button{min-height:34px;padding:4px 26px;background:linear-gradient(#ffd25a,#e89b1c);color:#4a2a00;font-weight:800}
-#cardPop.chance{--c1:#3d7bf0;--c2:#e8553e;--c3:#79a8ff}#cardPop.chest{--c1:#8a5bd6;--c2:#2a7d4a;--c3:#b993f0}
+@keyframes cpflip{0%{transform:rotateY(180deg) scale(.3) translateY(50px)}65%{transform:rotateY(720deg) scale(1.06)}100%{transform:rotateY(720deg) scale(1)}}
+.cpface{grid-area:1/1;min-width:0;min-height:172px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;background:#fffaf0;color:#2a2235;border:3px solid #fff;box-shadow:0 10px 22px rgba(0,0,0,.5)}
+.cpb{transform:rotateY(180deg);justify-content:center;gap:2px;color:#fff;background:repeating-linear-gradient(45deg,var(--c1) 0 9px,var(--c2) 9px 18px)}
+.cpq{font:800 64px/1 'Baloo 2'}
+.cpl{font:800 20px/1.2 'Baloo 2'}
+.cpt{align-self:stretch;text-align:center;text-wrap:balance;font:800 16px/1.15 'Baloo 2';color:#fff;background:var(--c1);border-radius:11px 11px 0 0;padding:7px 10px 27px}
+.cpa{width:52px;height:52px;margin-top:-24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fffaf0;box-shadow:0 0 0 3px var(--c1),0 3px 6px rgba(0,0,0,.25);flex:none}
+.cpa span{font-size:29px;line-height:1}
+.cpx{flex:1;align-self:stretch;padding:9px 11px 11px;font-size:13.5px;font-weight:600;line-height:1.35;text-align:center;text-wrap:pretty;display:flex;flex-direction:column;justify-content:safe center;overflow:auto;max-height:190px}
+.cpx.long{font-size:12.5px;line-height:1.32}
+.cpx b{display:block;margin-top:5px;color:var(--c2)}
+#cardPop.mine{cursor:pointer}#cardPop.mine .cpi{filter:drop-shadow(0 0 12px #ffd34a)}
+.cpf .cpc{position:absolute;top:-12px;right:-12px;width:30px;height:30px;min-width:0;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#2a2235;color:#fff;font:700 17px/1 'Baloo 2'}
+#cardPop.chance{--c1:#d9482f;--c2:#b8351f}#cardPop.chest{--c1:#23804a;--c2:#1a6539}
 .rpsRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rpsRow span{display:flex;flex-direction:column;align-items:center;font-size:20px;line-height:1.1}.rpsRow img{width:34px;height:38px}.rpsRow span.ok{color:var(--good)}
 .rpsBtn{font-size:17px;min-width:96px!important}
 /* xúc xắc 3D */
@@ -397,7 +405,6 @@ function winBy(pid){if(coCount(pid)===4)return 'sở hữu đủ 4 công ty';
 const coCells=()=>CELLS.filter(c=>c.t==='co').map(c=>c.i);
 const coCount=pid=>coCells().filter(i=>S.own[i]&&S.own[i].o===pid).length;
 const groupCells=g=>CELLS.filter(c=>c.t==='prop'&&c.g===g).map(c=>c.i);
-const cellByName=n=>CELLS.findIndex(c=>c.n===n);
 
 // ô góc / cạnh trên lưới (L+1)×(L+1)
 function rc(i){const G=L+1;if(i<=L)return[G,G-i];if(i<=2*L)return[G-(i-L),1];if(i<=3*L)return[1,1+(i-2*L)];return[1+(i-3*L),G]}
@@ -430,10 +437,7 @@ const CARDS={
     {x:'Kẹt xe giờ cao điểm: lùi 3 bước.',f:p=>stepBack(p)},
     {x:'Bị bắt vì đua xe trái phép: vào Nhà giam.',f:p=>{toJail(p)}},
     {x:'Thẻ ân xá — giữ lại để ra tù miễn phí.',f:p=>{p.free++}},
-    {x:'Nghỉ hè đi tắm biển: tới Nha Trang.',f:p=>moveTo(p,cellByName('Nha Trang'))},
-    {x:'Vào Nam lập nghiệp: tới TP. Hồ Chí Minh.',f:p=>moveTo(p,cellByName('TP. Hồ Chí Minh'))},
     {x:'Đánh rơi ví ở chợ Bến Thành: mất {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
-    {x:'Đi phượt cao nguyên đá: tới Hà Giang.',f:p=>moveTo(p,cellByName('Hà Giang'))},
     {n:'Kẻ chỉ điểm',x:'Chỉ định một người chơi khác vào tù.',
       f:p=>{const o=alive().filter(q=>q!==p&&!q.jail);if(!o.length)return note('Không có ai ngoài tù để tố giác: thẻ không dùng được, trả về bộ bài.');
         return ask(p,'Chọn người để tố giác vào tù',o.map(q=>({v:q.id,l:q.name})),'player',v=>netWorth(S.players[v]),v=>{const q=S.players[v];log(`🕵️ ${p.name} tố giác ${q.name}!`);toJail(q)})}},
@@ -515,7 +519,7 @@ const CARDS={
     {x:'Xe máy hỏng giữa đường: tiền sửa {v}.',amt:()=>cardV(200),f:(p,k,t,v)=>{payTo(p,null,v)}},
   ],
 };
-const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','🏖️','🌆','👛','🏔️','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','🛣️','🏠','📱'],
+const CARD_IC={chance:['🏁','🚆','🎰','🛵','🚗','🚔','📜','👛','🕵️','🦐','💣','🍶','🤝','🚧','🗡️','🪄','😨','🎈','🌽','🏗️','🚌','🛣️','🏠','📱'],
   chest:['☕','🍜','🚦','🎂','🍲','🌀','🎟️','🤲','🧧','📜','🎒','🥀','🔪','🧳','🎲','🏳️‍🌈','🏚️','🦵','⚖️','👊','🏦','🧾','🏥','🎓','🔧']};
 // kéo búa bao tay đôi (thẻ Chan tao đi / Bạn sợ à): người thua chỉ dùng 1 xúc xắc ở lượt tiếp theo
 function duel(p,a,b,out='die'){const A=S.players[a],B=S.players[b];RPS={};
@@ -1134,8 +1138,13 @@ function renderCard(){const el=$('cardPop'),c=S&&S.card;
   el.classList.toggle('wait',!!c.wait);el.classList.toggle('mine',!!c.wait&&S.turn===NET.me);
   if(!c.wait&&(S.phase==='pick'||S.phase==='bet')){el.hidden=true;return}   // đang chọn/gieo: cất thẻ để không che bảng
   if(!c.wait&&!cardT){const id=c.id;cardT=setTimeout(()=>{cardT=null;if(cardShown===id)el.hidden=true},4500)}
-  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>120?'xl':(c.x+(c.r||'')).length>88?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${c.wait?'':'<button class="pri" data-a="cardClose">Đóng</button>'}`}
-function fitBoard(){const st=$('stage'),b=$('board');const W=st.clientWidth-16,H=st.clientHeight-16;
+  el.querySelector('.cpf').innerHTML=`<div class="cpt">${esc(c.n||(isC?'Cơ hội':'Khí vận'))}</div><div class="cpa"><span>${c.ic||'🎁'}</span></div><div class="cpx ${(c.x+(c.r||'')).length>88?'long':''}">${esc(c.x)}${c.r?`<b>${esc(c.r)}</b>`:''}</div>${c.wait?'':'<button class="cpc" data-a="cardClose" aria-label="Đóng thẻ">×</button>'}`}
+// bảng mua / xây to nhỏ theo khung bàn cờ: màn lớn thì phóng to, màn nhỏ thì gọn lại mà vẫn đọc được
+function fitBuy(){const P=$('hudInfo').querySelector('.buyP'),el=$('hudInfo');el.style.zoom='';if(!P){$('stage').classList.remove('kin');return}
+  const W=$('stage').clientWidth,H=$('stage').clientHeight,nar=W<480;P.classList.toggle('nar',nar);P.classList.toggle('low',H<520);
+  const w=el.offsetWidth,h=el.offsetHeight,vua=Math.min(W*.48/w,H*.55/h),nho=Math.min(1,W*(nar?.94:.8)/w,(H-70)*.95/h);
+  const u=Math.min(2,Math.max(vua,nho));el.style.zoom=u.toFixed(3);$('stage').classList.toggle('kin',W-u*w<280)}
+function fitBoard(){const st=$('stage'),b=$('board');st.style.setProperty('--cu',Math.max(.85,Math.min(1.5,st.clientWidth/1040,st.clientHeight/700)).toFixed(3));const W=st.clientWidth-16,H=st.clientHeight-16;
   const sz=Math.max(240,Math.min(W/(W<600?1.3:1.36),H/0.95,1100));b.style.width=sz+'px';b.style.setProperty('--fs',(sz*0.0175).toFixed(2)+'px')}
 setBoard('thuong',false);fitBoard();showDice([1,1],false);
 const fxText=i=>{const f=S.cfx[i]||{};return(f.mam?'🦐'+f.mam:'')+(f.lock?'🚧':'')+(f.broker?'🤝':'')};
@@ -1228,14 +1237,14 @@ function render(left){
     else if(S.phase==='pick')h+=`<div class="mut">${esc(S.players[S.pick.pid].name)} đang chọn: ${esc(S.pick.prompt)}…</div>`;
     h+=`<div id="acts">${ac}</div><div id="tmr"></div>`;
   }
-  setHTML($('hudInfo'),h);
+  setHTML($('hudInfo'),h);fitBuy();
   // giữa bàn cờ: tiền của bạn + nút gieo. Chỉ thay nội dung khi đổi để nút không bị dựng lại lúc đang bấm
   $('mid').hidden=!!NET.spec||me.out||S.phase==='rps'||S.phase==='over';
   setHTML($('midMoney'),`<small>Tiền của bạn</small><b>${fm(me.money)}</b>`);
   setHTML($('midAct'),`<button class="go" ${go?`data-a="${go[0]}"`:'disabled'} aria-label="Gieo xúc xắc"><span class="cap">Gieo${go&&go[1]?`<small>${go[1]}</small>`:''}</span></button>${ex?`<div class="ex">${ex}</div>`:''}`);
   if(G3){G3.setGo(!!go,go?go[1]:'');G3.setMoney(fm(me.money),!NET.spec&&!me.out)}
   if(go&&use3d&&farT!==S.turn+'|'+S.dseq){farT=S.turn+'|'+S.dseq;setTimeout(()=>{if(use3d&&S&&$('mid').classList.contains('far')&&$('midAct').querySelector('.go:enabled'))tell('Tới lượt bạn gieo. Nút gieo đang ngoài khung nhìn, chọn camera "Toàn bàn" để thấy.')},1500)}
-  if(use3d)G3.setPad(mine&&S.phase==='buy'||picking||(S.phase==='debt'&&S.debt.pid===NET.me)?$('hudInfo').offsetWidth:0);
+  if(use3d)G3.setPad(mine&&S.phase==='buy'||picking||(S.phase==='debt'&&S.debt.pid===NET.me)?$('hudInfo').getBoundingClientRect().width:0);
   if(S.dseq!==lastDseq){showDice(S.dice,lastDseq>=0);lastDseq=S.dseq}
   $('d1').style.display=S.one?'none':'';
   // danh sách người chơi
