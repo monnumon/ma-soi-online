@@ -151,7 +151,7 @@ function create(stage,opt){
   k.tube(.17,.17,.06,'#ffd34a',[0,1.6,.95],[PI/2,0,0],'gold',32).tube(.02,.02,.7,'#d8dcec',[0,2.2,0]);k.box(.42,.27,.015,'#da251d',.22,2.4,0);
   const st=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.036:.09,a=i*PI/5+PI/2;st[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}for(const z of [1,-1])k.add(new THREE.ShapeGeometry(st),'#ffde00',[.22,2.4,.009*z],[0,z>0?0:PI,0],undefined,'lit');
   for(const [x,z,n] of [[1.32,.85,7],[1.12,1.02,4],[1.42,.58,3],[-1.35,.8,5],[-1.18,1.0,8]])for(let i=0;i<n;i++)k.tube(.12,.12,.045,i%2?'#ffd34a':'#f0b92e',[x+(i*7%5-2)*.006,.025+i*.048,z],undefined,'gold',24)});
-  bank.position.set(-1.75,.02,-1.75);bank.rotation.y=PI/4;bank.scale.setScalar(1.12);scene.add(bank);
+  bank.position.set(-2.2,.02,-2.2);bank.rotation.y=PI/4;bank.scale.setScalar(1.12);scene.add(bank);
   const bankSign=sign('BANK 0',1.62,.19,'#f1e7cf','#8a5a10',52);bankSign.position.set(0,1.27,.885);bank.add(bankSign);signs.push(bankSign);
   for(const [t,bg,x,z] of [['CƠ HỘI','#d8374a',-2.75,1.75],['KHÍ VẬN','#1c9a5c',1.75,-2.75]]){const g=new THREE.Group();g.add(kit('deck'+t,k=>{for(let i=0;i<9;i++)k.box(1.1,.03,.72,i%2?'#fff7e4':shade(bg,-.1),(i*5%3-1)*.012,.03+i*.031,(i*7%3-1)*.012,{rot:[0,(i*3%5-2)*.012,0]})}));
     const l=sign(t,1.02,.64,bg,'#fff',96);l.rotation.x=-PI/2;l.position.y=.301;l.receiveShadow=true;g.add(l);signs.push(l);g.position.set(x,.02,z);g.rotation.y=PI/4;scene.add(g)}
@@ -230,19 +230,24 @@ function create(stage,opt){
     t.busy=false;settle()}
 
   // ---------- xúc xắc ----------
-  const dice=[0,1].map(i=>{const m=dieKit();scene.add(m);m.position.set(1.5+i*.75-.4,DS/2+.02,1.5-i*.8+.3);m.quaternion.setFromAxisAngle(Y,.5+i);return m});let throwId=0;
+  const dice=[0,1].map(i=>{const m=dieKit();scene.add(m);m.position.set(2.5+i*.75-.4,DS/2+.02,2.5-i*.8+.3);m.quaternion.setFromAxisAngle(Y,.5+i);return m});let throwId=0;
   // xúc xắc bay vào, nảy vài lần rồi dừng đúng mặt đã gieo; độ cao tính theo góc nghiêng nên không lún xuống bàn
   function roll(vals,go){const id=++throwId,m3=new THREE.Matrix4(),cd=V(cam.position.x-ctl.target.x,0,cam.position.z-ctl.target.z).normalize(),sd=V(cd.z,0,-cd.x);
     dice.forEach((d,i)=>{const qf=new THREE.Quaternion().setFromAxisAngle(Y,Math.random()*6).multiply(new THREE.Quaternion().setFromUnitVectors(UP[vals[i]],Y));if(!go){d.quaternion.copy(qf);return}
-      const to=V(1.3,0,1.3).addScaledVector(sd,(i-.5)*1.15+Math.random()*.2).addScaledVector(cd,Math.random()*.4-.2),from=to.clone().addScaledVector(cd,3.6).addScaledVector(sd,2.2),ax=sd.clone().negate().addScaledVector(cd,Math.random()*.6-.3).addScaledVector(Y,.25).normalize(),sp=-(10+Math.random()*3),q=new THREE.Quaternion();
+      const to=V(2.45,0,2.45).addScaledVector(sd,(i-.5)*1.15+Math.random()*.2).addScaledVector(cd,Math.random()*.4-.2),from=to.clone().addScaledVector(cd,3.6).addScaledVector(sd,2.2),ax=sd.clone().negate().addScaledVector(cd,Math.random()*.6-.3).addScaledVector(Y,.25).normalize(),sp=-(10+Math.random()*3),q=new THREE.Quaternion();
       anim(.92+i*.08,t=>{if(id!==throwId)return;const e=1-(1-t)**2.4;d.position.lerpVectors(from,to,e);d.quaternion.copy(q.setFromAxisAngle(ax,sp*(1-e))).multiply(qf);const a=m3.makeRotationFromQuaternion(d.quaternion).elements,sup=DS/2*(Math.abs(a[1])+Math.abs(a[5])+Math.abs(a[9]));
         const b=t<.36?2.1*(1-(t/.36)**2):t<.64?.75*(1-((t-.5)/.14)**2):t<.84?.26*(1-((t-.74)/.1)**2):0;d.position.y=.02+Math.max(DS/2,sup)+b})})}
 
   // ---------- tiền xu ----------
   const coinGeo=new THREE.CylinderGeometry(.13,.13,.04,24),coinMat=new THREE.MeshStandardMaterial({color:'#ffc93a',metalness:.35,roughness:.3,emissive:'#7a4a00',emissiveIntensity:.5});
-  const at=x=>x==='bank'?V(-1.4,1.1,-1.4):toks[x]?toks[x].g.position.clone().add(V(0,.6,0)):V(0,.5,0);
+  const at=x=>x==='bank'?V(-1.8,1.1,-1.8):toks[x]?toks[x].g.position.clone().add(V(0,.6,0)):V(0,.5,0);
   function coins(f,t,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(coinGeo,coinMat);m.visible=false;m.castShadow=true;scene.add(m);const dl=i*.075,D=.9+dl;let a=null;anim(D,e=>{const u=clamp((e*D-dl)/.9,0,1);if(e*D<dl)return;a??=at(f);m.visible=true;m.position.lerpVectors(a,at(t),io(u));m.position.y+=Math.sin(u*PI)*2;m.rotation.set(u*9+i,u*5,0)}).then(()=>scene.remove(m))}}
   function point(x){const p=at(x).project(cam);return{x:(p.x+1)/2*vw,y:(1-p.y)/2*vh}}
+
+  // báo ra ngoài vị trí tâm bàn trên màn hình (chỗ đặt nút gieo và tiền của bạn); camera đi xa thì giữ trong khung nhìn
+  const midV=V(0,0,0);
+  function mid(){if(!opt.onMid)return;midV.set(.6,TOP,.6).applyMatrix4(cam.matrixWorldInverse);const d=-midV.z;let x=vw/2,y=vh/2;if(d>.5){midV.applyMatrix4(cam.projectionMatrix);x=(midV.x+1)/2*vw;y=(1-midV.y)/2*vh}
+    y=clamp(y,165,Math.max(165,vh-150));opt.onMid(clamp(x,80,Math.max(vw/2,vw-(y<230?200:80))),y,clamp(vh/(2*Math.tan(cam.fov*PI/360)*Math.max(d,1))/52,.62,1.15))}
 
   // ---------- camera ----------
   let vw=1,vh=1,zoom=1,hold=0,d0=0,follow=true,focus=null,strong=false,first=true;const off=V(0,0,0),sph=new THREE.Spherical(),tgt=V(0,0,0);
@@ -271,7 +276,7 @@ function create(stage,opt){
   // dời khung nhìn sang phải khi bảng mua / chọn che góc trái
   let pad=0,padNow=0;const shift=p=>{cam.setViewOffset(vw,vh,-Math.round(p/2),Math.round(vh*.055),vw,vh);cam.updateProjectionMatrix()};
   let level=0;
-  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;vw=w;vh=h;fit();R.render(scene,cam)});ro.observe(stage);
+  const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;vw=w;vh=h;fit();R.render(scene,cam);mid()});ro.observe(stage);
 
   // ---------- chuột ----------
   const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
@@ -316,12 +321,12 @@ function create(stage,opt){
     const m=times.sort((a,b)=>a-b)[times.length>>1];times=[];
     if(level===2){if(m>.12&&opt.onSlow){opt.onSlow();warm=1e9}return}
     if(m>.036){level++;warm=2;if(level===2){sun.shadow.intensity=0;R.shadowMap.autoUpdate=false}fit()}}
-  const loop=t=>{if(!on)return;requestAnimationFrame(loop);const dt=(t-last)/1000;if(opt.idle&&opt.idle()&&++skip%4)return;last=t;if(!(opt.idle&&opt.idle()))quality(dt);tick(Math.min(.1,Math.max(0,dt)));R.render(scene,cam)};
+  const loop=t=>{if(!on)return;requestAnimationFrame(loop);const dt=(t-last)/1000;if(opt.idle&&opt.idle()&&++skip%4)return;last=t;if(!(opt.idle&&opt.idle()))quality(dt);tick(Math.min(.1,Math.max(0,dt)));R.render(scene,cam);mid()};
   function show(v){if(v===on)return;on=v;cv.hidden=!v;if(v){last=performance.now();times=[];requestAnimationFrame(loop)}}
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();show(false);opt.onLost&&opt.onLost()});
   // chữ vẽ bằng phông web: phông tải xong thì vẽ lại
   if(document.fonts)Promise.all([document.fonts.load('800 40px "Baloo 2"','Cờ Tỷ Phú ĐẤT')]).then(()=>{cells.forEach(paint);signs.forEach(s=>s.set())}).catch(()=>{});
   return{setBoard,update,clearTokens,roll,coins,point,view,show,one:v=>{dice[1].visible=!v},setPad:v=>{pad=vw>700?Math.min(v,vw*.5):0},setFollow:v=>{follow=v;if(v){if(free)zoom=1;free=null}else focus=null},
-    test:{tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:()=>R.render(scene,cam),stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
+    test:{tick,cam,ctl,scene,toks:()=>toks,cells:()=>cells,frame:()=>{R.render(scene,cam);mid()},stop:()=>{on=false},info:()=>R.info.render,level:()=>level,kit,CHAR}}}
 return{create,has:id=>!!CHAR[id]};
 })();
