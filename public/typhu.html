@@ -293,7 +293,6 @@ const GO_PAY=2000,BAIL=500,DOCK_PRICE=2000,DOCK_RENT=[250,500,1000,2000],LV_MUL=
 const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tma:560,f88:520}, // mức thu mỗi lần (Grab, TMA, F88: trung bình) để bot tính
   TMA_MIN=8,TMA_FEE=2000,F88_FEE=1000;
 let F88_T=4;   // hẹn F88: map thường 4 lượt, map 8 người vòng dài hơn nên 5 lượt (setBoard)
-const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
   {base:2,co:'f88',n:'F88',ic:'🏪',d:'Khách dừng chân phải đi qua Xuất phát trong {n} lượt tiếp theo của mình, không kịp thì trả chủ 1.000.',r:'{n} lượt chưa qua Xuất phát thu 1.000'},
   {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 100 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 400).',r:'thu 300 trở lên'},
@@ -316,12 +315,11 @@ function setBoard(mode,big){mode=mode==='honloan'?'honloan':'thuong';big=!!big;c
   CELLS=makeCells(mode,big);N=CELLS.length;L=N/4;JAIL=L;FEST=2*L;DOCKS=CELLS.filter(c=>c.t==='dock').map(c=>c.i);
   if(G3)G3.setBoard(CELLS,boardKey)}
 const isCo=i=>CELLS[i]&&CELLS[i].t==='co';
-// luật thắng sớm của Hỗn loạn: đủ 4 công ty / đủ 4 nhà ga / đủ 4 dãy đất cùng màu
-function winBy(pid){if(coCount(pid)===4)return 'sở hữu đủ 4 công ty';
-  if(DOCKS.every(i=>S.own[i]&&S.own[i].o===pid))return 'sở hữu đủ 4 nhà ga';
-  const g=GROUPS.filter((_,k)=>ownsGroup(pid,k)).length;if(g>=4)return 'sở hữu đủ 4 dãy đất cùng màu';return ''}
 const coCells=()=>CELLS.filter(c=>c.t==='co').map(c=>c.i);
 const coCount=pid=>coCells().filter(i=>S.own[i]&&S.own[i].o===pid).length;
+// chủ có thêm mỗi công ty thì mọi công ty của người đó thu thêm 0,5 lần: 1 / 1,5 / 2 / 2,5
+const coMul=pid=>1+.5*Math.max(0,coCount(pid)-1),coFee=(b,pid)=>r10(b*coMul(pid)),mulTxt=pid=>'×'+String(coMul(pid)).replace('.',',');
+const CO_MUL_X='Chủ có thêm mỗi công ty thì mức thu của tất cả công ty tăng 0,5 lần: có 2 công ty ×1,5, có 3 công ty ×2, có 4 công ty ×2,5.';
 const groupCells=g=>CELLS.filter(c=>c.t==='prop'&&c.g===g).map(c=>c.i);
 
 // ===================================================================
@@ -536,7 +534,7 @@ function netWorth(p){let w=p.money;for(const[i,o]of Object.entries(S.own))if(o.o
 function ownsGroup(pid,g){return groupCells(g).every(i=>S.own[i]&&S.own[i].o===pid)}
 function rentOf(i){const c=CELLS[i],o=S.own[i];if(!o)return 0;
   if(c.t==='dock'){const n=DOCKS.filter(d=>S.own[d]&&S.own[d].o===o.o).length;return DOCK_RENT[n-1]}
-  if(c.t==='co')return coFee(CO_RENT[c.co]||300);
+  if(c.t==='co')return coFee(CO_RENT[c.co]||300,o.o);
   if(o.lv)return c.rent[o.lv];return ownsGroup(o.o,c.g)?c.rent[0]*2:c.rent[0]}
 function canBuild(pid,i){const c=CELLS[i],o=S.own[i];if(!o||o.o!==pid||c.t!=='prop'||o.lv>=buyMax(pid,i)||S.built)return false;
   if(lockOn(i))return false;
@@ -580,17 +578,17 @@ function payRent(p,i){
 }
 // khách dừng ở công ty của người khác
 function coVisit(p,i){const c=CELLS[i],ow=S.players[S.own[i].o];
-  if(c.co==='grab'){p.fx.grab={to:ow.id};log(`🛵 ${p.name} đi xe ôm ${c.n}: lần gieo tới trả ${ow.name} tổng xúc xắc × ${GRAB_X}.`);return}
+  if(c.co==='grab'){p.fx.grab={to:ow.id};log(`🛵 ${p.name} đi xe ôm ${c.n}: lần gieo tới trả ${ow.name} tổng xúc xắc × ${coFee(GRAB_X,ow.id)}.`);return}
   // TMA: khách tự gieo; đợi xúc xắc dừng rồi mới tính tiền
-  if(c.co==='tma')return ask(p,`${c.n}: gieo ra trên ${TMA_MIN} thì trả ${fm(TMA_FEE)}`,[{v:0,l:'🎲 Gieo xúc xắc'}],'roll',null,()=>{
-    const a=d6(),b=d6(),sum=a+b,gid=GID;S.dice=[a,b];S.dseq++;S.by=p.id;S.one=false;S.phase='moving';
-    GOON=()=>{S.phase='landing';const lose=sum>TMA_MIN;log(`💻 ${p.name} gieo ${a}-${b} = ${sum} ở ${c.n}: ${lose?`trả ${ow.name} ${fm(TMA_FEE)}`:'không mất gì'}.`);if(lose)payTo(p,ow,TMA_FEE,c.n);finish(cur())};
+  if(c.co==='tma')return ask(p,`${c.n}: gieo ra trên ${TMA_MIN} thì trả ${fm(coFee(TMA_FEE,ow.id))}`,[{v:0,l:'🎲 Gieo xúc xắc'}],'roll',null,()=>{
+    const a=d6(),b=d6(),sum=a+b,gid=GID,fee=coFee(TMA_FEE,ow.id);S.dice=[a,b];S.dseq++;S.by=p.id;S.one=false;S.phase='moving';
+    GOON=()=>{S.phase='landing';const lose=sum>TMA_MIN;log(`💻 ${p.name} gieo ${a}-${b} = ${sum} ở ${c.n}: ${lose?`trả ${ow.name} ${fm(fee)}`:'không mất gì'}.`);if(lose)payTo(p,ow,fee,c.n);finish(cur())};
     MOVE_T=setTimeout(()=>{if(gid===GID)GOON()},DICE_MS+300);return true});
   // F88: hẹn F88_T lượt phải đi qua Xuất phát; đang có hẹn thì giữ hẹn cũ
   if(c.co==='f88'){if(p.fx.f88)return log(`🏪 ${p.name} vẫn đang nợ hẹn ${c.n} từ trước.`);
-    p.fx.f88={to:ow.id,until:p.turns+F88_T};log(`🏪 ${p.name} dừng ở ${c.n}: phải đi qua Xuất phát trong ${F88_T} lượt tới, không kịp thì trả ${ow.name} ${fm(F88_FEE)}.`);return}
+    p.fx.f88={to:ow.id,until:p.turns+F88_T};log(`🏪 ${p.name} dừng ở ${c.n}: phải đi qua Xuất phát trong ${F88_T} lượt tới, không kịp thì trả ${ow.name} ${fm(coFee(F88_FEE,ow.id))}.`);return}
   // VIN: khách nào cũng trả 300, thêm 100 mỗi ô từ ô thứ 5
-  const n=Object.values(S.own).filter(o=>o.o===p.id).length,amt=coFee(CO_RENT.vin+100*Math.max(0,n-4));
+  const n=Object.values(S.own).filter(o=>o.o===p.id).length,amt=coFee(CO_RENT.vin+100*Math.max(0,n-4),ow.id);
   log(`${c.ic} ${p.name} có ${n} ô đất: trả ${ow.name} ${fm(amt)} ở ${c.n}.`);payTo(p,ow,amt,c.n)}
 // phí xe ôm Grab: tính theo lần gieo kế tiếp, trả khi đi xong để không lộ kết quả lúc xúc xắc còn lăn
 function diceMove(p,sum){if(p.fx.grab)p.fx.grab.due=sum;return moveBy(p,sum,DICE_MS)}
@@ -599,9 +597,9 @@ function lateFee(p,to,amt,ic,n,how){const ow=S.players[to];if(ow.out)return;
   if(gayOn(p)){log(`🏳️‍🌈 ${p.name} được miễn phí ${n}.`);return}
   if(active(p,'pheo')){const b=r10(amt*.1);log(`🍶 ${p.name} (Chí Phèo) quỵt ${fm(amt)} phí ${n}, còn bắt ${ow.name} đền ${fm(b)}.`);payTo(ow,p,b,'Chí Phèo');return}
   log(`${ic} ${p.name} trả ${ow.name} phí ${n}: ${how}${fm(amt)}.`);payTo(p,ow,amt,n)}
-function grabPay(p){const g=p.fx.grab;delete p.fx.grab;lateFee(p,g.to,g.due*GRAB_X,'🛵','Grab',`${g.due} × ${GRAB_X} = `)}
+function grabPay(p){const g=p.fx.grab;delete p.fx.grab;const x=coFee(GRAB_X,g.to);lateFee(p,g.to,g.due*x,'🛵','Grab',`${g.due} × ${x} = `)}
 // hết hẹn mà chưa qua Xuất phát
-function f88Due(p){const g=p.fx.f88;if(!g||p.turns<g.until)return;delete p.fx.f88;lateFee(p,g.to,F88_FEE,'🏪','F88',`hết ${F88_T} lượt chưa qua Xuất phát, `)}
+function f88Due(p){const g=p.fx.f88;if(!g||p.turns<g.until)return;delete p.fx.f88;lateFee(p,g.to,coFee(F88_FEE,g.to),'🏪','F88',`hết ${F88_T} lượt chưa qua Xuất phát, `)}
 const f88Left=q=>q.fx.f88.until-q.turns+(q===cur()&&q.fx.f88.until-q.turns<F88_T?1:0);   // số lượt còn lại, tính cả lượt đang đi
 // phí duy trì công ty: cứ mỗi 8 lượt của chủ
 function coUpkeep(q){for(const ci of coCells()){const o=S.own[ci];if(!o||o.o!==q.id)continue;
@@ -757,7 +755,6 @@ function act(pid,a,arg){
   if(a==='pass'&&S.phase==='roll'&&p.jail&&p.free){p.free--;p.jail=0;log(`${p.name} dùng thẻ ân xá để ra tù.`);return sync()}
   if(a==='buy'&&S.phase==='buy'){const c=CELLS[p.pos],t=Math.min(4,Math.max(0,+arg||0));
     if(!S.own[c.i]){if(p.money<c.price)return finish(p);p.money-=c.price;flow(pid,'bank',c.price);S.own[c.i]={o:pid,lv:0,since:p.turns,vis:1};S.built=true;log(`${c.t==='co'?'🏢':'🏠'} ${p.name} mua ${c.n} giá ${fm(c.price)}.`);
-      {const w=S.mode==='honloan'&&winBy(pid);if(w){log(`🏆 ${p.name} ${w}!`);return gameOver(p)}}
       const f=S.cfx[c.i];if(f&&f.broker&&f.broker.by===pid)endBroker(c.i);else if(f&&f.broker){const b=S.players[f.broker.by],cut=r10(c.price*.3);endBroker(c.i);log(`🤝 Cò ${b.name} được Bank chia ${fm(cut)} (30%) tiền bán ${c.n}.`);gain(b,cut,'tiền cò')}}
     const o=S.own[c.i];
     if(o&&o.o===pid&&o.lv<t&&canBuild(pid,c.i)){const lv0=o.lv;let k=0;const hc=hcost(p,c);while(o.lv<Math.min(t,buyMax(pid,c.i))&&p.money>=hc){o.lv++;(o.paid=o.paid||{})[o.lv]=hc;k++;p.money-=hc}   // xây nhiều cấp một lần
@@ -895,8 +892,8 @@ function fxTags(q){const f=q.fx||{},t=[];   // [icon, mô tả khi rê chuột]
   if(f.dau)t.push(['🥀',`Đen như chị Dậu: lần nhận tiền tiếp theo bị mất trắng vào Bank.`]);
   const h=S.players.find(x=>!x.out&&x.fx.stab&&x.fx.stab.to===q.id);if(h)t.push(['🗡️',`Bị ${h.name} đâm sau lưng: lần nhận tiền tiếp theo mất 50%.`]);
   if(q.oneDie>=q.turns)t.push(['🦵',q.oneDie===q.turns?'1 xúc xắc: lượt này chỉ được gieo 1 xúc xắc.':'1 xúc xắc: lượt tiếp theo chỉ được gieo 1 xúc xắc.']);
-  if(f.grab)t.push(['🛵',`Grab: lần gieo tới phải trả tổng xúc xắc × ${GRAB_X}.`]);
-  if(f.f88)t.push(['🏪',`F88: còn ${f88Left(q)} lượt để đi qua Xuất phát, không kịp phải trả ${S.players[f.f88.to].name} ${fm(F88_FEE)}.`]);
+  if(f.grab)t.push(['🛵',`Grab: lần gieo tới phải trả tổng xúc xắc × ${coFee(GRAB_X,f.grab.to)}.`]);
+  if(f.f88)t.push(['🏪',`F88: còn ${f88Left(q)} lượt để đi qua Xuất phát, không kịp phải trả ${S.players[f.f88.to].name} ${fm(coFee(F88_FEE,f.f88.to))}.`]);
   if(q.halfBuild)t.push(['🏠','Thợ quen: lần xây nhà tiếp theo được giảm 50% tiền xây.']);
   if(f.gay)t.push(['🏳️‍🌈',"I'm Gay: dừng ở ô thu phí được miễn phí."]);
   for(const n of ['bomb','pheo'])if(f[n])t.push([n==='bomb'?'💣':'🍶',FX_NAME[n]+(f[n].on===q.turns?' (đang có hiệu lực)':' (lượt tiếp theo)')]);
@@ -980,7 +977,7 @@ function buyPanel(me){const c=CELLS[me.pos],o=S.own[c.i],base=o?o.lv:-1,G=c.t===
   if(buySel==null||buySel>afford||buySel<Math.max(base,0)||(base>=0&&buySel===base&&afford>base))buySel=base<0?0:Math.min(base+1,afford);
   const head=`<div class="bh">${c.ic} ${esc(c.n)}${G?`<span style="background:${G.c}"></span>`:''}<button class="bx" data-a="skip" aria-label="Bỏ qua, không ${base<0?'mua':'xây'}" title="Bỏ qua">×</button></div>`;
   // công ty: không có cấp nhà hay tiền thuê cố định, nên ghi giá và cách hoạt động
-  if(c.t==='co')return`<div class="askP">${head}<div class="cod"><span class="coi">${c.ic}</span><div><p><b>Cách thu tiền.</b> ${esc(c.d)}</p><p><b>Phí duy trì.</b> Bạn nộp Bank ${fm(CO_FEE)} mỗi ${CO_EVERY} lượt.</p><p><b>Đủ 4 công ty</b> thì thắng ngay.</p></div></div>
+  if(c.t==='co')return`<div class="askP">${head}<div class="cod"><span class="coi">${c.ic}</span><div><p><b>Cách thu tiền.</b> ${esc(c.d)}</p><p><b>Phí duy trì.</b> Bạn nộp Bank ${fm(CO_FEE)} mỗi ${CO_EVERY} lượt.</p><p><b>Có nhiều công ty.</b> Mỗi công ty thêm tăng mức thu 0,5 lần (hiện bạn có ${coCount(NET.me)}, mua ô này thành ×${String(1+.5*coCount(NET.me)).replace('.',',')}).</p></div></div>
     <div class="bfoot"><div class="bsum"><div><span>Giá mua</span><b>${fm(c.price)}</b></div><div><span>Tiền còn lại</span><b>${fm(me.money-c.price)}</b></div></div>
     <button class="pri bbuy" data-a="buy" data-i="0" ${c.price>me.money?'disabled':''}>Mua</button></div></div>`;
   const names=c.t==='dock'?['Nhà ga']:['Đất trống','1 tầng','2 tầng','Khách sạn'];
@@ -1111,7 +1108,7 @@ function render(left){
   const my=Object.entries(S.own).filter(([i,o])=>o.o===NET.me).map(([i])=>+i).sort((a,b)=>a-b);
   setHTML($('mine'),(my.length?my.map(i=>{const c=CELLS[i],o=S.own[i];const col=c.t==='prop'?GROUPS[c.g].c:'#7a8bb5';
     const cs=sellTime(NET.me)&&canSell(NET.me,i);
-    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===KS?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">${c.r||'thuê '+fm(rentOf(i))}${c.t==='prop'&&o.lv<KS?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
+    return`<div class="mp"><span class="sw" style="--c:${col}"></span><span class="hi">${c.t==='prop'?houseSVG(o.lv,me.color,34):`<span style="font-size:22px">${c.t==='co'?c.ic:'🚆'}</span>`}</span><span class="nm">${c.ic} ${esc(c.n)} <span class="tg">${c.t==='co'?'công ty':c.t!=='prop'?'nhà ga':o.lv===KS?'khách sạn':o.lv?o.lv+' tầng':'đất trống'}</span><br><span class="mut" style="font-size:12px">${c.r?c.r+(coCount(o.o)>1?` (${mulTxt(o.o)})`:''):'thuê '+fm(rentOf(i))}${c.t==='prop'&&o.lv<KS?` · lần tới xây ${fm(c.house)}`:''}</span></span><button data-a="sell" data-i="${i}" ${cs?'':'disabled'}>Bán</button></div>`}).join('')
     +'':'<p class="mut" style="margin:0">Chưa có mảnh đất nào.</p>'));
   {const nh=my.reduce((t,i)=>t+(S.own[i].lv>0&&S.own[i].lv<KS?S.own[i].lv:0),0),nk=my.filter(i=>S.own[i].lv===KS).length;$('mineSum').textContent=`· ${my.length} ô · ${nh} tầng nhà · ${nk} khách sạn`}
   const mprops=my.length,worth=me.money+my.reduce((t,i)=>t+CELLS[i].price+(S.own[i].lv||0)*(CELLS[i].house||0),0);
@@ -1160,7 +1157,7 @@ function cellInfo(i){
   if(c.t==='prop'){const G=GROUPS[c.g];
     h+=`<p class="mut" style="margin:0"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${G.c}"></span> Dãy ${G.n} · giá ${fm(c.price)} · mỗi tầng ${fm(c.house)}</p>
     <table class="rt">${['Đất trống','1 tầng','2 tầng','Khách sạn 🏨'].map((n,k)=>`<tr class="${o&&o.lv===k?'on':''}"><td>${n}</td><td>${fm(c.rent[k])}</td></tr>`).join('')}</table><p class="mut">Có cả dãy ${G.n} mà chưa xây: tiền thuê đất trống ×2.</p>`}
-  else if(c.t==='co')h+=`<p class="mut">Công ty · giá ${fm(c.price)} · cứ mỗi ${CO_EVERY} lượt chủ phải đóng phí duy trì ${fm(CO_FEE)}.</p><p>${esc(c.d)}</p><p class="mut">Ai sở hữu đủ 4 công ty sẽ thắng ngay.</p>`;
+  else if(c.t==='co')h+=`<p class="mut">Công ty · giá ${fm(c.price)} · cứ mỗi ${CO_EVERY} lượt chủ phải đóng phí duy trì ${fm(CO_FEE)}.</p><p>${esc(c.d)}</p><p class="mut">${CO_MUL_X}</p>`;
   else if(c.t==='dock')h+=`<p class="mut">Giá ${fm(c.price)}. Tiền thuê theo số nhà ga cùng chủ: ${DOCK_RENT.map(fm).join(' / ')}.</p>`;
   else if(c.t==='chance')h+='<p class="mut">Rút một thẻ Cơ hội: đi tới đâu đó, hoặc thẻ đặc biệt để chơi khăm người khác (xem Luật chơi).</p>';
   else if(c.t==='chest')h+='<p class="mut">Rút một Khí vận: được, mất tiền, hoặc thẻ đặc biệt (xem Luật chơi).</p>';
@@ -1168,7 +1165,7 @@ function cellInfo(i){
   else if(c.t==='tax')h+=`<p class="mut">Phạt cố định ${fm(INCOME_FIX)}. Tiền vào Bank.</p>`;
   else if(c.t==='jail')h+=`<p class="mut">${c.d} Người ở tù có thể nộp phạt 500, dùng thẻ ân xá, hoặc gieo được đôi để ra; tối đa 3 lượt.</p>`;
   else h+=`<p class="mut">${c.d}</p>`;
-  if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · thuê hiện tại <b>${fm(rentOf(i))}</b></p>`;
+  if(o){const ow=S.players[o.o];h+=`<p>Chủ: <b style="color:${ow.color}">${esc(ow.name)}</b> · ${c.t==='co'?`có ${coCount(o.o)} công ty, mức thu <b>${mulTxt(o.o)}</b>`:`thuê hiện tại <b>${fm(rentOf(i))}</b>`}</p>`;
     if(o.o===NET.me&&sellTime(NET.me)){h+=`<div class="row"><button data-a="sell" data-i="${i}" ${canSell(NET.me,i)?'':'disabled'}>${o.lv?`Bán 1 tầng (+${fm(lvPaid(i))})`:`Bán đất (+${fm(c.price)})`}</button></div>`}}
   else if(c.price)h+='<p class="mut">Chưa có chủ.</p>';
   h+='<button data-a="close" style="width:100%;margin-top:8px">Đóng</button>';
@@ -1184,7 +1181,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 2 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>, và chỉ khi nhà đang là <b>nhà 2 tầng</b>.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (F88, VIN, TMA, Grab), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (F88, VIN, TMA, Grab), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. ${CO_MUL_X} Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Cả hai chế độ: mọi khoản thưởng/phạt đều cố định (thuế thu nhập ${fm(INCOME_FIX)}, thuế xa xỉ 1.000, ra tù 500, tiền trên thẻ), không đổi theo vòng.</li><li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đã đi 2 lần liên tiếp mà lần thứ 3 lại ra đôi hoặc 1-6 thì vào tù ngay. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500, thẻ ân xá, hoặc gieo được đôi hay 1-6 (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
 <li>Không được nợ. Tiền xuống <b>dưới 0</b> thì bạn phải chọn nhà hoặc đất để bán ngay, <b>đúng giá đã mua</b>, tới khi hết nợ. Bán hết vẫn thiếu là phá sản.</li>
