@@ -294,10 +294,10 @@ const CO_PRICE=1000,CO_FEE=200,CO_EVERY=8,GRAB_X=80,CO_RENT={grab:560,vin:300,tm
   TMA_MIN=8,TMA_FEE=2000;
 const coFee=b=>b;   // phí công ty cố định, không tăng theo vòng
 const COMPANIES=[
-  {base:2,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
+  {base:2,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 500, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 550).',r:'thu 500 trở lên'},
   {base:12,co:'vin',n:'VIN',ic:'🏗️',d:'Khách dừng chân phải trả 300, thêm 100 cho mỗi ô đất của khách từ ô thứ 5 (5 ô = 400).',r:'thu 300 trở lên'},
   {base:28,co:'tma',n:'TMA',ic:'💻',d:'Khách dừng chân gieo 2 xúc xắc: ra lớn hơn 8 phải trả 2.000, từ 8 trở xuống không mất gì.',r:'gieo trên 8 thu 2.000'},
-  {base:33,co:'vietteo',n:'Vietteo',ic:'📡',d:'Khách dừng chân có từ 4 ô đất trở lên phải trả 500, thêm 50 cho mỗi ô từ ô thứ 5 (5 ô = 550).',r:'thu 500 trở lên'},
+  {base:33,co:'grab',n:'Grab',ic:'🛵',d:'Khách dừng chân: lần di chuyển tiếp theo phải trả phí xe ôm bằng tổng số trên xúc xắc × 80.',r:'thu xúc xắc × 80'},
 ];
 let CELLS=[],N=40,L=10,JAIL=10,FEST=20,DOCKS=[],boardKey='';
 let G3=null;   // bàn cờ 3D (ban3d.js); null = chưa tải xong hoặc máy không chạy được 3D
@@ -1174,7 +1174,7 @@ $('rulesBtn').onclick=()=>modal(`<h2>Luật chơi</h2><ul class="rules">
 <li>Có đủ cả dãy cùng màu: tiền thuê đất trống ×2.</li><li>Xây nhà không cần đủ dãy. Lần đầu dừng ở ô đất là để mua đất; <b>lần dừng thứ 2</b> trên đất của mình được xây một lúc tới 2 tầng; từ <b>lần dừng thứ 3</b> mới được lên <b>khách sạn</b>, và chỉ khi nhà đang là <b>nhà 2 tầng</b>.</li>
 <li>Nhà ga: càng nhiều bến cùng chủ, thuê càng cao.</li>
 <li><b>Cơ hội</b> và <b>Khí vận</b>: rút thẻ, có thể được tiền, mất tiền hoặc bị dời chỗ.</li>
-<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Grab, VIN, TMA, Vietteo), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
+<li>Chế độ <b>Hỗn loạn</b> có 4 công ty (Vietteo, VIN, TMA, Grab), giá 1.000, mỗi 8 lượt chủ đóng phí duy trì 200. Ai sở hữu đủ <b>4 công ty</b>, đủ <b>4 nhà ga</b> hoặc đủ <b>4 dãy đất cùng màu</b> thì thắng ngay. Bấm vào ô công ty để xem cách thu tiền.</li>
 <li>Cả hai chế độ: mọi khoản thưởng/phạt đều cố định (thuế thu nhập ${fm(INCOME_FIX)}, thuế xa xỉ 1.000, ra tù 500, tiền trên thẻ), không đổi theo vòng.</li><li>Thuế và tiền phạt vào <b>Bank</b>. Dừng ở <b>Ô Gacha</b> được chọn rút 1 thẻ Cơ hội hoặc Khí vận.</li>
 <li>Gieo đôi hoặc cặp 1-6 được gieo tiếp; đã đi 2 lần liên tiếp mà lần thứ 3 lại ra đôi hoặc 1-6 thì vào tù ngay. Dừng ở <b>Bị bắt!</b> cũng vào tù. Ra tù bằng cách nộp phạt 500, thẻ ân xá, hoặc gieo được đôi hay 1-6 (tối đa 3 lượt). Đang ở tù thì chỉ thu được <b>50% tiền thuê</b>, công ty không thu phí. Bị phạt 1 xúc xắc khi đang ở tù thì hiệu ứng chờ tới lượt đầu tiên sau khi ra tù.</li>
 <li>Không được nợ. Tiền xuống <b>dưới 0</b> thì bạn phải chọn nhà hoặc đất để bán ngay, <b>đúng giá đã mua</b>, tới khi hết nợ. Bán hết vẫn thiếu là phá sản.</li>
